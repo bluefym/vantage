@@ -1,0 +1,79 @@
+{
+  "version": "skill_gap_v1",
+  "task": "skill_gap",
+  "trained_at": "2026-12-09T12:44:26+00:00",
+  "source": "csv",
+  "features": [
+    "coverage",
+    "assessment_mean",
+    "projects_n",
+    "certifications_n",
+    "internships_n",
+    "extra_component",
+    "mean_gap",
+    "max_gap",
+    "assessed_fraction"
+  ],
+  "classes": null,
+  "split": "GroupShuffleSplit by student, test_size=0.2, seed=42",
+  "labels": "rule-derived (ml/service/rules.py); high scores only show the model learned those rules",
+  "metrics": {
+    "n_train_rows": 1981,
+    "n_test_rows": 494,
+    "n_train_students": 400,
+    "n_test_students": 100,
+    "mae": 0.3174,
+    "r2": 0.9977,
+    "label_accuracy": 0.9919,
+    "label_macro_f1": 0.9084,
+    "residual_bins": [
+      {
+        "predicted": "0-20",
+        "count": 344,
+        "mean_predicted": 7.06,
+        "mean_actual": 7.05
+      },
+      {
+        "predicted": "20-40",
+        "count": 104,
+        "mean_predicted": 28.23,
+        "mean_actual": 28.34
+      },
+      {
+        "predicted": "40-60",
+        "count": 38,
+        "mean_predicted": 47.45,
+        "mean_actual": 47.34
+      },
+      {
+        "predicted": "60-80",
+        "count": 8,
+        "mean_predicted": 65.55,
+        "mean_actual": 67.57
+      }
+    ]
+  },
+  "dataset": {
+    "generator_version": "1.0",
+    "generated_at": "2026-12-09T12:44:19+00:00",
+    "config": {
+      "students": 500,
+      "seed": 42,
+      "semesters_min": 4,
+      "semesters_max": 6,
+      "archetypes": {
+        "steady": 0.35,
+        "academic_strain": 0.2,
+        "career_lag": 0.15,
+        "divergence": 0.15,
+        "recovering": 0.15
+      },
+      "missing_rate": 0.1,
+      "subjects_per_semester": 5,
+      "internals_per_subject": 2,
+      "assignments_per_semester": 4,
+      "labs_per_semester": 2,
+      "fixed_today": false
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "version": "trend_v1",
+  "task": "trend",
+  "trained_at": "2026-12-09T12:44:28+00:00",
+  "source": "csv",
+  "features": [
+    "slope",
+    "last_change",
+    "first_last",
+    "volatility",
+    "level",
+    "points"
+  ],
+  "classes": [
+    "declining",
+    "stable",
+    "improving"
+  ],
+  "split": "GroupShuffleSplit by student, test_size=0.2, seed=42",
+  "labels": "rule-derived (ml/service/rules.py); high scores only show the model learned those rules",
+  "metrics": {
+    "n_train_rows": 3162,
+    "n_test_rows": 788,
+    "n_train_students": 400,
+    "n_test_students": 100,
+    "accuracy": 0.9987,
+    "macro_f1": 0.9987,
+    "label_counts_test": {
+      "declining": 147,
+      "stable": 185,
+      "improving": 456
+    },
+    "calibration": {
+      "brier_multiclass": 0.0027,
+      "brier_one_vs_rest": {
+        "declining": 0.0,
+        "stable": 0.0014,
+        "improving": 0.0014
+      },
+      "ece": 0.0016,
+      "reliability": [
+        {
+          "bin": "0.7-0.8",
+          "count": 1,
+          "confidence": 0.7268,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 787,
+          "confidence": 1.0,
+          "accuracy": 0.9987
+        }
+      ]
+    }
+  },
+  "dataset": {
+    "generator_version": "1.0",
+    "generated_at": "2026-12-09T12:44:19+00:00",
+    "config": {
+      "students": 500,
+      "seed": 42,
+      "semesters_min": 4,
+      "semesters_max": 6,
+      "archetypes": {
+        "steady": 0.35,
+        "academic_strain": 0.2,
+        "career_lag": 0.15,
+        "divergence": 0.15,
+        "recovering": 0.15
+      },
+      "missing_rate": 0.1,
+      "subjects_per_semester": 5,
+      "internals_per_subject": 2,
+      "assignments_per_semester": 4,
+      "labs_per_semester": 2,
+      "fixed_today": false
+    }
+  }
+}

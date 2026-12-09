@@ -1,0 +1,102 @@
+{
+  "version": "risk_v1",
+  "task": "risk",
+  "trained_at": "2026-12-09T12:44:25+00:00",
+  "source": "csv",
+  "features": [
+    "attendance_pct",
+    "avg_internal_pct",
+    "assignment_completion_pct",
+    "lab_avg_pct",
+    "sgpa",
+    "cgpa",
+    "engagement",
+    "attendance_delta",
+    "internal_delta",
+    "sgpa_delta"
+  ],
+  "classes": [
+    "clear",
+    "watch",
+    "risk"
+  ],
+  "split": "GroupShuffleSplit by student, test_size=0.2, seed=42",
+  "labels": "rule-derived (ml/service/rules.py); high scores only show the model learned those rules",
+  "metrics": {
+    "n_train_rows": 1981,
+    "n_test_rows": 494,
+    "n_train_students": 400,
+    "n_test_students": 100,
+    "accuracy": 0.9858,
+    "macro_f1": 0.9339,
+    "label_counts_test": {
+      "clear": 421,
+      "watch": 50,
+      "risk": 23
+    },
+    "calibration": {
+      "brier_multiclass": 0.0259,
+      "brier_one_vs_rest": {
+        "clear": 0.0023,
+        "watch": 0.0129,
+        "risk": 0.0107
+      },
+      "ece": 0.0142,
+      "reliability": [
+        {
+          "bin": "0.5-0.6",
+          "count": 1,
+          "confidence": 0.5936,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.6-0.7",
+          "count": 1,
+          "confidence": 0.6775,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.7-0.8",
+          "count": 1,
+          "confidence": 0.7663,
+          "accuracy": 1.0
+        },
+        {
+          "bin": "0.8-0.9",
+          "count": 5,
+          "confidence": 0.8703,
+          "accuracy": 0.4
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 486,
+          "confidence": 0.9994,
+          "accuracy": 0.9918
+        }
+      ]
+    }
+  },
+  "dataset": {
+    "generator_version": "1.0",
+    "generated_at": "2026-12-09T12:44:19+00:00",
+    "config": {
+      "students": 500,
+      "seed": 42,
+      "semesters_min": 4,
+      "semesters_max": 6,
+      "archetypes": {
+        "steady": 0.35,
+        "academic_strain": 0.2,
+        "career_lag": 0.15,
+        "divergence": 0.15,
+        "recovering": 0.15
+      },
+      "missing_rate": 0.1,
+      "subjects_per_semester": 5,
+      "internals_per_subject": 2,
+      "assignments_per_semester": 4,
+      "labs_per_semester": 2,
+      "fixed_today": false
+    }
+  }
+}

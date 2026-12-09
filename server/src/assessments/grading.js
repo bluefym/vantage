@@ -25,7 +25,9 @@ function containsTerm(text, term) {
   if (!t) return false;
   // Whole-word match, tolerating a plural or simple suffix on the last word.
   const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|\\s)${esc}(s|es|ed|ing)?(?=\\s|$)`).test(text);
+  // A single-word term of five or more letters also works as a stem ("interpolat" matches "interpolation").
+  const suffix = !t.includes(' ') && t.length >= 5 ? '[a-z0-9]*' : '(s|es|ed|ing)?';
+  return new RegExp(`(^|\\s)${esc}${suffix}(?=\\s|$)`).test(text);
 }
 
 function gradeMcq(question, response) {
