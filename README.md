@@ -2,6 +2,8 @@
 
 Vantage tracks a student's academic health and career readiness together, flags when the two diverge, warns early from trends, and turns gaps into prioritised next steps. Lyra, a local assistant running on Ollama, explains the numbers and suggests what to do next.
 
+For a step-by-step setup guide, see [RUNNING_LOCALLY.md](RUNNING_LOCALLY.md).
+
 ## Layout
 
 | Folder | Contents |
