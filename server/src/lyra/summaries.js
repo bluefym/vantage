@@ -99,8 +99,9 @@ async function weekChange(student, section, from, to) {
       snapshot_ids: [b?.id, a.id].filter(Boolean),
     };
   }
-  const cb = b ? round((b.components?.coverage ?? 0) * 100) : null;
-  const ca = round((a.components?.coverage ?? 0) * 100);
+  // components are stored as percentages (0-100).
+  const cb = b ? round(b.components?.coverage ?? 0) : null;
+  const ca = round(a.components?.coverage ?? 0);
   if (cb === ca) return null;
   return { section, before: cb, after: ca, target: 100, unit: '% of required skills at target', direction: direction(cb, ca, 100), focus: FOCUS[section], snapshot_ids: [b?.id, a.id].filter(Boolean) };
 }
