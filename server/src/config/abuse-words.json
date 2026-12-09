@@ -1,0 +1,22 @@
+{
+  "_note": "Edit these lists to tune Lyra's abuse filter; the server re-reads this file when it changes, so no deploy is needed. Matching is case-insensitive, on whole words, after common character substitutions (0->o, 1->i, 3->e, 4->a, 5->s, @->a, $->s) and with repeated letters collapsed. Mild words get a normal reply. Extreme categories trigger the warning flow. Patterns are regular expressions matched against the normalised text.",
+  "mild": ["damn", "dammit", "crap", "crappy", "hell", "heck", "sucks", "suck", "bloody", "freaking", "frickin", "pissed", "screw this", "wtf"],
+  "extreme": {
+    "slur": {
+      "words": ["retard", "retarded", "faggot", "fag", "tranny", "spic", "chink", "kike", "wetback", "coon", "gook", "dyke", "raghead", "towelhead", "nigger", "nigga", "paki"],
+      "patterns": []
+    },
+    "sexual_insult": {
+      "words": ["whore", "slut", "cunt", "skank", "cocksucker", "motherfucker"],
+      "patterns": ["suck my (dick|cock)", "blow me", "sit on my (face|dick)"]
+    },
+    "threat": {
+      "words": [],
+      "patterns": ["(i will|i'll|im going to|i'm going to|gonna) (kill|hurt|stab|shoot|beat|find) (you|u|them|him|her|staff|everyone)", "(kill|hurt) yourself", "kys", "you (should|deserve to) die", "hope you die", "burn (this|the) (place|school|college) down"]
+    },
+    "sustained_abuse": {
+      "words": [],
+      "patterns": ["(fuck|f\\*ck|fck) (you|u|off|this bot|lyra)", "(you|u) (are|r) (a |an )?(fucking |stupid |useless )?(idiot|moron|piece of shit|pos|garbage|trash)", "shut (the fuck|up) (up )?(you|u)? ?(stupid|useless|idiot)"]
+    }
+  }
+}

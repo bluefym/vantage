@@ -1,0 +1,108 @@
+'use strict';
+
+const { query } = require('../db/pool');
+const { HttpError, badRequest } = require('../lib/http');
+const T = require('../config/thresholds').lyra;
+const ollama = require('./ollama');
+const style = require('./style');
+const fallback = require('./fallback');
+const ctx = require('./context');
+const abuse = require('./abuse');
+const warnings = require('./warnings');
+
+const STARTERS = [
+  'Why is my risk status what it is?',
+  'What should I work on this week?',
+  'Which skill gap matters most for my target role?',
+  'How has my attendance changed this month?',
+  'What would raise my readiness score fastest?',
+];
+
+const MAX_LEN = 1000;
+
+async function history(studentId, limit = 100) {
+  const rows = await query(
+    'SELECT id, role, content, moderation, generated_offline, created_at FROM lyra_messages WHERE student_id = ? ORDER BY created_at DESC, id DESC LIMIT ?',
+    [studentId, limit],
+  );
+  return rows.reverse().map((r) => ({ ...r, generated_offline: Boolean(r.generated_offline) }));
+}
+
+async function save(studentId, role, content, { moderation = 'none', offline = false } = {}) {
+  const r = await query('INSERT INTO lyra_messages (student_id, role, content, moderation, generated_offline) VALUES (?, ?, ?, ?, ?)', [
+    studentId,
+    role,
+    content,
+    moderation,
+    offline ? 1 : 0,
+  ]);
+  return { id: r.insertId, role, content, moderation, generated_offline: offline, created_at: new Date() };
+}
+
+async function recentSummaries(studentId) {
+  return query(
+    `SELECT section, week_start, summary_text FROM lyra_summaries
+      WHERE student_id = ? AND has_changes = 1 AND week_start >= DATE_SUB(UTC_DATE(), INTERVAL ? WEEK)
+      ORDER BY week_start DESC, section`,
+    [studentId, T.summaryWeeksInChat],
+  );
+}
+
+async function send(student, message) {
+  const text = String(message || '').trim();
+  if (!text) throw badRequest('Type a message first.');
+  if (text.length > MAX_LEN) throw badRequest(`Keep messages under ${MAX_LEN} characters.`);
+
+  const lock = await warnings.lockState(student.id);
+  if (lock.locked) throw new HttpError(423, `Chat is paused until ${lock.restore_label}.`, { locked: true, restore_at: lock.restore_at });
+
+  // Enforcement happens here, before the model sees anything.
+  const verdict = abuse.classify(text);
+  if (verdict.level === 'extreme') {
+    const w = await warnings.issue(student.id, verdict.category);
+    const studentMsg = await save(student.id, 'student', 'Message withheld.', { moderation: 'warned' });
+    const reply = await save(student.id, 'lyra', w.message, { moderation: 'warned' });
+    return { messages: [studentMsg, reply], warning: { level: w.level }, ...(w.level === 3 ? { locked: true, restore_at: w.chat_disabled_until } : {}) };
+  }
+
+  const prior = await history(student.id, T.chatHistoryTurns);
+  const studentMsg = await save(student.id, 'student', text, { moderation: verdict.level === 'mild' ? 'mild' : 'none' });
+
+  const data = await ctx.loadData(student);
+  const context = ctx.chatContext(data);
+  const summaries = await recentSummaries(student.id);
+  const words = T.words[student.lyra_response_length] || T.words.short;
+
+  let reply;
+  let offline = false;
+  try {
+    const messages = [
+      { role: 'system', content: style.systemPrompt({ mode: 'chat', words }) },
+      {
+        role: 'system',
+        content: `Student data (JSON). Use only these facts.\n${JSON.stringify(context)}\n\nWeekly summaries, newest first:\n${
+          summaries.map((s) => `- ${new Date(s.week_start).toISOString().slice(0, 10)} ${s.section}: ${s.summary_text}`).join('\n') || '- none yet'
+        }`,
+      },
+      ...(verdict.level === 'mild' ? [{ role: 'system', content: 'The student used mild language. Reply normally and do not repeat it.' }] : []),
+      ...prior.filter((m) => m.moderation !== 'warned').map((m) => ({ role: m.role === 'lyra' ? 'assistant' : 'user', content: m.content })),
+      { role: 'user', content: text },
+    ];
+    reply = await ollama.chat(messages, { maxTokens: Math.round(words * 2.2), priority: 'high', temperature: 0.4 });
+    const allowed = { context, summaries: summaries.map((s) => s.summary_text), history: prior.map((m) => m.content), text };
+    const problems = style.checkText(reply, allowed, { words: words * 2 });
+    if (problems.length) throw new ollama.LyraUnavailable(problems.join(';'));
+  } catch (err) {
+    if (!(err instanceof ollama.LyraUnavailable)) console.warn('[lyra] chat error', err.message);
+    reply = fallback.chatOffline(context);
+    offline = true;
+  }
+  const lyraMsg = await save(student.id, 'lyra', reply, { offline });
+  return { messages: [studentMsg, lyraMsg] };
+}
+
+async function clear(studentId) {
+  await query('DELETE FROM lyra_messages WHERE student_id = ?', [studentId]);
+}
+
+module.exports = { send, history, clear, STARTERS };
