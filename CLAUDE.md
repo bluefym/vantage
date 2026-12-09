@@ -1,0 +1,150 @@
+CLAUDE.md: Vantage
+
+Standing rules for every session in this repository. Read this file before making changes. If a request conflicts with a rule here, stop and ask.
+
+Product
+
+Vantage is a student platform that tracks academic health and career readiness together, flags divergence between them, warns early from trends, and turns gaps into prioritised next steps.
+
+Users are students only. Each student creates and edits their own data.
+No faculty, mentor, staff, or placement-cell roles, routes, or views.
+Production-level copy throughout. No demo notices, and no "self-reported", "demo data", or "not verified" wording in the UI.
+The synthetic-data disclosure belongs in the README and dataset card only, never in the app.
+Stack (fixed)
+Frontend: React + Vite, Tailwind CSS, Recharts.
+Backend: Node.js with Express. JWT access and refresh tokens. bcrypt for password hashing.
+Database: MySQL only.
+ML service: Python with scikit-learn, served over local HTTP.
+LLM: Ollama running locally.
+Deployment: docker-compose.yml runs MySQL, the Python service, the Express API, and Ollama.
+Target hardware: 16 GB RAM. Do not add services that push memory past that budget.
+
+Do not introduce other frameworks, ORMs, or UI libraries without asking first.
+
+Database rules
+MySQL syntax only. Use AUTO_INCREMENT, DATETIME, and JSON.
+Never use Postgres syntax: no SERIAL, JSONB, RETURNING, ON CONFLICT, or similar.
+Every table has an AUTO_INCREMENT primary key and DATETIME timestamps.
+Use foreign keys and indexes on student_id, skill_id, and (student_id, section, week_start).
+All schema changes go through migrations in db/migrations/. Never edit a migration that has been applied.
+Design rules
+
+Colour
+
+Base palette is strictly neutral. Light: #FFFFFF or #FAFAFA background, #111111 text, #5C5C5C secondary text, #E5E5E5 borders. Dark: #0A0A0A background, #F2F2F2 text, #A3A3A3 secondary text, #2A2A2A borders.
+No accent colour in UI chrome. Primary buttons are solid black in light mode and solid white in dark mode.
+Colour only for meaning: risk (#B42318 / #F97066), watch (#8A7A4F / #C9B77E), on track (#3F7D4E / #6FBF84), divergence (#6B5B8C / #A89BC9), and charts.
+Status colour appears only on badges, chart series, and alert borders. Never on buttons or navigation.
+Every status carries a text label or icon.
+
+Theme
+
+Light and dark via CSS variables on :root. Dark is not an inverted light. Keep WCAG AA contrast in both.
+Header toggle, persisted per user.
+
+Gradients
+
+None anywhere. No gradient buttons, cards, charts, heroes, or borders.
+
+Glass
+
+Only on the header, secondary buttons, popovers, dropdowns, toasts, and modals.
+background rgba(255,255,255,0.6) light / rgba(10,10,10,0.5) dark, 1px border at 8 to 12 percent opacity, backdrop-filter: blur(12px).
+Provide a solid fallback when backdrop-filter is unsupported.
+Data cards, tables, charts, and status badges stay solid.
+No inner highlights, imitation-light shadows, or gradient borders. At most one soft, low-opacity drop shadow.
+
+Typography
+
+Font stack: "Helvetica Neue", Helvetica, Arial, sans-serif. Inter or Nimbus Sans are acceptable fallbacks if rendering is inconsistent.
+Weights 400 and 500 only. Body line-height 1.5, headings 1.2.
+Numeric data uses font-variant-numeric: tabular-nums.
+Sentence case. No all-caps tracking.
+
+Avoid the generic AI look: no decorative emoji, purple-to-blue accents, stock illustrations, or oversized rounded hero blocks.
+
+Lyra rules
+Lyra never edits records. Only the student edits their data.
+Abuse filtering runs in the Express backend before any model call. The model never decides enforcement.
+Mild profanity is allowed and gets a normal reply. Extreme language follows the three-step warning flow. Chat is disabled after the third warning and restores automatically 30 days later.
+Suggestion cards and weekly summaries keep working during a chat lock.
+Warnings never reference academic data or wellbeing.
+Word lists live in server/src/config/, not in code.
+Tone is gentle and affirmative, fixed across cards, chat, and summaries. Name strengths first, frame gaps as next steps, cite numbers from the student's data, and never invent figures.
+No diagnosis, no commentary on stress, anxiety, or wellbeing, and no alarm words such as "critical", "failing", or "danger".
+If Ollama is unavailable or times out, return the rule-based fallback with a "generated offline" flag. Cards must never be empty.
+Assessment rules
+30 questions per skill: 10 per difficulty level (1, 2, 3).
+Sessions are 5 to 10 questions, adaptive, with early stop once the estimate stabilises.
+Multiple choice is auto-graded. Short answers are scored by keyword and rubric rules in the backend.
+Lyra explains wrong answers after scoring. It never grades and never changes a score.
+Retakes have no cooldown. A modal asks "Take it now" or "Take it later" on retakes only.
+Retakes never overwrite history. Abandoned sessions are saved and do not affect scores.
+Question banks are generated offline by script and reviewed before seeding.
+Skill and career rules
+Five roles: Full Stack Developer, Data Scientist, Cybersecurity Engineer, AI/ML Engineer, DevOps Engineer.
+Role requirements are seeded data in role_requirements, not generated.
+Shared skills use one skill_catalogue entry and one question bank.
+Extra skills come from the catalogue only. No free-text skills.
+Extra skills feed a separate, smaller readiness component.
+Career selection is a separate onboarding screen, not part of sign-up.
+ML rules
+Trained scikit-learn models are the default. Rule-based logic is a fallback only.
+Every prediction returns score, label, and top contributing features.
+Models are saved as versioned artifacts in ml/models/ with their feature list and metrics.
+Train and test splits are by student, never by row.
+Synthetic labels are rule-derived. High scores only show the models learned those rules.
+Folder layout
+vantage/
+  CLAUDE.md
+  docker-compose.yml
+  README.md
+  .env.example
+  client/
+  server/
+    src/
+      auth/
+      students/
+      academic/
+      career/
+      assessments/
+      lyra/
+      imports/
+      settings/
+      config/
+  db/
+    migrations/
+    seeds/
+  ml/
+    service/
+    training/
+    models/
+  synthetic/
+  tests/
+Secrets and config
+Secrets live in .env only. Never commit .env.
+Commit .env.example with every variable and no real values: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, OLLAMA_HOST, OLLAMA_MODEL, LYRA_TIMEOUT_MS, ML_SERVICE_URL.
+Default OLLAMA_MODEL is qwen2.5:7b-instruct. llama3.1:8b is the alternative.
+Working conventions
+Initialise git before the first feature. Commit in small, named steps.
+Ask before running destructive commands such as dropping tables, deleting folders, or resetting git history.
+Ask before running installs or Docker commands the first time they are needed in a session.
+Run the test suite before reporting a step as done.
+When a decision changes, update this file in the same commit.
+If a requirement in the master prompt is unclear or conflicts with this file, ask rather than guess.
+Definition of done for each step
+Migrations apply cleanly on an empty MySQL database.
+Tests for the step pass.
+No demo notices, Postgres syntax, gradients, or faculty routes were introduced.
+The README reflects any new setup step.
+
+Commit conventions
+Branch: main. One logical step per commit.
+Message format: "<area>: <imperative summary>", for example "db: add academic tables migration" or "lyra: add abuse filter tiers". Areas: repo, db, server, client, ml, synthetic, tests, docs.
+Update this file in the same commit when a decision changes.
+
+Running tests
+Server (Jest): cd server && npm test
+Client (Vitest): cd client && npm test
+ML service (pytest): cd ml && python -m pytest
+All of the above must pass before a step is reported done. Exact commands are confirmed here as each package lands.

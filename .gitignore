@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+coverage/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated data (regenerate from seed; see synthetic/dataset_card.md)
+synthetic/output/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
