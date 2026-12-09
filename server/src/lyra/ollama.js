@@ -85,7 +85,9 @@ async function health() {
     const res = await fetch(`${cfg.host}/api/tags`, { signal: AbortSignal.timeout(2000) });
     if (!res.ok) return { available: false, model: cfg.model };
     const tags = await res.json();
-    const has = (tags.models || []).some((m) => m.name === cfg.model || m.model === cfg.model);
+    // A model name without a tag means ":latest" in Ollama.
+    const norm = (n) => (String(n || '').includes(':') ? String(n) : `${n}:latest`);
+    const has = (tags.models || []).some((m) => norm(m.name) === norm(cfg.model) || norm(m.model) === norm(cfg.model));
     return { available: has, model: cfg.model, model_pulled: has };
   } catch {
     return { available: false, model: cfg.model };

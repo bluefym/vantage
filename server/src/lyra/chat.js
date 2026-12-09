@@ -93,7 +93,7 @@ async function send(student, message) {
     const problems = style.checkText(reply, allowed, { words: words * 2 });
     if (problems.length) throw new ollama.LyraUnavailable(problems.join(';'));
   } catch (err) {
-    if (!(err instanceof ollama.LyraUnavailable)) console.warn('[lyra] chat error', err.message);
+    console.warn(err instanceof ollama.LyraUnavailable ? '[lyra] chat used the offline reply:' : '[lyra] chat error:', err.message);
     reply = fallback.chatOffline(context);
     offline = true;
   }

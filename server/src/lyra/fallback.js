@@ -6,6 +6,13 @@
 const pct = (n) => `${n}%`;
 const signed = (n) => (n > 0 ? `up ${n}` : `down ${Math.abs(n)}`);
 const nice = (s) => String(s).replace(/_/g, ' ');
+const COMPONENT_LABEL = {
+  coverage: 'required-skill coverage',
+  assessments: 'your assessment average',
+  projects: 'projects',
+  certifications: 'certifications',
+  internships: 'internships',
+};
 
 const SECTION_LABEL = {
   attendance: 'attendance',
@@ -63,8 +70,17 @@ function card(f) {
       if (f.required_not_assessed) return `${lead}${f.required_not_assessed} required skill${f.required_not_assessed === 1 ? ' is' : 's are'} not assessed yet. Each one takes 5 to 10 questions.`;
       return `${lead}Every required skill has a result. Retaking the one with the largest gap shows how far it has moved.`;
     }
-    case 'career_readiness':
-      return `Readiness for ${f.role} is ${f.readiness_score}. ${nice(f.strongest_component.name)} is your strongest area at ${pct(f.strongest_component.pct)}, and ${nice(f.weakest_component.name)} at ${pct(f.weakest_component.pct)} has the most room to grow.`;
+    case 'career_readiness': {
+      const label = (n) => COMPONENT_LABEL[n] || nice(n);
+      const strong = f.strongest_component;
+      const weak = f.weakest_component;
+      // Nothing scored yet: no strength to name, so point at the first step instead.
+      if (!strong || !(strong.pct > 0)) {
+        return `Readiness for ${f.role} is ${f.readiness_score}. Taking your first required-skill assessment is the quickest way to start it moving.`;
+      }
+      const cap = (s) => s[0].toUpperCase() + s.slice(1);
+      return `Readiness for ${f.role} is ${f.readiness_score}. ${cap(label(strong.name))} is your strongest area at ${pct(strong.pct)}, and ${label(weak.name)} at ${pct(weak.pct)} has the most room to grow.`;
+    }
     default:
       return 'This section will update as you add data.';
   }
