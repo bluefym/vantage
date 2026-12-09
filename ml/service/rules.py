@@ -56,6 +56,12 @@ TREND_SLOPE = 1.5
 LEVEL_TARGET = {"beginner": 40, "intermediate": 65, "advanced": 85}
 
 
+def _round(x: float, d: int = 0) -> float:
+    """Round half up, matching JavaScript's Math.round in server/src/ml/rules.js."""
+    m = 10 ** d
+    return math.floor(x * m + 0.5) / m
+
+
 def _present(v) -> bool:
     return v is not None and not (isinstance(v, float) and math.isnan(v))
 
@@ -109,9 +115,9 @@ def risk_rule(f: dict) -> dict:
     label = "risk" if total >= RISK_THRESHOLDS["risk"] else "watch" if total >= RISK_THRESHOLDS["watch"] else "clear"
     top = sorted(pts.items(), key=lambda kv: -kv[1])[:3]
     return {
-        "score": round(_clamp(total / RISK_MAX_POINTS, 0, 1), 4),
+        "score": _round(_clamp(total / RISK_MAX_POINTS, 0, 1), 4),
         "label": label,
-        "top_features": [{"feature": k, "value": f.get(k), "contribution": round(p / RISK_MAX_POINTS, 3)} for k, p in top],
+        "top_features": [{"feature": k, "value": f.get(k), "contribution": _round(p / RISK_MAX_POINTS, 3)} for k, p in top],
     }
 
 
@@ -133,11 +139,16 @@ def readiness_label(score: float) -> str:
 def readiness_rule(f: dict) -> dict:
     parts = readiness_components(f)
     w = READINESS["weights"]
-    core = sum(w[k] * parts[k] for k in w) * 100
+    # Plain left-to-right addition, as in JS. Python 3.12's sum() is compensated and can differ
+    # in the last bit, which flips half-up rounding at .x5 boundaries.
+    core = 0.0
+    for k in w:
+        core += w[k] * parts[k]
+    core *= 100
     extra = _clamp(f.get("extra_component") or 0, 0, READINESS["extra_max"])
-    score = round(_clamp(core * READINESS["core_share"] + extra, 0, 100), 1)
+    score = _round(_clamp(core * READINESS["core_share"] + extra, 0, 100), 1)
     shortfalls = sorted(
-        ({"feature": k, "value": round(parts[k] * 100, 1), "contribution": round(w[k] * (1 - parts[k]), 3)} for k in w),
+        ({"feature": k, "value": _round(parts[k] * 100, 1), "contribution": _round(w[k] * (1 - parts[k]), 3)} for k in w),
         key=lambda d: -d["contribution"],
     )[:3]
     return {"score": score, "label": readiness_label(score), "top_features": shortfalls}
@@ -181,10 +192,10 @@ def trend_rule(series) -> dict:
     else:
         label = "improving" if s >= TREND_SLOPE else "declining" if s <= -TREND_SLOPE else "stable"
     return {
-        "score": round(s, 3),
+        "score": _round(s, 3),
         "label": label,
         "top_features": [
-            {"feature": "slope", "value": round(s, 2), "contribution": round(abs(s), 3)},
-            {"feature": "last_change", "value": round(tf["last_change"], 2), "contribution": round(abs(tf["last_change"]), 3)},
+            {"feature": "slope", "value": _round(s, 2), "contribution": _round(abs(s), 3)},
+            {"feature": "last_change", "value": _round(tf["last_change"], 2), "contribution": _round(abs(tf["last_change"]), 3)},
         ],
     }

@@ -158,5 +158,6 @@ Update this file in the same commit when a decision changes.
 Running tests
 Server (Jest): cd server && npm test
 Client (Vitest): cd client && npm test
-ML service (pytest): cd ml && python -m pytest
+ML service (pytest): cd ml && python -m pytest (install requirements-dev.txt)
+Server tests need a MySQL the app user can create vantage_test_* databases on. Point TEST_DATABASE_URL at it (with Docker: the compose MySQL on its published port).
 All of the above must pass before a step is reported done. Exact commands are confirmed here as each package lands.

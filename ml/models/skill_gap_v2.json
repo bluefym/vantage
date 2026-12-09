@@ -1,0 +1,86 @@
+{
+  "version": "skill_gap_v2",
+  "task": "skill_gap",
+  "trained_at": "2026-12-09T13:58:55+00:00",
+  "source": "csv",
+  "features": [
+    "coverage",
+    "assessment_mean",
+    "projects_n",
+    "certifications_n",
+    "internships_n",
+    "extra_component",
+    "mean_gap",
+    "max_gap",
+    "assessed_fraction"
+  ],
+  "classes": null,
+  "split": "GroupShuffleSplit by student, test_size=0.2, seed=42",
+  "labels": "rule-derived (ml/service/rules.py); high scores only show the model learned those rules",
+  "metrics": {
+    "n_train_rows": 2012,
+    "n_test_rows": 504,
+    "n_train_students": 400,
+    "n_test_students": 100,
+    "mae": 0.4104,
+    "r2": 0.9987,
+    "label_accuracy": 0.9861,
+    "label_macro_f1": 0.9651,
+    "residual_bins": [
+      {
+        "predicted": "0-20",
+        "count": 323,
+        "mean_predicted": 7.01,
+        "mean_actual": 7.03
+      },
+      {
+        "predicted": "20-40",
+        "count": 97,
+        "mean_predicted": 28.19,
+        "mean_actual": 28.19
+      },
+      {
+        "predicted": "40-60",
+        "count": 48,
+        "mean_predicted": 49.08,
+        "mean_actual": 48.92
+      },
+      {
+        "predicted": "60-80",
+        "count": 25,
+        "mean_predicted": 66.87,
+        "mean_actual": 66.41
+      },
+      {
+        "predicted": "80-100",
+        "count": 11,
+        "mean_predicted": 87.37,
+        "mean_actual": 88.09
+      }
+    ]
+  },
+  "dataset": {
+    "generator_version": "1.1",
+    "generated_at": "2026-12-09T13:58:42+00:00",
+    "config": {
+      "students": 500,
+      "seed": 42,
+      "semesters_min": 4,
+      "semesters_max": 6,
+      "archetypes": {
+        "steady": 0.3,
+        "high_achiever": 0.1,
+        "academic_strain": 0.18,
+        "career_lag": 0.14,
+        "divergence": 0.14,
+        "recovering": 0.14
+      },
+      "missing_rate": 0.1,
+      "subjects_per_semester": 5,
+      "internals_per_subject": 2,
+      "assignments_per_semester": 4,
+      "labs_per_semester": 2,
+      "fixed_today": false
+    }
+  }
+}

@@ -86,9 +86,9 @@ Review `synthetic/question_bank/review/bank.json`, set `"reviewed": true`, then 
 ## Tests
 
 ```sh
-cd server && npm test
+cd server && npm test        # set TEST_DATABASE_URL to a MySQL where the app user can create vantage_test_* databases
 cd client && npm test
-cd ml && python -m pytest
+cd ml && pip install -r requirements-dev.txt && python -m pytest
 ```
 
 ## Data disclosure

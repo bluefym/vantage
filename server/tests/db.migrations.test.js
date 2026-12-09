@@ -71,7 +71,7 @@ describe('fresh database', () => {
 
   test('every table has an AUTO_INCREMENT primary key and a created_at DATETIME', async () => {
     const [cols] = await conn.query(
-      `SELECT table_name AS t, column_name AS c, data_type AS dt, extra, column_key AS k
+      `SELECT table_name AS t, column_name AS c, data_type AS dt, extra AS extra, column_key AS k
          FROM information_schema.columns WHERE table_schema = ?`,
       [testDb],
     );
