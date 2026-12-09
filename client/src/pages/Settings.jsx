@@ -95,7 +95,9 @@ function Preferences({ s, onSaved }) {
   const toast = useToast();
   const [target, setTarget] = useState(String(s.attendance_target));
   const [targetError, setTargetError] = useState(null);
-  useEffect(() => setTarget(String(s.attendance_target)), [s.attendance_target]);
+  useEffect(() => {
+    setTarget(String(s.attendance_target));
+  }, [s.attendance_target]);
 
   const patch = async (body, message = 'Preferences saved.') => {
     try {

@@ -45,7 +45,9 @@ function find(list, path) {
 
 function Redirect({ to }) {
   const { navigate } = useRouter();
-  useEffect(() => navigate(to, { replace: true }), [navigate, to]);
+  useEffect(() => {
+    navigate(to, { replace: true });
+  }, [navigate, to]);
   return null;
 }
 

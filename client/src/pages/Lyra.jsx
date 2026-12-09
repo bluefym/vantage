@@ -30,7 +30,9 @@ function Chat() {
   const [clear, setClear] = useState(false);
   const end = useRef(null);
   const messages = chat.data?.messages || [];
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [messages.length]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' });
+  }, [messages.length]);
 
   if (chat.loading && !chat.data) return <Loading label="Loading conversation" />;
   if (chat.error && !chat.data) return <ErrorNote error={chat.error} onRetry={chat.reload} />;
