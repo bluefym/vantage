@@ -1,40 +1,96 @@
 # Vantage
 
-Vantage tracks a student's academic health and career readiness together, flags when the two diverge, warns early from trends, and turns gaps into prioritised next steps.
-
-## Status
-
-Foundation only. Setup, architecture and run instructions will be added as each build step lands.
+Vantage tracks a student's academic health and career readiness together, flags when the two diverge, warns early from trends, and turns gaps into prioritised next steps. Lyra, a local assistant running on Ollama, explains the numbers and suggests what to do next.
 
 ## Layout
 
 | Folder | Contents |
 | --- | --- |
-| `client/` | React + Vite + Tailwind + Recharts |
-| `server/` | Express API (auth, academic, career, assessments, Lyra, imports, settings) |
+| `client/` | React + Vite + Tailwind + Recharts web app |
+| `server/` | Express API (auth, academic, imports, career, assessments, Lyra, settings) |
 | `db/` | MySQL migrations and seeds |
-| `ml/` | Python scikit-learn service, training scripts, versioned model artifacts |
-| `synthetic/` | Synthetic data generator and dataset card |
+| `ml/` | FastAPI scikit-learn service, training script, versioned model artifacts |
+| `synthetic/` | Synthetic data generator, MySQL loader, question bank generator, dataset card |
 | `tests/` | Cross-service tests |
 
 ## Configuration
 
-Copy `.env.example` to `.env` and fill in the values. `.env` is ignored by git. `DATABASE_URL` must use the same user, password and database as the `MYSQL_*` variables.
+Copy `.env.example` to `.env` and fill in the values. `.env` is ignored by git. `DATABASE_URL` must use the same user, password and database as the `MYSQL_*` variables. Generate the two JWT secrets with, for example, `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
 
-## Database
+## Run everything with Docker
 
-Requires Docker Desktop and Node 20 or later.
+Requires Docker Desktop with at least 10 GB of memory available to containers.
 
 ```sh
-docker compose up -d mysql      # MySQL 8.4 on localhost:3306
-cd server
-npm install
-npm run db:setup                # apply migrations, then seed roles and the skill catalogue
-npm test                        # includes a clean-apply test on a throwaway database
+docker compose up -d --build
 ```
 
-Migrations live in `db/migrations/` and are applied in filename order. Never edit one that has been applied; add a new file instead. Reference data (5 target roles, 40 catalogue skills, 36 role requirements) comes from `db/seeds/catalogue.json`. Catalogue entries marked `is_placeholder` are a starter list of extra skills, to be extended.
+Then open http://localhost:4000. The stack:
+
+| Service | Port (localhost only) | Memory limit | Notes |
+| --- | --- | --- | --- |
+| `mysql` | 3306 | 1 GB | MySQL 8.4, data in the `mysql_data` volume |
+| `ml` | 8000 | 512 MB | Serves the models in `ml/models/` |
+| `ollama` | 11434 | 8 GB | Models in the `ollama_models` volume |
+| `ollama-pull` | – | 256 MB | Downloads `OLLAMA_MODEL` once, then exits |
+| `api` | 4000 | 512 MB | Applies migrations and seeds on start, serves the web app |
+
+The first start downloads the Lyra model (about 4.7 GB for `qwen2.5:7b-instruct`). Until it is ready, Lyra returns its built-in guidance, marked "generated offline". Set `OLLAMA_MODEL=llama3.1:8b` in `.env` to use the alternative model.
+
+The API seeds the question bank on start once `synthetic/question_bank/review/bank.json` is marked `"reviewed": true`. To load an unreviewed bank anyway, set `SEED_QUESTIONS_ALLOW_UNREVIEWED=true`.
+
+Password reset emails are posted to `MAIL_WEBHOOK_URL` as JSON `{ to, subject, text }`. Without a relay, the containerised API logs that the message was not sent.
+
+## Local development
+
+Requires Node 20 or later, Python 3.11 or later, MySQL 8 and, for Lyra, Ollama.
+
+```sh
+docker compose up -d mysql            # or use a local MySQL 8 server
+
+cd server
+npm install
+npm run db:setup                      # migrations, then roles and the skill catalogue
+npm run db:seed:questions             # question bank (after review)
+npm run dev                           # API on :4000
+
+cd ../ml
+python -m venv .venv && .venv/Scripts/pip install -r requirements.txt   # bin/ on macOS and Linux
+cd .. && ml/.venv/Scripts/python -m uvicorn ml.service.app:app --port 8000
+
+cd client
+npm install
+npm run dev                           # web app on :5173, proxies /api to :4000
+```
+
+Migrations live in `db/migrations/` and are applied in filename order. Never edit one that has been applied; add a new file instead. Reference data (5 target roles, 40 catalogue skills, 36 role requirements) comes from `db/seeds/catalogue.json`.
+
+## Synthetic data and models
+
+```sh
+python synthetic/generate.py                          # writes synthetic/output/*.csv
+python synthetic/load_mysql.py --replace              # loads synth.* accounts into MySQL
+python ml/training/train.py                           # or --source csv; saves ml/models/<task>_vN
+```
+
+Training splits by student, never by row, and saves each model with its feature list and metrics (accuracy, macro F1, Brier score, expected calibration error). Restart the ML service, or `POST /reload`, to pick up new versions.
+
+## Question bank
+
+```sh
+python synthetic/question_bank/generate_bank.py       # 30 questions per skill, 10 per difficulty
+```
+
+Review `synthetic/question_bank/review/bank.json`, set `"reviewed": true`, then seed it.
+
+## Tests
+
+```sh
+cd server && npm test
+cd client && npm test
+cd ml && python -m pytest
+```
 
 ## Data disclosure
 
-All student data used for training and demos is synthetic, and its labels are rule-derived. See `synthetic/dataset_card.md` once the generator lands.
+All student data used for training and demonstration is synthetic, and its labels are derived from documented rules. High model scores only show that the models learned those rules. See `synthetic/dataset_card.md`.

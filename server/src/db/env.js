@@ -27,7 +27,8 @@ function parseDatabaseUrl(url) {
     // MySQL 8's caching_sha2_password needs the server's RSA key on the first non-TLS login.
     // Fetching it is only safe when no network sits between client and server, so allow it on loopback only.
     // Remote servers must use TLS (configured with the API in a later step).
-    allowPublicKeyRetrieval: isLoopback(host),
+    // docker-compose sets DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true: the API and MySQL share a private network.
+    allowPublicKeyRetrieval: isLoopback(host) || process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
   };
 }
 

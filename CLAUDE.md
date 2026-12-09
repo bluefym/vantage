@@ -105,7 +105,13 @@ vantage/
   .env.example
   client/
   server/
+    Dockerfile
+    docker-entrypoint.sh
+    scripts/
     src/
+      db/
+      lib/
+      ml/
       auth/
       students/
       academic/
@@ -119,14 +125,17 @@ vantage/
     migrations/
     seeds/
   ml/
+    Dockerfile
     service/
     training/
     models/
   synthetic/
+    question_bank/
   tests/
 Secrets and config
 Secrets live in .env only. Never commit .env.
-Commit .env.example with every variable and no real values: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, OLLAMA_HOST, OLLAMA_MODEL, LYRA_TIMEOUT_MS, ML_SERVICE_URL, plus the MySQL container variables MYSQL_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_PORT.
+Commit .env.example with every variable and no real values: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, OLLAMA_HOST, OLLAMA_MODEL, LYRA_TIMEOUT_MS, ML_SERVICE_URL, plus the MySQL container variables MYSQL_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_PORT, the API variables PORT, APP_URL, MAIL_WEBHOOK_URL, COOKIE_SECURE, and the compose variables COMPOSE_APP_URL, SEED_QUESTIONS, SEED_QUESTIONS_ALLOW_UNREVIEWED, DB_ALLOW_PUBLIC_KEY_RETRIEVAL.
+docker-compose.yml runs mysql (1 GB), ml (512 MB), api (512 MB, also serves the built client) and ollama (8 GB), plus a one-shot ollama-pull. Ports bind to 127.0.0.1 only.
 Default OLLAMA_MODEL is qwen2.5:7b-instruct. llama3.1:8b is the alternative.
 Working conventions
 Initialise git before the first feature. Commit in small, named steps.

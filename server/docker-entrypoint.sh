@@ -1,0 +1,16 @@
+#!/bin/sh
+# Apply migrations and the idempotent catalogue seed before starting the API.
+# SEED_QUESTIONS=true also loads the question bank (it must be marked reviewed, or set
+# SEED_QUESTIONS_ALLOW_UNREVIEWED=true).
+set -e
+node scripts/migrate.js
+node scripts/seed.js
+if [ "$SEED_QUESTIONS" = "true" ]; then
+  if [ "$SEED_QUESTIONS_ALLOW_UNREVIEWED" = "true" ]; then
+    node scripts/seed-questions.js --allow-unreviewed
+  else
+    # An unreviewed bank is skipped with a message rather than stopping the API.
+    node scripts/seed-questions.js || echo "[entrypoint] question bank not seeded; see the message above"
+  fi
+fi
+exec "$@"
