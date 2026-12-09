@@ -78,6 +78,7 @@ function enqueue(studentId, sections, { debounce = true } = {}) {
   }
   clearTimeout(st.timer);
   st.timer = setTimeout(() => drain(studentId), debounce ? T.debounceMs : 0);
+  st.timer.unref?.();
 }
 
 function isQueued(studentId, section) {
@@ -166,4 +167,14 @@ bus.on('data-changed', ({ studentId, sections }) => {
   if (valid.length) enqueue(studentId, valid);
 });
 
-module.exports = { getSuggestion, getSuggestions, enqueue, inputHash, regenerate };
+// Cancels queued and running regeneration (used on shutdown and by tests).
+function stopAll() {
+  for (const st of students.values()) {
+    clearTimeout(st.timer);
+    st.pending.clear();
+    st.running?.controller.abort(new Error('stopped'));
+  }
+  students.clear();
+}
+
+module.exports = { getSuggestion, getSuggestions, enqueue, inputHash, regenerate, stopAll };

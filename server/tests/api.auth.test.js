@@ -1,0 +1,143 @@
+'use strict';
+
+const { setupApi } = require('./helpers');
+
+const { ctx, client, student } = setupApi();
+
+describe('sign-up and sign-in', () => {
+  test('sign-up returns an access token and sets the refresh cookie', async () => {
+    const c = await student();
+    expect(c.token).toEqual(expect.any(String));
+    expect(c.cookie).toMatch(/^vantage_rt=/);
+    const me = await c.get('/me');
+    expect(me.status).toBe(200);
+  });
+
+  test('username and email are stored lowercase', async () => {
+    const c = client();
+    const r = await c.post('/auth/signup', {
+      name: 'Mixed Case',
+      username: 'Mixed.Case_1',
+      email: 'Mixed.Case@Example.TEST',
+      password: 'correct horse 1',
+      confirm_password: 'correct horse 1',
+    });
+    expect(r.status).toBe(201);
+    const [[u]] = await ctx.db.query("SELECT username, email FROM users WHERE username = 'mixed.case_1'");
+    expect(u).toEqual({ username: 'mixed.case_1', email: 'mixed.case@example.test' });
+  });
+
+  test('validation errors name the fields', async () => {
+    const r = await client().post('/auth/signup', { name: '', username: 'x', email: 'nope', password: 'short', confirm_password: 'other' });
+    expect(r.status).toBe(400);
+    expect(Object.keys(r.body.fields)).toEqual(expect.arrayContaining(['name', 'username', 'email', 'password']));
+  });
+
+  test('duplicate username or email is a conflict', async () => {
+    const a = await student();
+    const r = await client().post('/auth/signup', {
+      name: 'Copy',
+      username: a.creds.username.toUpperCase(),
+      email: `other_${a.creds.email}`,
+      password: 'correct horse 1',
+      confirm_password: 'correct horse 1',
+    });
+    expect(r.status).toBe(409);
+  });
+
+  test('sign-in works with username or email, and rejects a wrong password', async () => {
+    const a = await student();
+    for (const identifier of [a.creds.username, a.creds.email.toUpperCase()]) {
+      const r = await client().post('/auth/signin', { identifier, password: a.creds.password });
+      expect(r.status).toBe(200);
+      expect(r.body.access_token).toEqual(expect.any(String));
+    }
+    const bad = await client().post('/auth/signin', { identifier: a.creds.username, password: 'wrong password' });
+    expect(bad.status).toBe(401);
+  });
+});
+
+describe('tokens', () => {
+  test('protected routes need a token', async () => {
+    expect((await client().get('/me')).status).toBe(401);
+    const c = client();
+    c.token = 'not-a-token';
+    expect((await c.get('/me')).status).toBe(401);
+  });
+
+  test('refresh rotates the cookie, and an old refresh token is refused', async () => {
+    const c = await student();
+    const oldCookie = c.cookie;
+    const r = await c.post('/auth/refresh');
+    expect(r.status).toBe(200);
+    expect(c.cookie).not.toEqual(oldCookie);
+
+    const replay = client();
+    replay.cookie = oldCookie;
+    expect((await replay.post('/auth/refresh')).status).toBe(401);
+  });
+
+  test('sign-out revokes the refresh token', async () => {
+    const c = await student();
+    const cookie = c.cookie;
+    expect((await c.post('/auth/signout')).status).toBe(204);
+    const again = client();
+    again.cookie = cookie;
+    expect((await again.post('/auth/refresh')).status).toBe(401);
+  });
+});
+
+describe('passwords', () => {
+  test('change password needs the current one', async () => {
+    const c = await student();
+    const wrong = await c.post('/auth/password', { current_password: 'nope nope', password: 'new password 2', confirm_password: 'new password 2' });
+    expect(wrong.status).toBe(400);
+    const ok = await c.post('/auth/password', { current_password: c.creds.password, password: 'new password 2', confirm_password: 'new password 2' });
+    expect(ok.status).toBe(200);
+    expect((await client().post('/auth/signin', { identifier: c.creds.username, password: 'new password 2' })).status).toBe(200);
+  });
+
+  test('reset request does not reveal whether an account exists', async () => {
+    const a = await student();
+    const known = await client().post('/auth/password-reset/request', { identifier: a.creds.email });
+    const unknown = await client().post('/auth/password-reset/request', { identifier: 'nobody@example.test' });
+    expect(known.status).toBe(200);
+    expect(unknown.status).toBe(200);
+    expect(known.body).toEqual(unknown.body);
+  });
+
+  test('a bad reset token is refused', async () => {
+    const r = await client().post('/auth/password-reset/confirm', { token: 'x'.repeat(40), password: 'another pass 3', confirm_password: 'another pass 3' });
+    expect(r.status).toBe(400);
+  });
+});
+
+describe('settings and account', () => {
+  test('preferences persist', async () => {
+    const c = await student();
+    const r = await c.patch('/settings/preferences', { theme: 'dark', attendance_target: 80 });
+    expect(r.status).toBe(200);
+    const s = (await c.get('/settings')).body;
+    expect(JSON.stringify(s)).toMatch(/"theme":"dark"/);
+    expect((await c.patch('/settings/preferences', { attendance_target: 20 })).status).toBe(400);
+  });
+
+  test('account update refuses a username in use', async () => {
+    const a = await student();
+    const b = await student();
+    const r = await b.patch('/settings/account', { username: a.creds.username });
+    expect(r.status).toBe(409);
+    expect(r.body.fields.username).toBeTruthy();
+  });
+
+  test('delete account needs the password and DELETE, then removes everything', async () => {
+    const c = await student({ role: true });
+    await c.post('/academic/records', { record_type: 'attendance', semester: 1, value: 90 });
+    expect((await c.post('/settings/delete-account', { password: c.creds.password, confirmation: 'delete' })).status).toBe(400);
+    expect((await c.post('/settings/delete-account', { password: 'wrong', confirmation: 'DELETE' })).status).toBe(400);
+    expect((await c.post('/settings/delete-account', { password: c.creds.password, confirmation: 'DELETE' })).status).toBe(204);
+    const [[n]] = await ctx.db.query('SELECT COUNT(*) AS n FROM users WHERE username = ?', [c.creds.username]);
+    expect(n.n).toBe(0);
+    expect((await c.get('/me')).status).toBe(401);
+  });
+});
