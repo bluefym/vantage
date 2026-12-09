@@ -11,7 +11,7 @@ No faculty, mentor, staff, or placement-cell roles, routes, or views.
 Production-level copy throughout. No demo notices, and no "self-reported", "demo data", or "not verified" wording in the UI.
 The synthetic-data disclosure belongs in the README and dataset card only, never in the app.
 Stack (fixed)
-Frontend: React + Vite, Tailwind CSS, Recharts.
+Frontend: React + Vite (JavaScript), Tailwind CSS, shadcn/ui (Radix primitives, generated into client/src/components/ui and never hand-edited), Recharts, React Router, TanStack Query, react-hook-form with zod, lucide-react, date-fns, sonner. Custom wrappers live in client/src/components/app. All server data goes through TanStack Query.
 Backend: Node.js with Express. JWT access and refresh tokens. bcrypt for password hashing.
 Database: MySQL only.
 ML service: Python with scikit-learn, served over local HTTP.
@@ -37,7 +37,9 @@ Colour
 Base palette is strictly neutral. Light: #FFFFFF or #FAFAFA background, #111111 text, #5C5C5C secondary text, #E5E5E5 borders. Dark: #0A0A0A background, #F2F2F2 text, #A3A3A3 secondary text, #2A2A2A borders.
 No accent colour in UI chrome. Primary buttons are solid black in light mode and solid white in dark mode.
 Colour only for meaning: risk (#B42318 / #F97066), watch (#8A7A4F / #C9B77E), on track (#3F7D4E / #6FBF84), divergence (#6B5B8C / #A89BC9), and charts.
-Status colour appears only on badges, chart series, and alert borders. Never on buttons or navigation.
+Status colour appears only on badges, chart series, and alert borders. Never on buttons or navigation. Exception: destructive buttons (delete, clear, remove) are solid risk red (#B42318 / #F97066).
+The saved theme comes from the API; a vantage_theme cookie only hints the first paint.
+Mock mode (npm run dev:mock / build:mock in client/) serves in-memory data shaped exactly like the API, with no localStorage.
 Every status carries a text label or icon.
 
 Theme

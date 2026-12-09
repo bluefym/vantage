@@ -1,133 +1,259 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+@import "tw-animate-css";
 
-/* Neutral base, colour only for meaning. Dark is its own palette, not an inversion. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Vantage theme tokens, mapped onto shadcn's variable names.
+ * Neutral base; colour only for meaning (status tokens) and charts. No gradients.
+ * Dark is its own palette: surfaces step up in lightness from the background.
+ */
 :root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --surface-2: #f4f4f4;
-  --fg: #111111;
-  --muted: #5c5c5c;
+  --radius: 0.5rem;
+
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #111111;
+  --muted: #fafafa;
+  --muted-foreground: #5c5c5c;
+  --accent: #f0f0f0; /* neutral hover fill, not an accent colour */
+  --accent-foreground: #111111;
+  --destructive: #b42318;
   --border: #e5e5e5;
-  --primary-bg: #111111;
-  --primary-fg: #ffffff;
-  --focus: #111111;
+  --input: #e5e5e5;
+  --ring: #111111;
 
-  --risk: #b42318;
-  --watch: #8a7a4f;
-  --ok: #3f7d4e;
-  --divergence: #6b5b8c;
-
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --glass-solid: #ffffff;
-  --glass-border: rgba(17, 17, 17, 0.1);
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-
+  /* Chart series: neutrals first, status colours only where a series carries meaning. */
   --chart-1: #111111;
   --chart-2: #6b6b6b;
+  --chart-3: #a3a3a3;
+  --chart-4: #3f7d4e;
+  --chart-5: #6b5b8c;
   --chart-grid: #ececec;
+
+  --sidebar: #fafafa;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: #111111;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0f0f0;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #111111;
+
+  /* Status: used only through StatusBadge, alert borders and chart series. */
+  --status-risk: #b42318;
+  --status-watch: #8a7a4f;
+  --status-on-track: #3f7d4e;
+  --status-divergence: #6b5b8c;
+
+  /* Glass: header, secondary buttons, popovers, dropdowns, toasts, modals. */
+  --glass-fill: rgba(255, 255, 255, 0.6);
+  --glass-solid: #ffffff;
+  --glass-border: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-  --bg: #0a0a0a;
-  --surface: #141414;
-  --surface-2: #1b1b1b;
-  --fg: #f2f2f2;
-  --muted: #a3a3a3;
+.dark {
+  --background: #0a0a0a;
+  --foreground: #f2f2f2;
+  --card: #141414;
+  --card-foreground: #f2f2f2;
+  --popover: #141414;
+  --popover-foreground: #f2f2f2;
+  --primary: #f2f2f2;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1c1c1c;
+  --secondary-foreground: #f2f2f2;
+  --muted: #171717;
+  --muted-foreground: #a3a3a3;
+  --accent: #1f1f1f;
+  --accent-foreground: #f2f2f2;
+  --destructive: #f97066;
   --border: #2a2a2a;
-  --primary-bg: #ffffff;
-  --primary-fg: #0a0a0a;
-  --focus: #f2f2f2;
-
-  --risk: #f97066;
-  --watch: #c9b77e;
-  --ok: #6fbf84;
-  --divergence: #a89bc9;
-
-  --glass-bg: rgba(10, 10, 10, 0.5);
-  --glass-solid: #141414;
-  --glass-border: rgba(242, 242, 242, 0.1);
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --input: #2a2a2a;
+  --ring: #f2f2f2;
 
   --chart-1: #f2f2f2;
   --chart-2: #8f8f8f;
+  --chart-3: #5c5c5c;
+  --chart-4: #6fbf84;
+  --chart-5: #a89bc9;
   --chart-grid: #232323;
+
+  --sidebar: #0f0f0f;
+  --sidebar-foreground: #f2f2f2;
+  --sidebar-primary: #f2f2f2;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1f1f1f;
+  --sidebar-accent-foreground: #f2f2f2;
+  --sidebar-border: #2a2a2a;
+  --sidebar-ring: #f2f2f2;
+
+  --status-risk: #f97066;
+  --status-watch: #c9b77e;
+  --status-on-track: #6fbf84;
+  --status-divergence: #a89bc9;
+
+  --glass-fill: rgba(10, 10, 10, 0.5);
+  --glass-solid: #141414;
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-fg: var(--fg);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
-  --color-line: var(--border);
-  --color-risk: var(--risk);
-  --color-watch: var(--watch);
-  --color-ok: var(--ok);
-  --color-divergence: var(--divergence);
-  --font-sans: 'Helvetica Neue', Helvetica, Arial, Inter, 'Nimbus Sans', sans-serif;
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-status-risk: var(--status-risk);
+  --color-status-watch: var(--status-watch);
+  --color-status-on-track: var(--status-on-track);
+  --color-status-divergence: var(--status-divergence);
+
+  --font-sans: "Helvetica Neue", Helvetica, Arial, Inter, "Nimbus Sans", sans-serif;
+
+  /* Weights 400 and 500 only: generated components that ask for semibold or bold get 500. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
 }
 
-html,
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  line-height: 1.5;
-  font-weight: 400;
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.2;
+    font-weight: 500;
+  }
+  b,
+  strong {
+    font-weight: 500;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
-h1,
-h2,
-h3,
-h4 {
-  line-height: 1.2;
-  font-weight: 500;
-}
-
-b,
-strong {
-  font-weight: 500;
-}
-
-.num {
+.num,
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* Glass: header, secondary buttons, popovers, toasts, modals only. */
+/* Glass recipe. Solid fallback first; blur only where supported. Data cards never use it. */
 .glass {
   background: var(--glass-solid);
   border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
-@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
-    background: var(--glass-bg);
+    background: var(--glass-fill);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
   }
 }
-.glass-shadow {
-  box-shadow: var(--shadow);
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-solid);
+  }
+}
+.glass-flat {
+  box-shadow: none;
 }
 
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
+/* Generated overlays pick up glass through their data-slot, so components/ui stays untouched. */
+[data-slot="popover-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="select-content"],
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"],
+[data-sonner-toast] {
+  background: var(--glass-solid) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="select-content"],
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="sheet-content"],
+  [data-sonner-toast] {
+    background: var(--glass-fill) !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+/* Modal and sheet text sits on a busy backdrop: a stronger fill keeps AA contrast. */
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"],
+[data-slot="sheet-content"] {
+  --glass-fill: color-mix(in srgb, var(--glass-solid) 88%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }

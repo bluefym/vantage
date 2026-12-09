@@ -67,6 +67,12 @@ npm run dev                           # web app on :5173, proxies /api to :4000
 
 Migrations live in `db/migrations/` and are applied in filename order. Never edit one that has been applied; add a new file instead. Reference data (5 target roles, 40 catalogue skills, 36 role requirements) comes from `db/seeds/catalogue.json`.
 
+## Frontend
+
+- Add a shadcn component with `npx shadcn@latest add <name>` from `client/`. Generated files land in `client/src/components/ui`; do not edit them. Put wrappers in `client/src/components/app`.
+- `npm run dev:mock` runs the client against in-memory data shaped like the API (no backend needed); `npm run build:mock` builds it to `dist-mock/`.
+- Theme on first paint: a `vantage_theme` cookie lets `index.html` apply dark mode before React loads; the saved preference comes from `/settings/preferences`.
+
 ## Synthetic data and models
 
 ```sh

@@ -7,9 +7,10 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Vantage</title>
     <script>
+      /* First-paint theme hint only. The saved choice lives on the server; see README, "Theme on first paint". */
       try {
-        var t = localStorage.getItem('vantage.theme');
-        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+        var m = /(?:^|; )vantage_theme=(light|dark)/.exec(document.cookie), t = m && m[1];
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add("dark");
       } catch (e) {}
     </script>
   </head>
