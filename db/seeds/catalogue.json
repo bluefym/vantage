@@ -1,0 +1,123 @@
+{
+  "_note": "Seeded reference data. Required skills are fixed by the product spec. Entries with is_placeholder=true are a starter list of extra skills for the owner to extend.",
+  "skills": [
+    { "slug": "javascript", "name": "JavaScript", "category": "programming_language" },
+    { "slug": "react", "name": "React", "category": "framework" },
+    { "slug": "node-express", "name": "Node/Express", "category": "framework" },
+    { "slug": "sql", "name": "SQL", "category": "data" },
+    { "slug": "rest-apis", "name": "REST APIs", "category": "web" },
+    { "slug": "git", "name": "Git", "category": "tools" },
+    { "slug": "testing", "name": "Testing", "category": "practices" },
+    { "slug": "deployment-basics", "name": "Deployment basics", "category": "infrastructure" },
+
+    { "slug": "python", "name": "Python", "category": "programming_language" },
+    { "slug": "statistics", "name": "Statistics", "category": "math" },
+    { "slug": "pandas", "name": "pandas", "category": "data" },
+    { "slug": "data-visualization", "name": "Data visualization", "category": "data" },
+    { "slug": "machine-learning-basics", "name": "Machine learning basics", "category": "machine_learning" },
+    { "slug": "experiment-design", "name": "Experiment design", "category": "data" },
+
+    { "slug": "networking", "name": "Networking", "category": "infrastructure" },
+    { "slug": "linux", "name": "Linux", "category": "infrastructure" },
+    { "slug": "threat-analysis", "name": "Threat analysis", "category": "security" },
+    { "slug": "cryptography-basics", "name": "Cryptography basics", "category": "security" },
+    { "slug": "web-security", "name": "Web security", "category": "security" },
+    { "slug": "scripting", "name": "Scripting", "category": "programming_language" },
+    { "slug": "incident-response", "name": "Incident response", "category": "security" },
+
+    { "slug": "linear-algebra", "name": "Linear algebra", "category": "math" },
+    { "slug": "probability", "name": "Probability", "category": "math" },
+    { "slug": "scikit-learn", "name": "scikit-learn", "category": "machine_learning" },
+    { "slug": "deep-learning-basics", "name": "Deep learning basics", "category": "machine_learning" },
+    { "slug": "model-evaluation", "name": "Model evaluation", "category": "machine_learning" },
+    { "slug": "mlops-basics", "name": "MLOps basics", "category": "machine_learning" },
+
+    { "slug": "shell-scripting", "name": "Shell scripting", "category": "programming_language" },
+    { "slug": "docker", "name": "Docker", "category": "infrastructure" },
+    { "slug": "ci-cd", "name": "CI/CD", "category": "infrastructure" },
+    { "slug": "cloud-basics", "name": "Cloud basics", "category": "infrastructure" },
+    { "slug": "infrastructure-as-code", "name": "Infrastructure as code", "category": "infrastructure" },
+    { "slug": "monitoring", "name": "Monitoring", "category": "infrastructure" },
+
+    { "slug": "typescript", "name": "TypeScript", "category": "programming_language", "is_placeholder": true },
+    { "slug": "java", "name": "Java", "category": "programming_language", "is_placeholder": true },
+    { "slug": "go", "name": "Go", "category": "programming_language", "is_placeholder": true },
+    { "slug": "mongodb", "name": "MongoDB", "category": "data", "is_placeholder": true },
+    { "slug": "kubernetes", "name": "Kubernetes", "category": "infrastructure", "is_placeholder": true },
+    { "slug": "django", "name": "Django", "category": "framework", "is_placeholder": true },
+    { "slug": "tableau", "name": "Tableau", "category": "tools", "is_placeholder": true }
+  ],
+  "roles": [
+    {
+      "slug": "full-stack-developer",
+      "name": "Full Stack Developer",
+      "description": "Builds and ships web applications end to end, from database to interface.",
+      "requirements": [
+        ["javascript", "advanced"],
+        ["react", "intermediate"],
+        ["node-express", "intermediate"],
+        ["sql", "intermediate"],
+        ["rest-apis", "intermediate"],
+        ["git", "intermediate"],
+        ["testing", "beginner"],
+        ["deployment-basics", "beginner"]
+      ]
+    },
+    {
+      "slug": "data-scientist",
+      "name": "Data Scientist",
+      "description": "Turns data into decisions with statistics, modelling and clear visual communication.",
+      "requirements": [
+        ["python", "advanced"],
+        ["statistics", "advanced"],
+        ["pandas", "intermediate"],
+        ["sql", "intermediate"],
+        ["data-visualization", "intermediate"],
+        ["machine-learning-basics", "intermediate"],
+        ["experiment-design", "beginner"]
+      ]
+    },
+    {
+      "slug": "cybersecurity-engineer",
+      "name": "Cybersecurity Engineer",
+      "description": "Protects systems and networks by finding weaknesses and responding to threats.",
+      "requirements": [
+        ["networking", "advanced"],
+        ["linux", "intermediate"],
+        ["threat-analysis", "intermediate"],
+        ["cryptography-basics", "beginner"],
+        ["web-security", "intermediate"],
+        ["scripting", "intermediate"],
+        ["incident-response", "beginner"]
+      ]
+    },
+    {
+      "slug": "ai-ml-engineer",
+      "name": "AI/ML Engineer",
+      "description": "Designs, trains, evaluates and deploys machine learning models.",
+      "requirements": [
+        ["python", "advanced"],
+        ["linear-algebra", "intermediate"],
+        ["probability", "intermediate"],
+        ["scikit-learn", "intermediate"],
+        ["deep-learning-basics", "intermediate"],
+        ["model-evaluation", "intermediate"],
+        ["mlops-basics", "beginner"]
+      ]
+    },
+    {
+      "slug": "devops-engineer",
+      "name": "DevOps Engineer",
+      "description": "Automates delivery and keeps infrastructure reliable, observable and reproducible.",
+      "requirements": [
+        ["linux", "advanced"],
+        ["shell-scripting", "intermediate"],
+        ["docker", "intermediate"],
+        ["ci-cd", "intermediate"],
+        ["cloud-basics", "intermediate"],
+        ["infrastructure-as-code", "beginner"],
+        ["monitoring", "beginner"]
+      ]
+    }
+  ]
+}

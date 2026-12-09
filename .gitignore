@@ -24,3 +24,6 @@ synthetic/output/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local MySQL setup script (contains the generated app password)
+db/local/

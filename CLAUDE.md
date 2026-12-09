@@ -27,6 +27,9 @@ Never use Postgres syntax: no SERIAL, JSONB, RETURNING, ON CONFLICT, or similar.
 Every table has an AUTO_INCREMENT primary key and DATETIME timestamps.
 Use foreign keys and indexes on student_id, skill_id, and (student_id, section, week_start).
 All schema changes go through migrations in db/migrations/. Never edit a migration that has been applied.
+Migrations are plain .sql files named NNN_snake_case.sql, applied in order by server/src/db/migrate.js (npm run db:migrate in server/). Applied files are recorded with a checksum in schema_migrations; an edited applied file is refused.
+Reference data (skill_catalogue, target_roles, role_requirements) is seeded from db/seeds/catalogue.json by npm run db:seed. The seed is idempotent and owns role_requirements.
+Tests create throwaway databases named vantage_test_<random> and drop only those. The MySQL init script grants the app user rights on vantage_test_% only.
 Design rules
 
 Colour
@@ -123,7 +126,7 @@ vantage/
   tests/
 Secrets and config
 Secrets live in .env only. Never commit .env.
-Commit .env.example with every variable and no real values: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, OLLAMA_HOST, OLLAMA_MODEL, LYRA_TIMEOUT_MS, ML_SERVICE_URL.
+Commit .env.example with every variable and no real values: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, OLLAMA_HOST, OLLAMA_MODEL, LYRA_TIMEOUT_MS, ML_SERVICE_URL, plus the MySQL container variables MYSQL_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_PORT.
 Default OLLAMA_MODEL is qwen2.5:7b-instruct. llama3.1:8b is the alternative.
 Working conventions
 Initialise git before the first feature. Commit in small, named steps.

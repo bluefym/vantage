@@ -1,0 +1,30 @@
+{
+  "name": "vantage-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vantage Express API",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/seed.js",
+    "db:setup": "node scripts/migrate.js && node scripts/seed.js",
+    "test": "jest --runInBand"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "<rootDir>/tests/**/*.test.js"
+    ],
+    "testTimeout": 60000
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "mysql2": "^3.26.4"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}
