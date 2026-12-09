@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+
+/* Neutral base, colour only for meaning. Dark is its own palette, not an inversion. */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f4;
+  --fg: #111111;
+  --muted: #5c5c5c;
+  --border: #e5e5e5;
+  --primary-bg: #111111;
+  --primary-fg: #ffffff;
+  --focus: #111111;
+
+  --risk: #b42318;
+  --watch: #8a7a4f;
+  --ok: #3f7d4e;
+  --divergence: #6b5b8c;
+
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-solid: #ffffff;
+  --glass-border: rgba(17, 17, 17, 0.1);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+
+  --chart-1: #111111;
+  --chart-2: #6b6b6b;
+  --chart-grid: #ececec;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1b1b1b;
+  --fg: #f2f2f2;
+  --muted: #a3a3a3;
+  --border: #2a2a2a;
+  --primary-bg: #ffffff;
+  --primary-fg: #0a0a0a;
+  --focus: #f2f2f2;
+
+  --risk: #f97066;
+  --watch: #c9b77e;
+  --ok: #6fbf84;
+  --divergence: #a89bc9;
+
+  --glass-bg: rgba(10, 10, 10, 0.5);
+  --glass-solid: #141414;
+  --glass-border: rgba(242, 242, 242, 0.1);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  --chart-1: #f2f2f2;
+  --chart-2: #8f8f8f;
+  --chart-grid: #232323;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-risk: var(--risk);
+  --color-watch: var(--watch);
+  --color-ok: var(--ok);
+  --color-divergence: var(--divergence);
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, Inter, 'Nimbus Sans', sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+b,
+strong {
+  font-weight: 500;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Glass: header, secondary buttons, popovers, toasts, modals only. */
+.glass {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-border);
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+.glass-shadow {
+  box-shadow: var(--shadow);
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
