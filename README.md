@@ -19,7 +19,7 @@ Copy `.env.example` to `.env` and fill in the values. `.env` is ignored by git. 
 
 ## Run everything with Docker
 
-Requires Docker Desktop with at least 10 GB of memory available to containers.
+Requires Docker Desktop with at least 6 GB of memory available to containers.
 
 ```sh
 docker compose up -d --build
@@ -31,11 +31,11 @@ Then open http://localhost:4000. The stack:
 | --- | --- | --- | --- |
 | `mysql` | 3306 | 1 GB | MySQL 8.4, data in the `mysql_data` volume |
 | `ml` | 8000 | 512 MB | Serves the models in `ml/models/` |
-| `ollama` | 11434 | 8 GB | Models in the `ollama_models` volume |
+| `ollama` | 11434 | 4 GB | Models in the `ollama_models` volume |
 | `ollama-pull` | – | 256 MB | Downloads `OLLAMA_MODEL` once, then exits |
 | `api` | 4000 | 512 MB | Applies migrations and seeds on start, serves the web app |
 
-The first start downloads the Lyra model (about 4.7 GB for `qwen2.5:7b-instruct`). Until it is ready, Lyra returns its built-in guidance, marked "generated offline". Set `OLLAMA_MODEL=llama3.1:8b` in `.env` to use the alternative model.
+The first start downloads the Lyra model (about 2 GB for `llama3.2`). Until it is ready, Lyra returns its built-in guidance, marked "generated offline". For stronger replies set `OLLAMA_MODEL=qwen2.5:7b-instruct` or `llama3.1:8b` in `.env` and raise the `ollama` memory limit to 8 GB.
 
 The API seeds the question bank on start once `synthetic/question_bank/review/bank.json` is marked `"reviewed": true`. To load an unreviewed bank anyway, set `SEED_QUESTIONS_ALLOW_UNREVIEWED=true`.
 

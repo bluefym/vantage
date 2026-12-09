@@ -3,8 +3,8 @@
 #
 #   docker compose up -d --build        then open http://localhost:4000
 #
-# Memory budget (16 GB machine): MySQL 1 GB, ML 512 MB, API 512 MB, Ollama 8 GB (a 7B model
-# at 4-bit needs about 5 GB). That leaves room for the OS, a browser and an editor.
+# Memory budget (16 GB machine): MySQL 1 GB, ML 512 MB, API 512 MB, Ollama 4 GB (llama3.2, 3B,
+# needs about 3 GB; raise to 8g for a 7B or 8B model). That leaves room for the OS, a browser and an editor.
 
 name: vantage
 
@@ -62,7 +62,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
-    mem_limit: 8g
+    mem_limit: 4g
     # GPU (NVIDIA, optional): uncomment and install the NVIDIA Container Toolkit.
     # deploy:
     #   resources:
@@ -81,7 +81,7 @@ services:
         condition: service_healthy
     environment:
       OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-qwen2.5:7b-instruct}"]
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-llama3.2}"]
     restart: "no"
     mem_limit: 256m
 
@@ -110,7 +110,7 @@ services:
       # COMPOSE_OLLAMA_HOST=http://host.docker.internal:11434 and start with:
       #   docker compose up -d --no-deps mysql ml api
       OLLAMA_HOST: ${COMPOSE_OLLAMA_HOST:-http://ollama:11434}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b-instruct}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
       LYRA_TIMEOUT_MS: ${LYRA_TIMEOUT_MS:-15000}
       APP_URL: ${COMPOSE_APP_URL:-http://localhost:4000}
       MAIL_WEBHOOK_URL: ${MAIL_WEBHOOK_URL:-}

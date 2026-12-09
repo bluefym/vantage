@@ -1,11 +1,11 @@
 'use strict';
 
-// Local Ollama client. Calls are serialised through a small priority queue so one 7B model
+// Local Ollama client. Calls are serialised through a small priority queue so the model
 // is never asked to run several generations at once on a 16 GB machine; chat goes first.
 
 const config = () => ({
   host: (process.env.OLLAMA_HOST || 'http://localhost:11434').replace(/\/$/, ''),
-  model: process.env.OLLAMA_MODEL || 'qwen2.5:7b-instruct',
+  model: process.env.OLLAMA_MODEL || 'llama3.2',
   timeoutMs: Number(process.env.LYRA_TIMEOUT_MS || 15000),
   concurrency: Math.max(1, Number(process.env.OLLAMA_CONCURRENCY || 1)),
 });
