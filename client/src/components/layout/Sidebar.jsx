@@ -1,3 +1,4 @@
+import { GlassBackdrop } from '@/components/app/GlassBackdrop';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, Briefcase, ClipboardCheck, LayoutDashboard, MessageSquare, Settings, TrendingUp, User } from 'lucide-react';
 import {
@@ -29,9 +30,10 @@ const isActive = (path, to) => path === to || path.startsWith(`${to}/`);
 
 export function Sidebar() {
   const { pathname } = useLocation();
-  const { setOpenMobile } = useSidebar();
+  const { setOpenMobile, isMobile } = useSidebar();
   return (
     <UISidebar collapsible="icon" aria-label="Main">
+      {isMobile && <GlassBackdrop frost={0.82} />}
       <SidebarHeader className="h-14 justify-center px-4 group-data-[collapsible=icon]:px-2">
         <Logo />
       </SidebarHeader>

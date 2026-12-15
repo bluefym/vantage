@@ -331,10 +331,34 @@ export function ConfirmModal({ open, title, children, confirmLabel = 'Confirm', 
 
 // ---- Toasts (sonner) ------------------------------------------------------------------------
 
+// Each toast is drawn on the react-bits GlassSurface. Tone shows as an icon, never colour alone.
+const TOAST_ICON = { risk: AlertTriangle, ok: CheckCircle2, neutral: Info };
+
+function GlassToast({ id, message, tone, action }) {
+  const Icon = TOAST_ICON[tone] || Info;
+  return (
+    <div className="glass-host glass-toast relative flex w-[356px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-md border border-[var(--glass-border)] p-4 text-sm text-popover-foreground">
+      <GlassBackdrop borderRadius={8} frost={0.82} />
+      <Icon className={cn('size-4 shrink-0', tone === 'risk' && 'text-status-risk', tone === 'ok' && 'text-status-on-track')} aria-hidden="true" />
+      <p className="min-w-0 flex-1">{message}</p>
+      {action && (
+        <UIButton
+          size="sm"
+          onClick={() => {
+            action.onClick?.();
+            sonner.dismiss(id);
+          }}
+        >
+          {action.label}
+        </UIButton>
+      )}
+    </div>
+  );
+}
+
 export function toast(message, { tone = 'neutral', action } = {}) {
-  const opts = action ? { action: { label: action.label, onClick: action.onClick }, duration: 8000 } : { duration: 4000 };
-  if (tone === 'risk') return sonner.error(message, opts);
-  if (tone === 'ok') return sonner.success(message, opts);
-  return sonner(message, opts);
+  return sonner.custom((id) => <GlassToast id={id} message={message} tone={tone} action={action} />, {
+    duration: action ? 8000 : 4000,
+  });
 }
 export const useToast = () => toast;
