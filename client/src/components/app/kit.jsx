@@ -1,6 +1,7 @@
 // Page building blocks on top of shadcn/ui. Pages import from here, not from components/ui
 // directly, so the Vantage conventions (glass secondary buttons, status borders, labelled
 // fields) live in one place and components/ui stays exactly as the CLI generated it.
+import { GlassBackdrop } from './GlassBackdrop';
 import { Children, isValidElement, useId } from 'react';
 import { Link } from 'react-router-dom';
 import { toast as sonner } from 'sonner';
@@ -310,7 +311,8 @@ export function Tabs({ tabs, value, onChange, className, label }) {
 export function Modal({ open, title, description, onClose, children, footer, size = 'md' }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose?.()}>
-      <DialogContent className={cn('max-h-[90vh] overflow-y-auto', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
+      <DialogContent className={cn('glass-host max-h-[90vh] overflow-y-auto', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
+        <GlassBackdrop borderRadius={8} frost={0.82} />
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className={description ? undefined : 'sr-only'}>{description || title}</DialogDescription>

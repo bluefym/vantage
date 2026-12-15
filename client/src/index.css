@@ -250,6 +250,24 @@
   --glass-fill: color-mix(in srgb, var(--glass-solid) 88%, transparent);
 }
 
+/* GlassSurface hosts (header, dialogs): the react-bits surface draws the fill, content sits above it. */
+.glass-host[data-slot],
+.glass-host {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.glass-host > :not(.glass-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+.glass-host :is(input, textarea, [data-slot="select-trigger"]) {
+  background: var(--background);
+}
+.glass-host > [data-slot$="-close"] {
+  position: absolute;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

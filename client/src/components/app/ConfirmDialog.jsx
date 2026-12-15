@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react';
+import { GlassBackdrop } from './GlassBackdrop';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -19,7 +20,8 @@ export function ConfirmDialog({ open, onOpenChange, onClose, title, description,
   };
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogContent>
+      <AlertDialogContent className="glass-host">
+        <GlassBackdrop borderRadius={8} frost={0.82} />
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && <AlertDialogDescription>{description}</AlertDialogDescription>}

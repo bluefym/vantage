@@ -1,3 +1,4 @@
+import { GlassBackdrop } from '@/components/app/GlassBackdrop';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Settings, Upload, User } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -20,7 +21,8 @@ export function Header({ title }) {
   const { me, signOut } = useAuth();
   const navigate = useNavigate();
   return (
-    <header className="glass glass-flat sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-x-0 border-t-0 px-4">
+    <header className="glass-host sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[var(--glass-border)] px-4">
+      <GlassBackdrop distortionScale={-50} />
       <SidebarTrigger aria-label="Toggle navigation" />
       <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
       <p className="truncate text-sm font-medium">{title}</p>
