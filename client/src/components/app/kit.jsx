@@ -273,7 +273,8 @@ export function Select({ label, error, hint, className, children, value, onChang
           <SelectTrigger id={fid} aria-invalid={invalid || undefined} aria-describedby={describedBy} aria-label={label ? undefined : ariaLabel} className={cn('w-full', triggerClassName)}>
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="glass-host">
+            <GlassBackdrop borderRadius={6} frost={0.82} />
             {opts.map((o) =>
               o.group ? (
                 <SelectGroup key={o.group}>

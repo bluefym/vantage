@@ -56,7 +56,7 @@ Glass
 Only on the header, secondary buttons, popovers, dropdowns, toasts, and modals.
 background rgba(255,255,255,0.6) light / rgba(10,10,10,0.5) dark, 1px border at 8 to 12 percent opacity, backdrop-filter: blur(12px).
 Provide a solid fallback when backdrop-filter is unsupported.
-Exception: the header and dialogs (kit Modal, ConfirmDialog) use the react-bits GlassSurface as designed, through components/app/GlassBackdrop.jsx. Its refraction, colour fringing, inner highlights and gradient sheen are accepted there, so GlassSurface.css is the one file allowed to contain gradients. Dialogs add 0.82 frost and solid inputs for legibility; the header uses distortionScale -50.
+Exception: the header, dialogs (kit Modal, ConfirmDialog), dropdown menus, selects (kit Select) and popovers (components/app/GlassPopover.jsx) use the react-bits GlassSurface as designed, through components/app/GlassBackdrop.jsx. Its refraction, colour fringing, inner highlights and gradient sheen are accepted there, so GlassSurface.css is the one file allowed to contain gradients. Dialogs and menus add 0.82 frost, and dialogs get solid inputs, for legibility; the header uses distortionScale -50.
 Data cards, tables, charts, and status badges stay solid.
 No inner highlights, imitation-light shadows, or gradient borders. At most one soft, low-opacity drop shadow.
 

@@ -37,7 +37,8 @@ export function Header({ title }) {
               <span className="hidden max-w-32 truncate text-sm sm:inline">{me?.user?.name?.split(' ')[0]}</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuContent align="end" className="glass-host w-52">
+            <GlassBackdrop borderRadius={6} frost={0.82} />
             <DropdownMenuLabel className="truncate font-normal text-muted-foreground">@{me?.user?.username}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => navigate('/profile')}>
