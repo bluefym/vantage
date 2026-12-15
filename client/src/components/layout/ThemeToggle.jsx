@@ -15,7 +15,7 @@ export function ThemeToggle() {
     if (me && !ok) toast('Theme changed here, but it could not be saved to your account.', { tone: 'risk' });
   };
   return (
-    <Button variant="outline" size="icon" onClick={toggle} className="glass glass-flat dark:bg-transparent" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} title={dark ? 'Light theme' : 'Dark theme'}>
+    <Button variant="glass" size="icon" onClick={toggle} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} title={dark ? 'Light theme' : 'Dark theme'}>
       {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
     </Button>
   );

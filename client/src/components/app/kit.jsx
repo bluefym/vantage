@@ -27,11 +27,11 @@ export const cx = cn;
 // ---- Buttons --------------------------------------------------------------------------------
 // primary: solid black (light) / white (dark). secondary: glass. ghost and quiet: plain.
 // destructive: delete actions only.
-const VARIANT = { primary: 'default', secondary: 'outline', ghost: 'ghost', quiet: 'link', destructive: 'destructive' };
+const VARIANT = { primary: 'default', secondary: 'glass', ghost: 'ghost', quiet: 'link', destructive: 'destructive' };
 const SIZE = { sm: 'sm', md: 'default', lg: 'lg', icon: 'icon' };
 
 export function buttonClass(variant) {
-  if (variant === 'secondary') return 'glass glass-flat hover:bg-accent dark:bg-transparent';
+  if (variant === 'secondary') return '';
   if (variant === 'destructive') return 'text-white dark:bg-destructive dark:text-[#0a0a0a] dark:hover:bg-destructive/90';
   if (variant === 'quiet') return 'h-auto px-0 text-muted-foreground hover:text-foreground';
   return undefined;

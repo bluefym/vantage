@@ -1,4 +1,4 @@
-// Charts on the shadcn chart wrapper (Recharts underneath). Flat and solid: no gradients.
+// Charts on the shadcn chart wrapper (Recharts underneath). Flat, solid fills only.
 // Every chart has an accessible name and a summary sentence in text for screen readers.
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';

@@ -5,7 +5,7 @@
 
 /*
  * Vantage theme tokens, mapped onto shadcn's variable names.
- * Neutral base; colour only for meaning (status tokens) and charts. No gradients.
+ * Neutral base; colour only for meaning (status tokens) and charts. Flat fills only.
  * Dark is its own palette: surfaces step up in lightness from the background.
  */
 :root {

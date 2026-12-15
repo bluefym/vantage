@@ -11,7 +11,7 @@ No faculty, mentor, staff, or placement-cell roles, routes, or views.
 Production-level copy throughout. No demo notices, and no "self-reported", "demo data", or "not verified" wording in the UI.
 The synthetic-data disclosure belongs in the README and dataset card only, never in the app.
 Stack (fixed)
-Frontend: React + Vite (JavaScript), Tailwind CSS, shadcn/ui (Radix primitives, generated into client/src/components/ui and never hand-edited), Recharts, React Router, TanStack Query, react-hook-form with zod, lucide-react, date-fns, sonner. Custom wrappers live in client/src/components/app. All server data goes through TanStack Query.
+Frontend: React + Vite (JavaScript), Tailwind CSS, shadcn/ui (Radix primitives, generated into client/src/components/ui by the CLI and never hand-edited, except the glass variant added to button.jsx), Recharts, React Router, TanStack Query, react-hook-form with zod, lucide-react, date-fns, sonner. Custom wrappers live in client/src/components/app. All server data goes through TanStack Query.
 Backend: Node.js with Express. JWT access and refresh tokens. bcrypt for password hashing.
 Database: MySQL only.
 ML service: Python with scikit-learn, served over local HTTP.
