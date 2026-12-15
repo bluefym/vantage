@@ -96,3 +96,5 @@ cd ml && pip install -r requirements-dev.txt && python -m pytest
 ## Data disclosure
 
 All student data used for training and demonstration is synthetic, and its labels are derived from documented rules. High model scores only show that the models learned those rules. See `synthetic/dataset_card.md`.
+
+This projected is built in collaboration with Artificial and Human Intelligence
