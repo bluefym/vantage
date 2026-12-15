@@ -1,3 +1,4 @@
+import { BrandLoop } from '@/components/app/BrandLoop';
 import { GlassBackdrop } from '@/components/app/GlassBackdrop';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, Briefcase, ClipboardCheck, LayoutDashboard, MessageSquare, Settings, TrendingUp, User } from 'lucide-react';
@@ -58,7 +59,9 @@ export function Sidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter />
+      <SidebarFooter className="group-data-[collapsible=icon]:hidden">
+        <BrandLoop />
+      </SidebarFooter>
     </UISidebar>
   );
 }
