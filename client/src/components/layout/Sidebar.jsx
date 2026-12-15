@@ -34,7 +34,7 @@ export function Sidebar() {
   const { setOpenMobile, isMobile } = useSidebar();
   return (
     <UISidebar collapsible="icon" aria-label="Main">
-      {isMobile && <GlassBackdrop frost={0.82} />}
+      {isMobile && <GlassBackdrop frost={0.82} refraction={false} />}
       <SidebarHeader className="h-14 justify-center px-4 group-data-[collapsible=icon]:px-2">
         <Logo />
       </SidebarHeader>

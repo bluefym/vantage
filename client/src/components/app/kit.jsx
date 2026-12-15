@@ -313,7 +313,7 @@ export function Modal({ open, title, description, onClose, children, footer, siz
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose?.()}>
       <DialogContent className={cn('glass-host max-h-[90vh] overflow-y-auto', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
-        <GlassBackdrop borderRadius={8} frost={0.82} />
+        <GlassBackdrop borderRadius={8} frost={0.82} refraction={false} />
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className={description ? undefined : 'sr-only'}>{description || title}</DialogDescription>

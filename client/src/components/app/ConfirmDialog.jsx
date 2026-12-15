@@ -21,7 +21,7 @@ export function ConfirmDialog({ open, onOpenChange, onClose, title, description,
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent className="glass-host">
-        <GlassBackdrop borderRadius={8} frost={0.82} />
+        <GlassBackdrop borderRadius={8} frost={0.82} refraction={false} />
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
