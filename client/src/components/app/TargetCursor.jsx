@@ -8,7 +8,8 @@ const CORNER_ANGLES = [0, 90, 180, 270];
 const QUARTER = Math.PI / 2;
 
 const spring = (state, goal, stiffness, damping, dt) => {
-  const steps = 2;
+  // Enough sub-steps that stiff springs stay stable instead of overshooting.
+  const steps = Math.max(2, Math.ceil(dt * Math.sqrt(stiffness) * 8));
   const h = dt / steps;
   for (let i = 0; i < steps; i++) {
     state.v += (stiffness * (goal - state.x) - damping * state.v) * h;
@@ -148,7 +149,7 @@ const TargetCursor = ({
       const locked = !!rect && pointer.inside;
       const snapW = 4.6 / s.hoverDuration;
       const snapK = snapW * snapW;
-      const snapC = 2 * 0.62 * snapW;
+      const snapC = 2 * snapW; // critically damped: lands on the target without overshoot
 
       spring(presence, pointer.inside ? 1 : 0, 260, 32, dt);
       spring(lock, locked ? 1 : 0, snapK, 2 * snapW, dt);
@@ -182,10 +183,16 @@ const TargetCursor = ({
         pointer.seen = pointer.inside;
       }
 
-      const follow = locked ? snapK : 2200;
-      const followC = locked ? snapC : 2 * Math.sqrt(2200);
-      spring(centerX, goalX, follow, followC, dt);
-      spring(centerY, goalY, follow, followC, dt);
+      if (locked || lock.x > 0.02) {
+        spring(centerX, goalX, snapK, snapC, dt);
+        spring(centerY, goalY, snapK, snapC, dt);
+      } else {
+        // Free cursor sits exactly on the pointer, so the brackets never trail the dot.
+        centerX.x = goalX;
+        centerY.x = goalY;
+        centerX.v = 0;
+        centerY.v = 0;
+      }
       spring(halfW, goalW, snapK, snapC, dt);
       spring(halfH, goalH, snapK, snapC, dt);
       spring(radius, goalR, snapK, 2 * snapW, dt);

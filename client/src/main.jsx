@@ -23,6 +23,7 @@ function ThemedCursor() {
     <TargetCursor
       targetSelector={CURSOR_TARGETS}
       showLabel={false}
+      hoverDuration={0.12}
       blendMode="normal"
       parallaxOn={false}
       cursorColor={theme === 'dark' ? '#f2f2f2' : '#111111'}
