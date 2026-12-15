@@ -290,3 +290,8 @@
     animation: none !important;
   }
 }
+
+/* A form field stretched to a taller neighbour's height keeps its label and input at the top. */
+[data-slot="form-item"] {
+  align-content: start;
+}
