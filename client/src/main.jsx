@@ -9,6 +9,11 @@ import { AuthProvider } from '@/features/auth/AuthProvider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { router } from '@/routes';
+import TargetCursor from '@/components/app/TargetCursor';
+
+// Interactive elements the cursor locks onto, across every page.
+const CURSOR_TARGETS =
+  'a[href], button:not(:disabled), [role="button"], [role="tab"], [role="radio"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="combobox"], input:not([type="hidden"]), textarea, select, .cursor-target';
 
 function ThemedToaster() {
   const { theme } = useTheme();
@@ -23,6 +28,7 @@ createRoot(document.getElementById('root')).render(
           <TooltipProvider delayDuration={300}>
             <RouterProvider router={router} />
             <ThemedToaster />
+            <TargetCursor targetSelector={CURSOR_TARGETS} showLabel={false} />
           </TooltipProvider>
         </AuthProvider>
       </ThemeProvider>
