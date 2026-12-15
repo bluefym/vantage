@@ -68,7 +68,7 @@ Numeric data uses font-variant-numeric: tabular-nums.
 Sentence case. No all-caps tracking.
 
 Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, hidden when collapsed; it brings in gsap.
-Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx. It is white with a difference blend so it reads in both themes, and it switches itself off on touch screens and under reduced motion.
+Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx. It uses a normal blend in the theme text colour with no parallax lean (a difference blend over the glass was choppy), and it switches itself off on touch screens and under reduced motion.
 Avoid the generic AI look: no decorative emoji, purple-to-blue accents, stock illustrations, or oversized rounded hero blocks.
 
 Lyra rules

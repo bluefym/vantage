@@ -15,6 +15,21 @@ import TargetCursor from '@/components/app/TargetCursor';
 const CURSOR_TARGETS =
   'a[href], button:not(:disabled), [role="button"], [role="tab"], [role="radio"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="combobox"], input:not([type="hidden"]), textarea, select, .cursor-target';
 
+// Normal blend in the theme's text colour: a difference blend over the glass surfaces forced a
+// full recomposite every frame. No parallax lean, so the brackets stay square on the target.
+function ThemedCursor() {
+  const { theme } = useTheme();
+  return (
+    <TargetCursor
+      targetSelector={CURSOR_TARGETS}
+      showLabel={false}
+      blendMode="normal"
+      parallaxOn={false}
+      cursorColor={theme === 'dark' ? '#f2f2f2' : '#111111'}
+    />
+  );
+}
+
 function ThemedToaster() {
   const { theme } = useTheme();
   return <Toaster theme={theme} position="bottom-right" />;
@@ -28,7 +43,7 @@ createRoot(document.getElementById('root')).render(
           <TooltipProvider delayDuration={300}>
             <RouterProvider router={router} />
             <ThemedToaster />
-            <TargetCursor targetSelector={CURSOR_TARGETS} showLabel={false} />
+            <ThemedCursor />
           </TooltipProvider>
         </AuthProvider>
       </ThemeProvider>
