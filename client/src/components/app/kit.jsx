@@ -338,7 +338,7 @@ function GlassToast({ id, message, tone, action }) {
   const Icon = TOAST_ICON[tone] || Info;
   return (
     <div className="glass-host glass-toast relative flex w-[356px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-md border border-[var(--glass-border)] p-4 text-sm text-popover-foreground">
-      <GlassBackdrop borderRadius={8} frost={0.82} />
+      <GlassBackdrop borderRadius={8} frost={0.82} refraction={false} />
       <Icon className={cn('size-4 shrink-0', tone === 'risk' && 'text-status-risk', tone === 'ok' && 'text-status-on-track')} aria-hidden="true" />
       <p className="min-w-0 flex-1">{message}</p>
       {action && (
