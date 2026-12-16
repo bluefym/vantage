@@ -5,7 +5,7 @@ import { STACK_ACTION, STACK_HEADER } from './kit';
 // A section: header, primary metric first, then the body (chart or table), then its Lyra card.
 export function SectionCard({ id, title, description, action, metric, children, lyra, className }) {
   return (
-    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn('flex scroll-mt-20 flex-col gap-3', className)}>
+    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn('flex min-w-0 scroll-mt-20 flex-col gap-3', className)}>
       <Card className="gap-4">
         <CardHeader className={STACK_HEADER}>
           <CardTitle id={id ? `${id}-title` : undefined} className="text-base">

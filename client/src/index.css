@@ -295,3 +295,35 @@
 [data-slot="form-item"] {
   align-content: start;
 }
+
+/* Mobile browsers (Safari and Chrome on phones and tablets). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  /* Finger-sized tap targets without changing the layout. */
+  [data-slot="sidebar-trigger"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  [data-slot="tabs-trigger"] {
+    min-height: 40px;
+  }
+  main a[href]:not([data-slot]) {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  [data-slot="switch"],
+  [data-slot="checkbox"] {
+    position: relative;
+  }
+  [data-slot="switch"]::after,
+  [data-slot="checkbox"]::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}

@@ -76,7 +76,7 @@ export default function Onboarding() {
   const { reloadMe, me } = useAuth();
   const { navigate } = useRouter();
   return (
-    <div className="min-h-screen">
+    <div className="min-h-svh">
       <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-4">
         <Logo />
         <ThemeToggle />

@@ -19,7 +19,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
 function AuthFrame({ title, subtitle, children, footer }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-svh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4">
         <Logo to="/sign-in" />
         <ThemeToggle />

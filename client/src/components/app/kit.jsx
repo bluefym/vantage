@@ -69,7 +69,7 @@ export const STACK_ACTION = 'max-sm:col-start-1 max-sm:row-span-1 max-sm:row-sta
 
 export function Card({ title, subtitle, action, children, className, id, contentClassName }) {
   return (
-    <UICard id={id} className={cn('scroll-mt-20 gap-4', className)} aria-labelledby={id && title ? `${id}-title` : undefined}>
+    <UICard id={id} className={cn('min-w-0 scroll-mt-20 gap-4', className)} aria-labelledby={id && title ? `${id}-title` : undefined}>
       {(title || action || subtitle) && (
         <CardHeader className={STACK_HEADER}>
           {title && (

@@ -5,7 +5,7 @@ import { Loading } from '@/components/app/kit';
 
 function Opening() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex min-h-svh items-center justify-center">
       <Loading label="Opening Vantage" />
     </div>
   );
