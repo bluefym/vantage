@@ -22,7 +22,7 @@ export function Header({ title }) {
   const navigate = useNavigate();
   return (
     <header className="glass-host sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[var(--glass-border)] px-4">
-      <GlassBackdrop distortionScale={-50} />
+      <GlassBackdrop refraction={false} />
       <SidebarTrigger aria-label="Toggle navigation" />
       <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
       <p className="truncate text-sm font-medium">{title}</p>

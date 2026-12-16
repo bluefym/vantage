@@ -56,7 +56,7 @@ Glass
 Only on the header, secondary buttons, popovers, dropdowns, toasts, and modals.
 background rgba(255,255,255,0.6) light / rgba(10,10,10,0.5) dark, 1px border at 8 to 12 percent opacity, backdrop-filter: blur(12px).
 Provide a solid fallback when backdrop-filter is unsupported.
-Exception: the header, dialogs (kit Modal, ConfirmDialog), dropdown menus, selects (kit Select), popovers (components/app/GlassPopover.jsx), the mobile navigation sheet and toasts (kit toast, via sonner.custom) use the react-bits GlassSurface as designed, through components/app/GlassBackdrop.jsx. Its refraction, colour fringing, inner highlights and gradient sheen are accepted there, so GlassSurface.css is the one file allowed to contain gradients. Dialogs and menus add 0.82 frost, and dialogs get solid inputs, for legibility. Dialogs and the mobile sheet use refraction={false} (frosted GPU blur): SVG refraction over large areas is redrawn on the CPU and lags; the header uses distortionScale -50.
+Exception: the header, dialogs (kit Modal, ConfirmDialog), dropdown menus, selects (kit Select), popovers (components/app/GlassPopover.jsx), the mobile navigation sheet and toasts (kit toast, via sonner.custom) use the react-bits GlassSurface as designed, through components/app/GlassBackdrop.jsx. Its refraction, colour fringing, inner highlights and gradient sheen are accepted there, so GlassSurface.css is the one file allowed to contain gradients. Dialogs and menus add 0.82 frost, and dialogs get solid inputs, for legibility. The header, dialogs and the mobile sheet use refraction={false} (frosted GPU blur): SVG refraction over large or scrolling areas is redrawn on the CPU and lags.
 Data cards, tables, charts, and status badges stay solid.
 No inner highlights, imitation-light shadows, or gradient borders. At most one soft, low-opacity drop shadow.
 
@@ -68,7 +68,7 @@ Numeric data uses font-variant-numeric: tabular-nums.
 Sentence case. No all-caps tracking.
 
 Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, hidden when collapsed; it brings in gsap.
-Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx. It uses a normal blend in the theme text colour with no parallax lean (a difference blend over the glass was choppy), and it switches itself off on touch screens and under reduced motion.
+Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx. It uses a normal blend in the theme text colour with no parallax lean and no idle spin (a difference blend over the glass was choppy), and it switches itself off on touch screens and under reduced motion.
 Avoid the generic AI look: no decorative emoji, purple-to-blue accents, stock illustrations, or oversized rounded hero blocks.
 
 Lyra rules
