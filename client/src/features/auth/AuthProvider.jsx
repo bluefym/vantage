@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, refresh, setToken } from '@/lib/api/client';
 import { useTheme } from '@/lib/theme/ThemeProvider';
@@ -10,6 +10,8 @@ const ME_KEY = ['session', 'me'];
 export function AuthProvider({ children }) {
   const client = useQueryClient();
   const { setTheme } = useTheme();
+  // True after the student signs out on purpose, so sign-in doesn't offer to return to their last page.
+  const [signedOutOnPurpose, setSignedOutOnPurpose] = useState(false);
 
   const loadMe = useCallback(async () => {
     const data = await api.get('/me');
@@ -45,6 +47,7 @@ export function AuthProvider({ children }) {
     async (path, body) => {
       const r = await api.post(path, body);
       setToken(r.access_token);
+      setSignedOutOnPurpose(false);
       return reloadMe();
     },
     [reloadMe],
@@ -52,11 +55,14 @@ export function AuthProvider({ children }) {
 
   const clearSession = useCallback(() => {
     setToken(null);
-    client.clear();
+    // Keep the session query (the app is subscribed to it) and empty it; drop everything else.
+    // client.clear() would orphan the subscription and leave the old user on screen.
     client.setQueryData(ME_KEY, null);
+    client.removeQueries({ predicate: (q) => q.queryKey[0] !== ME_KEY[0] || q.queryKey[1] !== ME_KEY[1] });
   }, [client]);
 
   const signOut = useCallback(async () => {
+    setSignedOutOnPurpose(true);
     try {
       await api.post('/auth/signout');
     } finally {
@@ -68,13 +74,14 @@ export function AuthProvider({ children }) {
     () => ({
       me,
       status,
+      signedOutOnPurpose,
       signIn: (body) => enter('/auth/signin', body),
       signUp: (body) => enter('/auth/signup', body),
       signOut,
       reloadMe,
       clearSession,
     }),
-    [me, status, enter, signOut, reloadMe, clearSession],
+    [me, status, signedOutOnPurpose, enter, signOut, reloadMe, clearSession],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

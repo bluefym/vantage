@@ -32,11 +32,11 @@ export function RootLayout() {
 
 // Signed-out users go to sign-in, keeping where they were headed.
 export function RequireAuth() {
-  const { status } = useAuth();
+  const { status, signedOutOnPurpose } = useAuth();
   const loc = useLocation();
   if (status === 'loading') return <Opening />;
   if (status === 'signed_out') {
-    const next = loc.pathname !== '/' && loc.pathname !== '/dashboard' ? `?next=${encodeURIComponent(loc.pathname + loc.search + loc.hash)}` : '';
+    const next = !signedOutOnPurpose && loc.pathname !== '/' && loc.pathname !== '/dashboard' ? `?next=${encodeURIComponent(loc.pathname + loc.search + loc.hash)}` : '';
     return <Navigate to={`/sign-in${next}`} replace />;
   }
   return <Outlet />;
