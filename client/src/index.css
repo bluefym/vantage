@@ -334,15 +334,16 @@ html {
   --hb-glow: none;
   letter-spacing: normal;
 }
+/* Black and white: solid black (light) / white (dark), filling with grey while held. */
 .hold-confirm--danger {
-  --hold-bg: #b42318;
-  --hold-fill: #7a1810;
+  --hold-bg: #111111;
+  --hold-fill: #5c5c5c;
   --hold-text: #ffffff;
   --hold-fill-text: #ffffff;
 }
 .dark .hold-confirm--danger {
-  --hold-bg: #f97066;
-  --hold-fill: #fecdca;
+  --hold-bg: #f2f2f2;
+  --hold-fill: #a3a3a3;
   --hold-text: #0a0a0a;
   --hold-fill-text: #0a0a0a;
 }
