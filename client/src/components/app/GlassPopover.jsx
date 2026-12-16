@@ -6,7 +6,7 @@ import { GlassBackdrop } from './GlassBackdrop';
 export function GlassPopoverContent({ className, children, ...props }) {
   return (
     <PopoverContent className={cn('glass-host', className)} {...props}>
-      <GlassBackdrop borderRadius={6} frost={0.82} />
+      <GlassBackdrop borderRadius={6} frost={0.82} refraction={false} />
       {children}
     </PopoverContent>
   );

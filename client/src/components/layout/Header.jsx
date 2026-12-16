@@ -38,7 +38,7 @@ export function Header({ title }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="glass-host w-52">
-            <GlassBackdrop borderRadius={6} frost={0.82} />
+            <GlassBackdrop borderRadius={6} frost={0.82} refraction={false} />
             <DropdownMenuLabel className="truncate font-normal text-muted-foreground">@{me?.user?.username}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => navigate('/profile')}>

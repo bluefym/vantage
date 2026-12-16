@@ -274,7 +274,7 @@ export function Select({ label, error, hint, className, children, value, onChang
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent className="glass-host">
-            <GlassBackdrop borderRadius={6} frost={0.82} />
+            <GlassBackdrop borderRadius={6} frost={0.82} refraction={false} />
             {opts.map((o) =>
               o.group ? (
                 <SelectGroup key={o.group}>
