@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Check, Pencil, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { useApi, useApiMutation, RECORD_SECTIONS } from '@/lib/api/queries';
 import { useRouter, useSearch } from '@/routes/hooks';
@@ -12,7 +12,7 @@ import { Checkbox as UICheckbox } from '@/components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge, Button, Card, ErrorNote, LinkButton, Loading, Modal, PageHeader, Select, Stat, Tabs, useToast } from '@/components/app/kit';
 import { TextField, applyServerErrors } from '@/components/app/FormFields';
-import { ConfirmDialog } from '@/components/app/ConfirmDialog';
+import { HoldConfirm } from '@/components/app/HoldConfirm';
 import { EmptyState } from '@/components/app/EmptyState';
 import { SectionCard } from '@/components/app/SectionCard';
 import { HBarChart, TrendChart } from '@/components/app/charts';
@@ -194,9 +194,10 @@ function RecordsTable({ records, onEdit, onDelete, showType = true, empty, compa
                 <Button size="icon" variant="ghost" onClick={() => onEdit(r)} aria-label={`Edit ${name}`}>
                   <Pencil aria-hidden="true" />
                 </Button>
-                <Button size="icon" variant="ghost" onClick={() => onDelete(r)} aria-label={`Delete ${name}`}>
+                <HoldConfirm icon doneLabel={<Check aria-hidden="true" />} onHold={() => onDelete(r)} hint="Press and hold to delete this record.">
                   <Trash2 aria-hidden="true" />
-                </Button>
+                  <span className="sr-only">Delete {name}</span>
+                </HoldConfirm>
               </TableCell>
             </TableRow>
           );
@@ -217,7 +218,6 @@ export default function AcademicPage() {
   const recs = useApi('/academic/records');
   const [filter, setFilter] = useState('all');
   const [form, setForm] = useState({ open: false, record: null, type: 'attendance' });
-  const [del, setDel] = useState(null);
 
   // ?form=attendance (from next steps and Lyra) opens the entry dialog for that type.
   useEffect(() => {
@@ -231,6 +231,14 @@ export default function AcademicPage() {
     invalidate: ['/academic', '/dashboard', '/progress'],
     lyra: (r) => RECORD_SECTIONS[r.record_type] || [],
   });
+  const deleteRecord = async (r) => {
+    try {
+      await remove.mutateAsync(r);
+      toast('Record deleted.', { tone: 'ok' });
+    } catch (err) {
+      toast(err.message, { tone: 'risk' });
+    }
+  };
 
   const all = useMemo(() => recs.data?.records || [], [recs.data]);
   const byType = (t) => all.filter((r) => r.record_type === t);
@@ -253,7 +261,7 @@ export default function AcademicPage() {
   const missing = (type, what) => <EmptyState title="Data missing" body={`Add ${what} to see this section.`} action={addButton(type, `Add ${what}`)} />;
   const sectionTable = (type) => (
     <div className="overflow-x-auto">
-      <RecordsTable compact records={byType(type).slice(0, 6)} showType={false} onEdit={edit} onDelete={setDel} empty={<span />} />
+      <RecordsTable compact records={byType(type).slice(0, 6)} showType={false} onEdit={edit} onDelete={deleteRecord} empty={<span />} />
     </div>
   );
 
@@ -419,30 +427,12 @@ export default function AcademicPage() {
           <Loading />
         ) : (
           <div className="overflow-x-auto">
-            <RecordsTable records={filtered} onEdit={edit} onDelete={setDel} />
+            <RecordsTable records={filtered} onEdit={edit} onDelete={deleteRecord} />
           </div>
         )}
       </Card>
 
       <RecordForm open={form.open} record={form.record} initialType={form.type} defaultSemester={o.latest_semester} onClose={() => setForm((x) => ({ ...x, open: false }))} />
-      <ConfirmDialog
-        open={Boolean(del)}
-        onClose={() => setDel(null)}
-        title="Delete this record?"
-        description={del && `${RECORD_TYPES[del.record_type]}, semester ${del.semester}${del.subject ? `, ${del.subject}` : ''}. Your status and suggestions will update.`}
-        confirmLabel="Delete"
-        busy={remove.isPending}
-        onConfirm={async () => {
-          try {
-            await remove.mutateAsync(del);
-            toast('Record deleted.', { tone: 'ok' });
-          } catch (err) {
-            toast(err.message, { tone: 'risk' });
-          } finally {
-            setDel(null);
-          }
-        }}
-      />
     </>
   );
 }

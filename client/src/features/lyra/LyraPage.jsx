@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertBox, Button, Card, ErrorNote, Loading, PageHeader, Select, Spinner, Tabs, cx, useToast } from '@/components/app/kit';
-import { ConfirmDialog } from '@/components/app/ConfirmDialog';
+import { HoldConfirm } from '@/components/app/HoldConfirm';
 import { EmptyState } from '@/components/app/EmptyState';
 import LyraCard, { LyraCardView } from '@/components/app/LyraCard';
 import { LyraSettings } from './LyraSettings';
@@ -37,7 +37,6 @@ function Chat() {
   const chat = useApi('/lyra/chat');
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
-  const [clear, setClear] = useState(false);
   const end = useRef(null);
   const messages = chat.data?.messages || [];
   const clearChat = useApiMutation(() => api.post('/lyra/clear', { target: 'chat' }), { invalidate: ['/lyra/chat'] });
@@ -83,9 +82,9 @@ function Chat() {
       subtitle="Lyra reads your numbers and suggests next steps. Your records only change when you edit them."
       action={
         messages.length > 0 && (
-          <Button size="sm" variant="ghost" onClick={() => setClear(true)}>
+          <HoldConfirm doneLabel="Cleared" busy={clearChat.isPending} hint="Press and hold to clear every message. Suggestion cards and weekly summaries are not affected." onHold={() => clearChat.mutateAsync().catch((err) => toast(err.message, { tone: 'risk' }))}>
             Clear history
-          </Button>
+          </HoldConfirm>
         )
       }
     >
@@ -154,18 +153,6 @@ function Chat() {
         </p>
       )}
 
-      <ConfirmDialog
-        open={clear}
-        onClose={() => setClear(false)}
-        title="Clear chat history?"
-        description="This removes every message in this conversation. Suggestion cards and weekly summaries are not affected."
-        confirmLabel="Clear history"
-        busy={clearChat.isPending}
-        onConfirm={async () => {
-          await clearChat.mutateAsync().catch((err) => toast(err.message, { tone: 'risk' }));
-          setClear(false);
-        }}
-      />
     </Card>
   );
 }
@@ -191,7 +178,6 @@ function Summaries() {
   const toast = useToast();
   const [section, setSection] = useState('');
   const s = useApi(`/lyra/summaries${section ? `?section=${section}` : ''}`);
-  const [clear, setClear] = useState(false);
   const clearSummaries = useApiMutation(() => api.post('/lyra/clear', { target: 'summaries' }), { invalidate: ['/lyra/summaries'] });
   const weeks = weeksOf(s.data?.summaries || []);
   return (
@@ -209,9 +195,9 @@ function Summaries() {
             ))}
           </Select>
           {weeks.length > 0 && (
-            <Button size="sm" variant="ghost" onClick={() => setClear(true)}>
+            <HoldConfirm doneLabel="Cleared" busy={clearSummaries.isPending} hint="Press and hold to clear past summaries. New ones start from next week." onHold={() => clearSummaries.mutateAsync().catch((err) => toast(err.message, { tone: 'risk' }))}>
               Clear history
-            </Button>
+            </HoldConfirm>
           )}
         </div>
       }
@@ -254,18 +240,6 @@ function Summaries() {
       ) : (
         <EmptyState title="No summaries yet" body="Summaries are written at the end of each week you have data." />
       )}
-      <ConfirmDialog
-        open={clear}
-        onClose={() => setClear(false)}
-        title="Clear weekly summaries?"
-        description="Past summaries are removed. New ones start from next week."
-        confirmLabel="Clear history"
-        busy={clearSummaries.isPending}
-        onConfirm={async () => {
-          await clearSummaries.mutateAsync().catch((err) => toast(err.message, { tone: 'risk' }));
-          setClear(false);
-        }}
-      />
     </Card>
   );
 }

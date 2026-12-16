@@ -9,7 +9,8 @@ import { useApi, useDataChanged, CAREER_SECTIONS } from '@/lib/api/queries';
 import { useSearch, useRouter } from '@/routes/hooks';
 import { Link } from 'react-router-dom';
 import { date, humanise, num, relative } from '@/lib/format';
-import { AlertBox, Badge, Button, Card, ConfirmModal, Empty, ErrorNote, LinkButton, Loading, Meter, Modal, PageHeader, Spinner, Textarea, cx, useToast } from '@/components/app/kit';
+import { HoldConfirm } from '@/components/app/HoldConfirm';
+import { AlertBox, Badge, Button, Card, Empty, ErrorNote, LinkButton, Loading, Meter, Modal, PageHeader, Spinner, Textarea, cx, useToast } from '@/components/app/kit';
 import { TrendChart } from '@/components/app/charts';
 import LyraCard from '@/components/app/LyraCard';
 
@@ -467,7 +468,6 @@ export function SessionPage() {
   const [override, setOverride] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [leave, setLeave] = useState(false);
   const [reviewMode, setReviewMode] = useState(null);
   // Answered questions this visit, so Previous can step back through them (read-only).
   const [answered, setAnswered] = useState([]);
@@ -555,9 +555,9 @@ export function SessionPage() {
                 Finish now
               </Button>
             )}
-            <Button variant="ghost" size="sm" onClick={() => setLeave(true)}>
+            <HoldConfirm tone="neutral" doneLabel="Saved" hint="Press and hold to leave. Your answers are saved, and a session you leave is never scored." onHold={abandon}>
               Leave
-            </Button>
+            </HoldConfirm>
           </div>
         )}
       </div>
@@ -625,9 +625,6 @@ export function SessionPage() {
         </nav>
       )}
 
-      <ConfirmModal open={leave} title="Leave this assessment?" confirmLabel="Leave and save" onClose={() => setLeave(false)} onConfirm={abandon}>
-        Your answers so far are saved in your history. A session you leave is never scored and does not change your skill levels.
-      </ConfirmModal>
     </div>
   );
 }

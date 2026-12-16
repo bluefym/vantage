@@ -12,7 +12,7 @@ import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Button, Card, ErrorNote, Input, Loading, Modal, PageHeader } from '@/components/app/kit';
-import { ConfirmDialog } from '@/components/app/ConfirmDialog';
+import { HoldConfirm } from '@/components/app/HoldConfirm';
 import { EmptyState } from '@/components/app/EmptyState';
 import { SaveStatus, useSaveState } from '@/components/app/SaveStatus';
 import { TextField, applyServerErrors } from '@/components/app/FormFields';
@@ -124,7 +124,6 @@ function TargetCareer() {
 function ExtraSkills() {
   const list = useApi('/career/extra-skills');
   const [adding, setAdding] = useState(false);
-  const [removing, setRemoving] = useState(null);
   const save = useSaveState();
   const remove = useApiMutation((s) => api.del(`/career/extra-skills/${s.skill_id}`), { invalidate: ['/career', '/assessments', '/settings'], lyra: CAREER_SECTIONS });
   const skills = list.data?.extra_skills || list.data?.skills || [];
@@ -149,9 +148,14 @@ function ExtraSkills() {
                 <p className="truncate text-sm">{s.name}</p>
                 <p className="text-xs text-muted-foreground">Target {humanise(s.target_level)}</p>
               </div>
-              <Button size="sm" variant="ghost" onClick={() => setRemoving(s)}>
+              <HoldConfirm
+                doneLabel="Removed"
+                busy={remove.isPending}
+                hint="Press and hold to remove this skill. Past assessment results stay in your history."
+                onHold={() => save.run(() => remove.mutateAsync(s)).catch(() => {})}
+              >
                 Remove
-              </Button>
+              </HoldConfirm>
             </li>
           ))}
         </ul>
@@ -162,22 +166,6 @@ function ExtraSkills() {
         <SaveStatus state={save.state} error={save.error} />
       </div>
       <AddExtraSkill open={adding} onClose={() => setAdding(false)} onAdded={() => save.run(async () => list.reload())} />
-      <ConfirmDialog
-        open={Boolean(removing)}
-        onClose={() => setRemoving(null)}
-        title={`Remove ${removing?.name}?`}
-        description="Past assessment results stay in your history."
-        confirmLabel="Remove"
-        busy={remove.isPending}
-        onConfirm={() =>
-          save
-            .run(async () => {
-              await remove.mutateAsync(removing);
-              setRemoving(null);
-            })
-            .catch(() => setRemoving(null))
-        }
-      />
     </Card>
   );
 }
@@ -278,17 +266,11 @@ function Export() {
 function DeleteAccount() {
   const { clearSession } = useAuth();
   const { navigate } = useRouter();
-  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const form = useForm({ resolver: zodResolver(deleteAccountSchema), defaultValues: { password: '', confirmation: '' }, mode: 'onChange' });
   const values = form.watch();
   const ready = values.confirmation === 'DELETE' && values.password.length > 0;
-  const close = () => {
-    setOpen(false);
-    form.reset();
-    setError(null);
-  };
   const submit = form.handleSubmit(async (v) => {
     setBusy(true);
     setError(null);
@@ -305,16 +287,17 @@ function DeleteAccount() {
   });
   return (
     <Card title="Delete account" id="delete" subtitle="Permanently removes your account and every record, assessment and conversation.">
-      <Button variant="destructive" onClick={() => setOpen(true)}>
-        Delete account
-      </Button>
-      <ConfirmDialog open={open} onClose={close} title="Delete your account?" description="This cannot be undone. Export anything you want to keep first." confirmLabel="Delete permanently" busy={busy} canConfirm={ready} onConfirm={submit}>
-        <form onSubmit={submit} className="flex flex-col gap-4 text-foreground" noValidate>
-          <ErrorNote error={error} />
-          <Input label="Password" type="password" autoComplete="current-password" {...form.register('password')} error={form.formState.errors.password?.message} />
-          <Input label="Type DELETE to confirm" autoComplete="off" {...form.register('confirmation')} error={form.formState.errors.confirmation?.message} />
-        </form>
-      </ConfirmDialog>
+      <form onSubmit={(e) => e.preventDefault()} className="flex max-w-md flex-col gap-4" noValidate>
+        <p className="text-sm text-muted-foreground">This cannot be undone. Export anything you want to keep first.</p>
+        <ErrorNote error={error} />
+        <Input label="Password" type="password" autoComplete="current-password" {...form.register('password')} error={form.formState.errors.password?.message} />
+        <Input label="Type DELETE to confirm" autoComplete="off" {...form.register('confirmation')} error={form.formState.errors.confirmation?.message} />
+        <div>
+          <HoldConfirm size="md" holdTime={2500} doneLabel="Deleting" busy={busy} disabled={!ready} hint="Press and hold to delete your account permanently." onHold={submit}>
+            Hold to delete account
+          </HoldConfirm>
+        </div>
+      </form>
     </Card>
   );
 }

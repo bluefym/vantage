@@ -327,3 +327,35 @@ html {
     inset: -12px;
   }
 }
+
+/* Hold-to-confirm buttons (react-bits HoldButton via components/app/HoldConfirm.jsx). */
+.hold-confirm .hold-button {
+  --hb-shadow: none;
+  --hb-glow: none;
+  letter-spacing: normal;
+}
+.hold-confirm--danger {
+  --hold-bg: #b42318;
+  --hold-fill: #7a1810;
+  --hold-text: #ffffff;
+  --hold-fill-text: #ffffff;
+}
+.dark .hold-confirm--danger {
+  --hold-bg: #f97066;
+  --hold-fill: #fecdca;
+  --hold-text: #0a0a0a;
+  --hold-fill-text: #0a0a0a;
+}
+.hold-confirm--neutral {
+  --hold-bg: var(--secondary);
+  --hold-fill: var(--primary);
+  --hold-text: var(--foreground);
+  --hold-fill-text: var(--primary-foreground);
+}
+.hold-confirm--icon .hold-button {
+  padding: 0 10px;
+}
+.hold-confirm .hold-button svg {
+  width: 16px;
+  height: 16px;
+}

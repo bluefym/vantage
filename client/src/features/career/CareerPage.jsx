@@ -4,7 +4,8 @@ import { api } from '@/lib/api/client';
 import { useApi, useDataChanged, CAREER_SECTIONS } from '@/lib/api/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LEVELS, date, humanise, isoDate, num, statusOf } from '@/lib/format';
-import { Badge, Button, Card, ConfirmModal, Empty, ErrorNote, Input, LinkButton, Loading, Meter, Modal, PageHeader, Select, Tabs, Textarea, useToast } from '@/components/app/kit';
+import { HoldConfirm } from '@/components/app/HoldConfirm';
+import { Badge, Button, Card, Empty, ErrorNote, Input, LinkButton, Loading, Meter, Modal, PageHeader, Select, Tabs, Textarea, useToast } from '@/components/app/kit';
 import { GapChart, TrendChart } from '@/components/app/charts';
 import LyraCard from '@/components/app/LyraCard';
 import { MetricCard } from '@/components/app/MetricCard';
@@ -44,9 +45,9 @@ function SkillRow({ s, extra, onLevel, onRemove }) {
                 </option>
               ))}
             </select>
-            <Button size="sm" variant="ghost" onClick={() => onRemove(s)}>
+            <HoldConfirm doneLabel="Removed" hint="Press and hold to remove this skill. Past assessment results stay in your history." onHold={() => onRemove(s)}>
               Remove
-            </Button>
+            </HoldConfirm>
           </>
         ) : (
           <LinkButton to={`/assessments?skill=${s.skill_id}`} size="sm" variant="secondary">
@@ -238,7 +239,14 @@ function Evidence({ onChange }) {
   const [kind, setKind] = useState(EVIDENCE[fromHash] ? fromHash : 'projects');
   const list = useApi(`/career/${kind}`);
   const [edit, setEdit] = useState(null);
-  const [del, setDel] = useState(null);
+  const deleteItem = async (it) => {
+    try {
+      await api.del(`/career/${kind}/${it.id}`);
+      changed();
+    } catch (err) {
+      toast(err.message, { tone: 'risk' });
+    }
+  };
   const def = EVIDENCE[kind];
   const items = list.data?.[kind] || [];
   const changed = () => {
@@ -276,9 +284,9 @@ function Evidence({ onChange }) {
                   <Button size="sm" variant="ghost" onClick={() => setEdit({ item: it })}>
                     Edit
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setDel(it)}>
+                  <HoldConfirm doneLabel="Deleted" hint={`Press and hold to delete this ${def.item}. It will no longer count toward your readiness.`} onHold={() => deleteItem(it)}>
                     Delete
-                  </Button>
+                  </HoldConfirm>
                 </div>
               </li>
             );
@@ -288,23 +296,6 @@ function Evidence({ onChange }) {
         <Empty title={`No ${def.label.toLowerCase()} yet`}>Add your first {def.item} to strengthen your readiness score.</Empty>
       )}
       {edit && <EvidenceForm key={`${kind}-${edit.item?.id || 'new'}`} kind={kind} item={edit.item} open onClose={() => setEdit(null)} onSaved={changed} />}
-      <ConfirmModal
-        open={Boolean(del)}
-        title={`Delete this ${def.item}?`}
-        confirmLabel="Delete"
-        onClose={() => setDel(null)}
-        onConfirm={async () => {
-          try {
-            await api.del(`/career/${kind}/${del.id}`);
-            setDel(null);
-            changed();
-          } catch (err) {
-            toast(err.message, { tone: 'risk' });
-          }
-        }}
-      >
-        It will no longer count toward your readiness.
-      </ConfirmModal>
     </Card>
   );
 }
@@ -318,7 +309,14 @@ export default function Career() {
   const ov = useApi('/career/overview');
   const [changeRole, setChangeRole] = useState(false);
   const [addExtra, setAddExtra] = useState(false);
-  const [removeExtra, setRemoveExtra] = useState(null);
+  const removeExtra = async (sk) => {
+    try {
+      await api.del(`/career/extra-skills/${sk.skill_id}`);
+      reload();
+    } catch (err) {
+      toast(err.message, { tone: 'risk' });
+    }
+  };
 
   // Any change here refreshes career data and queues the career Lyra cards (debounced).
   const reload = () => changed(['/career', '/assessments', '/dashboard', '/progress'], CAREER_SECTIONS);
@@ -436,7 +434,7 @@ export default function Career() {
         {extras.length ? (
           <ul className="divide-y divide-border">
             {extras.map((s) => (
-              <SkillRow key={s.skill_id} s={{ ...s, met: s.proficiency >= s.target_proficiency }} extra onLevel={setLevel} onRemove={setRemoveExtra} />
+              <SkillRow key={s.skill_id} s={{ ...s, met: s.proficiency >= s.target_proficiency }} extra onLevel={setLevel} onRemove={removeExtra} />
             ))}
           </ul>
         ) : (
@@ -462,23 +460,6 @@ export default function Career() {
         />
       </Modal>
       <AddExtraSkill open={addExtra} onClose={() => setAddExtra(false)} onAdded={reload} />
-      <ConfirmModal
-        open={Boolean(removeExtra)}
-        title={`Remove ${removeExtra?.name}?`}
-        confirmLabel="Remove"
-        onClose={() => setRemoveExtra(null)}
-        onConfirm={async () => {
-          try {
-            await api.del(`/career/extra-skills/${removeExtra.skill_id}`);
-            setRemoveExtra(null);
-            reload();
-          } catch (err) {
-            toast(err.message, { tone: 'risk' });
-          }
-        }}
-      >
-        Past assessment results stay in your history.
-      </ConfirmModal>
     </>
   );
 }

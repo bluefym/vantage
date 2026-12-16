@@ -20,7 +20,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { cn } from '@/lib/utils';
 import { statusOf } from '@/lib/format';
 import { EmptyState } from './EmptyState';
-import { ConfirmDialog } from './ConfirmDialog';
 import { StatusBadge, toStatus } from './StatusBadge';
 
 export const cx = cn;
@@ -323,10 +322,6 @@ export function Modal({ open, title, description, onClose, children, footer, siz
       </DialogContent>
     </Dialog>
   );
-}
-
-export function ConfirmModal({ open, title, children, confirmLabel = 'Confirm', onConfirm, onClose, busy, destructive = true, canConfirm }) {
-  return <ConfirmDialog open={open} onClose={onClose} title={title} description={children} confirmLabel={confirmLabel} onConfirm={onConfirm} busy={busy} destructive={destructive} canConfirm={canConfirm} />;
 }
 
 // ---- Toasts (sonner) ------------------------------------------------------------------------

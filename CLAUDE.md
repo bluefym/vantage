@@ -56,7 +56,7 @@ Glass
 Only on the header, secondary buttons, popovers, dropdowns, toasts, and modals.
 background rgba(255,255,255,0.6) light / rgba(10,10,10,0.5) dark, 1px border at 8 to 12 percent opacity, backdrop-filter: blur(12px).
 Provide a solid fallback when backdrop-filter is unsupported.
-Exception: the header, dialogs (kit Modal, ConfirmDialog), dropdown menus, selects (kit Select), popovers (components/app/GlassPopover.jsx), the mobile navigation sheet and toasts (kit toast, via sonner.custom) use the react-bits GlassSurface as designed, through components/app/GlassBackdrop.jsx. Its refraction, colour fringing, inner highlights and gradient sheen are accepted there, so GlassSurface.css is the one file allowed to contain gradients. Dialogs and menus add 0.82 frost, and dialogs get solid inputs, for legibility. All of them use refraction={false} (frosted GPU blur): SVG refraction is redrawn on the CPU and lags.
+Exception: the header, dialogs (kit Modal), dropdown menus, selects (kit Select), popovers (components/app/GlassPopover.jsx), the mobile navigation sheet and toasts (kit toast, via sonner.custom) use the react-bits GlassSurface as designed, through components/app/GlassBackdrop.jsx. Its refraction, colour fringing, inner highlights and gradient sheen are accepted there, so GlassSurface.css is the one file allowed to contain gradients. Dialogs and menus add 0.82 frost, and dialogs get solid inputs, for legibility. All of them use refraction={false} (frosted GPU blur): SVG refraction is redrawn on the CPU and lags.
 Data cards, tables, charts, and status badges stay solid.
 No inner highlights, imitation-light shadows, or gradient borders. At most one soft, low-opacity drop shadow.
 
@@ -68,6 +68,7 @@ Numeric data uses font-variant-numeric: tabular-nums.
 Sentence case. No all-caps tracking.
 
 Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, hidden when collapsed; it brings in gsap.
+Exception: HoldButton (react-bits, components/app/HoldButton.jsx, used through components/app/HoldConfirm.jsx) replaces every confirmation pop-up: press and hold to delete, remove, clear or leave; a quick tap only shows a hint toast. Destructive ones are solid risk red with a deeper red fill; leaving an assessment is neutral. Its inner highlight and glow are switched off. Account deletion keeps the password and typed DELETE fields, inline on the card, and the hold button stays disabled until both are filled. The retake "Take it now / Take it later" modal is a choice, not a confirmation, and stays.
 Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx. It uses a normal blend in the theme text colour with no parallax lean and no idle spin (a difference blend over the glass was choppy), and it switches itself off on touch screens and under reduced motion.
 Avoid the generic AI look: no decorative emoji, purple-to-blue accents, stock illustrations, or oversized rounded hero blocks.
 
