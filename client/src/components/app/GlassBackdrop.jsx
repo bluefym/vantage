@@ -1,19 +1,15 @@
-import GlassSurface from './GlassSurface';
-
-// Fills its positioned parent with the react-bits GlassSurface. Siblings sit above it.
-// refraction=false uses the component's frosted mode (GPU blur). Use it on large surfaces: the SVG
-// refraction filter is redrawn on the CPU whenever anything beneath changes, which lags big dialogs.
-export function GlassBackdrop({ borderRadius = 0, distortionScale, frost = 0, refraction = true }) {
+// A simple frosted layer that fills its positioned parent; siblings sit above it (see .glass-host).
+// frost raises the fill's opacity (0 uses the standard glass fill) for surfaces that carry text,
+// such as dialogs and menus.
+export function GlassBackdrop({ borderRadius = 0, frost = 0 }) {
   return (
-    <GlassSurface
-      width="100%"
-      height="100%"
-      borderRadius={borderRadius}
-      backgroundOpacity={frost}
-      refraction={refraction}
-      {...(distortionScale !== undefined ? { distortionScale } : {})}
+    <div
+      aria-hidden="true"
       className="glass-backdrop"
-      style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}
+      style={{
+        borderRadius,
+        ...(frost > 0 ? { '--frost-fill': `color-mix(in srgb, var(--glass-solid) ${Math.round(frost * 100)}%, transparent)` } : {}),
+      }}
     />
   );
 }

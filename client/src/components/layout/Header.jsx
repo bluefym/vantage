@@ -22,7 +22,7 @@ export function Header({ title }) {
   const navigate = useNavigate();
   return (
     <header className="glass-host sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[var(--glass-border)] px-4">
-      <GlassBackdrop refraction={false} />
+      <GlassBackdrop />
       <SidebarTrigger aria-label="Toggle navigation" />
       <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
       <p className="truncate text-sm font-medium">{title}</p>
@@ -38,7 +38,7 @@ export function Header({ title }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="glass-host w-52">
-            <GlassBackdrop borderRadius={6} frost={0.82} refraction={false} />
+            <GlassBackdrop borderRadius={6} frost={0.82} />
             <DropdownMenuLabel className="truncate font-normal text-muted-foreground">@{me?.user?.username}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => navigate('/profile')}>

@@ -250,7 +250,23 @@
   --glass-fill: color-mix(in srgb, var(--glass-solid) 88%, transparent);
 }
 
-/* GlassSurface hosts (header, dialogs): the react-bits surface draws the fill, content sits above it. */
+/* Frosted backdrop (components/app/GlassBackdrop.jsx): fills its host, content sits above it. */
+.glass-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--glass-solid);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-backdrop {
+    background: var(--frost-fill, var(--glass-fill));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* Frosted hosts (header, dialogs, menus): the backdrop draws the fill, the host keeps its border. */
 .glass-host[data-slot],
 .glass-host {
   background: transparent !important;
@@ -268,7 +284,7 @@
   position: absolute;
 }
 
-/* Mobile navigation sheet and toasts: the GlassSurface replaces the flat fill. */
+/* Mobile navigation sheet and toasts: the frosted backdrop replaces the flat fill and carries the border. */
 [data-mobile="true"]:has(> div > .glass-backdrop),
 [data-sonner-toast]:has(.glass-toast) {
   background: transparent !important;
@@ -276,6 +292,10 @@
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+[data-mobile="true"] .glass-backdrop,
+.glass-toast > .glass-backdrop {
+  border: 1px solid var(--glass-border);
 }
 [data-mobile="true"] .glass-backdrop ~ * {
   position: relative;
