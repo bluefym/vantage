@@ -54,6 +54,7 @@ cd server
 npm install
 npm run db:setup                      # migrations, then roles and the skill catalogue
 npm run db:seed:questions             # question bank (after review)
+npm run db:seed:certifications        # course and certification options (after review)
 npm run dev                           # API on :4000
 
 cd ../ml
@@ -90,6 +91,17 @@ python synthetic/question_bank/generate_bank.py       # 30 questions per skill, 
 ```
 
 Review `synthetic/question_bank/review/bank.json`, set `"reviewed": true`, then seed it.
+
+## Course and certification options
+
+Career Readiness, assessment results and Progress show free and paid courses for the skills a student is building. Every option comes from `db/seeds/certification_catalogue.csv`, and the link in each row was checked on its `last_verified_at` date. Nothing is generated at run time, and Lyra never names a course, provider or price.
+
+A person on the Vantage team reviews the file, then records it in `db/seeds/certification_catalogue.review.json`. The API loads the catalogue on start once it is reviewed; until then it starts without it and skills show an empty state.
+
+- Add an entry: check the page, add a row with today's date, have it reviewed, then run `npm run db:seed:certifications` in `server/`.
+- Retire an entry: set `is_active` to `false` (or delete the row) and run the seeder again. Rows are never deleted from the database.
+
+The columns, link rules and open review points are in [`db/seeds/README.md`](db/seeds/README.md).
 
 ## Tests
 
