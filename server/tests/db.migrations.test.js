@@ -25,6 +25,7 @@ const EXPECTED_TABLES = [
   'assessments', 'assessment_attempts', 'assessment_answers',
   'alerts', 'actions', 'milestones',
   'lyra_messages', 'lyra_suggestions', 'lyra_summaries', 'lyra_warnings',
+  'certification_catalogue', 'student_recommendation_events',
   'schema_migrations',
 ];
 

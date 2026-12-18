@@ -59,4 +59,36 @@ function toCsv(rows, columns) {
   return `${head}\n${body}${rows.length ? '\n' : ''}`;
 }
 
-module.exports = { sha256, randomToken, stableStringify, round, clamp, mean, addDays, addMinutes, weekStart, slope, toCsv };
+// Parses CSV text into rows of strings. Handles quoted cells, doubled quotes, CRLF and a BOM.
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const src = String(text).replace(/^\uFEFF/, '');
+  const endRow = () => {
+    row.push(cell);
+    if (row.some((c) => c !== '')) rows.push(row);
+    row = [];
+    cell = '';
+  };
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch !== '"') cell += ch;
+      else if (src[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else quoted = false;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\n') endRow();
+    else if (ch !== '\r') cell += ch;
+  }
+  endRow();
+  return rows;
+}
+
+module.exports = { sha256, randomToken, stableStringify, round, clamp, mean, addDays, addMinutes, weekStart, slope, toCsv, parseCsv };

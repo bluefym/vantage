@@ -1,0 +1,119 @@
+skill,provider,title,url,pricing,price_text,certificate_type,level,estimated_hours,last_verified_at,is_active
+javascript,freeCodeCamp,JavaScript Curriculum,https://www.freecodecamp.org/learn/javascript-v9/,free,Free,completion,beginner,,2026-12-18,true
+javascript,javascript.info,The Modern JavaScript Tutorial,https://javascript.info/,free,Free,none,intermediate,,2026-12-18,true
+javascript,Coursera,Programming with JavaScript,https://www.coursera.org/learn/programming-with-javascript,paid,"Paid, price varies by region",completion,beginner,50,2026-12-18,true
+react,freeCodeCamp,Front-End Development Libraries Curriculum,https://www.freecodecamp.org/learn/front-end-development-libraries-v9/,free,Free,completion,intermediate,,2026-12-18,true
+react,Codecademy,Learn React,https://www.codecademy.com/learn/react-101,freemium,"Free course, paid plan for the certificate",completion,intermediate,13,2026-12-18,true
+react,Coursera,React Basics,https://www.coursera.org/learn/react-basics,paid,"Paid, price varies by region",completion,beginner,30,2026-12-18,true
+react,Coursera,Advanced React,https://www.coursera.org/learn/advanced-react,paid,"Paid, price varies by region",completion,intermediate,30,2026-12-18,true
+node-express,freeCodeCamp,Back-End Development and APIs Curriculum,https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/,free,Free,completion,beginner,,2026-12-18,true
+node-express,MDN Web Docs,Express web framework (Node.js/JavaScript),https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Express_Nodejs,free,Free,none,intermediate,,2026-12-18,true
+node-express,Coursera,Developing Back-End Apps with Node.js and Express,https://www.coursera.org/learn/developing-backend-apps-with-nodejs-and-express,paid,"Paid, price varies by region",completion,intermediate,10,2026-12-18,true
+sql,freeCodeCamp,Relational Databases Curriculum,https://www.freecodecamp.org/learn/relational-databases-v9/,free,Free,completion,beginner,,2026-12-18,true
+sql,Microsoft Learn,Query and modify data with Transact-SQL,https://learn.microsoft.com/en-us/training/paths/get-started-querying-with-transact-sql/,free,Free,none,beginner,6,2026-12-18,true
+sql,Microsoft Learn,Write advanced Transact-SQL queries,https://learn.microsoft.com/en-us/training/paths/write-advanced-transact-sql-queries/,free,Free,none,intermediate,4,2026-12-18,true
+sql,Coursera,SQL for Data Science,https://www.coursera.org/learn/sql-for-data-science,paid,"Paid, price varies by region",completion,beginner,20,2026-12-18,true
+rest-apis,freeCodeCamp,Back-End Development and APIs Curriculum,https://www.freecodecamp.org/learn/back-end-development-and-apis-v9/,free,Free,completion,beginner,,2026-12-18,true
+rest-apis,Coursera,APIs,https://www.coursera.org/learn/apis,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+git,Microsoft Learn,GitHub Foundations Part 1 of 2,https://learn.microsoft.com/en-us/training/paths/github-foundations/,free,Free,none,beginner,7,2026-12-18,true
+git,Git,Pro Git (online book),https://git-scm.com/book/en/v2,free,Free,none,intermediate,,2026-12-18,true
+git,Coursera,Introduction to Git and GitHub,https://www.coursera.org/learn/introduction-git-github,paid,"Paid, price varies by region",completion,beginner,20,2026-12-18,true
+git,GitHub,GitHub Foundations certification exam,https://learn.microsoft.com/en-us/credentials/certifications/github-foundations/,paid,Exam fee varies by country,verified,beginner,,2026-12-18,true
+testing,Test Automation University,Test automation learning paths,https://testautomationu.applitools.com/learningpaths.html,free,Free,completion,beginner,,2026-12-18,true
+testing,Coursera,Introduction to Software Testing,https://www.coursera.org/learn/introduction-software-testing,paid,"Paid, price varies by region",completion,intermediate,30,2026-12-18,true
+testing,ISTQB,Certified Tester Foundation Level (CTFL),https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/,paid,Exam fee varies by exam provider,verified,beginner,,2026-12-18,true
+deployment-basics,Microsoft Learn,Host a web application with Azure App Service,https://learn.microsoft.com/en-us/training/modules/host-a-web-app-with-azure-app-service/,free,Free,none,beginner,1,2026-12-18,true
+deployment-basics,The Odin Project,Deployment (Node.js course lesson),https://www.theodinproject.com/lessons/node-path-nodejs-deployment,free,Free,none,beginner,,2026-12-18,true
+deployment-basics,Coursera,Introduction to DevOps,https://www.coursera.org/learn/intro-to-devops,paid,"Paid, price varies by region",completion,beginner,9,2026-12-18,true
+python,freeCodeCamp,Python Curriculum,https://www.freecodecamp.org/learn/python-v9/,free,Free,completion,beginner,,2026-12-18,true
+python,Harvard University,CS50's Introduction to Programming with Python,https://cs50.harvard.edu/python/,freemium,"Free course, verified certificate is paid",verified,beginner,,2026-12-18,true
+python,Coursera,Python for Everybody,https://www.coursera.org/specializations/python,paid,"Paid, price varies by region",completion,beginner,80,2026-12-18,true
+python,Python Institute,PCAP certification exam,https://pythoninstitute.org/pcap,paid,"Exam fee, see provider",verified,intermediate,,2026-12-18,true
+statistics,Khan Academy,Statistics and probability,https://www.khanacademy.org/math/statistics-probability,free,Free,none,beginner,,2026-12-18,true
+statistics,Coursera,Introduction to Statistics,https://www.coursera.org/learn/stanford-statistics,paid,"Paid, price varies by region",completion,beginner,10,2026-12-18,true
+statistics,Coursera,Bayesian Statistics: From Concept to Data Analysis,https://www.coursera.org/learn/bayesian-statistics,paid,"Paid, price varies by region",completion,intermediate,10,2026-12-18,true
+pandas,Kaggle,Pandas,https://www.kaggle.com/learn/pandas,free,Free,completion,beginner,4,2026-12-18,true
+pandas,Coursera,Data Analysis with Python,https://www.coursera.org/learn/data-analysis-with-python,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+data-visualization,Claus O. Wilke,Fundamentals of Data Visualization (online book),https://clauswilke.com/dataviz/,free,Free,none,beginner,,2026-12-18,true
+data-visualization,Coursera,Data Visualization with Python,https://www.coursera.org/learn/python-for-data-visualization,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+machine-learning-basics,Kaggle,Intro to Machine Learning,https://www.kaggle.com/learn/intro-to-machine-learning,free,Free,completion,beginner,3,2026-12-18,true
+machine-learning-basics,Google for Developers,Machine Learning Crash Course,https://developers.google.com/machine-learning/crash-course,free,Free,none,beginner,,2026-12-18,true
+machine-learning-basics,Coursera,Supervised Machine Learning: Regression and Classification,https://www.coursera.org/learn/machine-learning,paid,"Paid, price varies by region",completion,beginner,30,2026-12-18,true
+experiment-design,Udacity,A/B Testing,https://www.udacity.com/course/ab-testing--ud257,free,Free,none,beginner,,2026-12-18,true
+experiment-design,Coursera,Design of Experiments,https://www.coursera.org/specializations/design-experiments,paid,"Paid, price varies by region",completion,beginner,40,2026-12-18,true
+experiment-design,Coursera,"Designing, Running, and Analyzing Experiments",https://www.coursera.org/learn/designexperiments,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+networking,Cisco Networking Academy,Networking Basics,https://www.netacad.com/courses/networking-basics,free,Free,completion,beginner,,2026-12-18,true
+networking,Coursera,The Bits and Bytes of Computer Networking,https://www.coursera.org/learn/computer-networking,paid,"Paid, price varies by region",completion,beginner,20,2026-12-18,true
+networking,Cisco,CCNA certification exam,https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html,paid,US$300 exam fee,verified,intermediate,,2026-12-18,true
+linux,The Linux Foundation,Introduction to Linux (LFS101),https://training.linuxfoundation.org/training/introduction-to-linux/,free,Free,completion,beginner,60,2026-12-18,true
+linux,The Linux Foundation,Linux Foundation Certified System Administrator (LFCS),https://training.linuxfoundation.org/certification/linux-foundation-certified-sysadmin-lfcs/,paid,US$445 exam fee,verified,intermediate,,2026-12-18,true
+linux,CompTIA,Linux+ certification exam,https://www.comptia.org/en-us/certifications/linux/,paid,"Exam fee, see provider",verified,intermediate,,2026-12-18,true
+threat-analysis,MITRE ATT&CK,Cyber threat intelligence training,https://attack.mitre.org/resources/learn-more-about-attack/training/cti/,free,Free,none,intermediate,4,2026-12-18,true
+threat-analysis,Coursera,"Assets, Threats, and Vulnerabilities",https://www.coursera.org/learn/assets-threats-and-vulnerabilities,paid,"Paid, price varies by region",completion,beginner,20,2026-12-18,true
+threat-analysis,CompTIA,Cybersecurity Analyst+ (CySA+) certification exam,https://www.comptia.org/en-us/certifications/cybersecurity-analyst/,paid,"Exam fee, see provider",verified,intermediate,,2026-12-18,true
+cryptography-basics,CryptoHack,CryptoHack courses,https://cryptohack.org/courses/,free,Free,none,beginner,,2026-12-18,true
+cryptography-basics,Coursera,Introduction to Applied Cryptography,https://www.coursera.org/specializations/introduction-applied-cryptography,paid,"Paid, price varies by region",completion,beginner,40,2026-12-18,true
+web-security,PortSwigger,Web Security Academy,https://portswigger.net/web-security,free,Free,none,beginner,,2026-12-18,true
+web-security,PortSwigger,Burp Suite Certified Practitioner exam,https://portswigger.net/web-security/certification,paid,"Exam fee, needs Burp Suite Professional",verified,advanced,,2026-12-18,true
+scripting,Al Sweigart,Automate the Boring Stuff with Python (online book),https://automatetheboringstuff.com/,free,Free,none,beginner,,2026-12-18,true
+scripting,Coursera,Crash Course on Python,https://www.coursera.org/learn/python-crash-course,paid,"Paid, price varies by region",completion,beginner,20,2026-12-18,true
+incident-response,NIST,SP 800-61 Rev. 3: Incident response recommendations,https://csrc.nist.gov/pubs/sp/800/61/r3/final,free,Free,none,intermediate,,2026-12-18,true
+incident-response,Coursera,Cyber Incident Response,https://www.coursera.org/learn/incident-response,paid,"Paid, price varies by region",completion,beginner,2,2026-12-18,true
+incident-response,Coursera,Incident Response and Digital Forensics,https://www.coursera.org/learn/ibm-incident-response-digital-forensics,paid,"Paid, price varies by region",completion,intermediate,6,2026-12-18,true
+incident-response,GIAC,Certified Incident Handler (GCIH) exam,https://www.giac.org/certifications/certified-incident-handler-gcih/,paid,US$999 exam fee,verified,advanced,,2026-12-18,true
+linear-algebra,Khan Academy,Linear algebra,https://www.khanacademy.org/math/linear-algebra,free,Free,none,beginner,,2026-12-18,true
+linear-algebra,MIT OpenCourseWare,18.06 Linear Algebra,https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/,free,Free,none,intermediate,,2026-12-18,true
+linear-algebra,Coursera,Mathematics for Machine Learning: Linear Algebra,https://www.coursera.org/learn/linear-algebra-machine-learning,paid,"Paid, price varies by region",completion,beginner,20,2026-12-18,true
+linear-algebra,Coursera,Linear Algebra for Machine Learning and Data Science,https://www.coursera.org/learn/machine-learning-linear-algebra,paid,"Paid, price varies by region",completion,intermediate,30,2026-12-18,true
+probability,MIT OpenCourseWare,Introduction to Probability (RES.6-012),https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/,free,Free,none,intermediate,,2026-12-18,true
+probability,Harvard University,Introduction to Probability,https://pll.harvard.edu/course/introduction-probability,freemium,"Free to audit, US$209 verified certificate",verified,intermediate,,2026-12-18,true
+probability,Coursera,Probability & Statistics for Machine Learning & Data Science,https://www.coursera.org/learn/machine-learning-probability-and-statistics,paid,"Paid, price varies by region",completion,intermediate,30,2026-12-18,true
+scikit-learn,FUN MOOC (Inria),Machine learning in Python with scikit-learn,https://www.fun-mooc.fr/en/courses/machine-learning-python-scikit-learn/,free,Free,completion,intermediate,36,2026-12-18,true
+scikit-learn,Coursera,Machine Learning with Python,https://www.coursera.org/learn/machine-learning-with-python,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+scikit-learn,Coursera,Applied Machine Learning in Python,https://www.coursera.org/learn/python-machine-learning,paid,"Paid, price varies by region",completion,intermediate,30,2026-12-18,true
+deep-learning-basics,fast.ai,Practical Deep Learning for Coders,https://course.fast.ai/,free,Free,none,intermediate,,2026-12-18,true
+deep-learning-basics,Coursera,Neural Networks and Deep Learning,https://www.coursera.org/learn/neural-networks-deep-learning,paid,"Paid, price varies by region",completion,intermediate,30,2026-12-18,true
+deep-learning-basics,Coursera,"Introduction to TensorFlow for Artificial Intelligence, Machine Learning, and Deep Learning",https://www.coursera.org/learn/introduction-tensorflow,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+model-evaluation,Microsoft Learn,Train and evaluate classification models,https://learn.microsoft.com/en-us/training/modules/train-evaluate-classification-models/,free,Free,none,beginner,1,2026-12-18,true
+model-evaluation,Google for Developers,Machine Learning Crash Course: Classification,https://developers.google.com/machine-learning/crash-course/classification,free,Free,none,beginner,,2026-12-18,true
+model-evaluation,Coursera,Structuring Machine Learning Projects,https://www.coursera.org/learn/machine-learning-projects,paid,"Paid, price varies by region",completion,beginner,7,2026-12-18,true
+model-evaluation,Coursera,Advanced Learning Algorithms,https://www.coursera.org/learn/advanced-learning-algorithms,paid,"Paid, price varies by region",completion,beginner,30,2026-12-18,true
+mlops-basics,DataTalks.Club,MLOps Zoomcamp,https://datatalks.club/courses/mlops-zoomcamp/,free,Free,none,intermediate,,2026-12-18,true
+mlops-basics,Coursera,Machine Learning in Production,https://www.coursera.org/learn/introduction-to-machine-learning-in-production,paid,"Paid, price varies by region",completion,intermediate,10,2026-12-18,true
+shell-scripting,LinuxCommand.org,The Linux Command Line (online book),https://linuxcommand.org/tlcl.php,free,Free,none,beginner,,2026-12-18,true
+shell-scripting,Coursera,Hands-on Introduction to Linux Commands and Shell Scripting,https://www.coursera.org/learn/hands-on-introduction-to-linux-commands-and-shell-scripting,paid,"Paid, price varies by region",completion,beginner,20,2026-12-18,true
+docker,Docker Docs,Get started with Docker containers,https://docs.docker.com/learn/paths/get-started-with-docker-containers/,free,Free,none,beginner,1,2026-12-18,true
+docker,Coursera,"Introduction to Containers w/ Docker, Kubernetes & OpenShift",https://www.coursera.org/learn/ibm-containers-docker-kubernetes-openshift,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+docker,Mirantis,Docker Certified Associate exam,https://training.mirantis.com/certification/dca-certification-exam/,paid,US$199 exam fee,verified,intermediate,,2026-12-18,true
+ci-cd,Microsoft Learn,Automate your workflow with GitHub Actions Part 1 of 2,https://learn.microsoft.com/en-us/training/paths/github-actions/,free,Free,none,beginner,6,2026-12-18,true
+ci-cd,Coursera,Continuous Integration and Continuous Delivery (CI/CD),https://www.coursera.org/learn/continuous-integration-and-continuous-delivery-ci-cd,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+ci-cd,GitHub,GitHub Actions certification exam,https://learn.microsoft.com/en-us/credentials/certifications/github-actions/,paid,Exam fee varies by country,verified,intermediate,,2026-12-18,true
+cloud-basics,Microsoft Learn,Introduction to Cloud Infrastructure: Describe cloud concepts,https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/,free,Free,none,beginner,1,2026-12-18,true
+cloud-basics,Coursera,AWS Cloud Practitioner Essentials,https://www.coursera.org/learn/aws-cloud-practitioner-essentials,paid,"Paid, price varies by region",completion,beginner,40,2026-12-18,true
+cloud-basics,Microsoft,Azure Fundamentals certification exam,https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/,paid,Exam fee varies by country,verified,beginner,,2026-12-18,true
+cloud-basics,Amazon Web Services,AWS Certified Cloud Practitioner exam,https://aws.amazon.com/certification/certified-cloud-practitioner/,paid,"Exam fee, see provider",verified,beginner,,2026-12-18,true
+infrastructure-as-code,HashiCorp,Get started with Terraform on AWS,https://developer.hashicorp.com/terraform/tutorials/aws-get-started,free,Free,none,beginner,,2026-12-18,true
+infrastructure-as-code,HashiCorp,Terraform Associate certification exam,https://developer.hashicorp.com/certifications,paid,"Exam fee, see provider",verified,beginner,,2026-12-18,true
+monitoring,Prometheus,First steps with Prometheus,https://prometheus.io/docs/introduction/first_steps/,free,Free,none,beginner,,2026-12-18,true
+monitoring,Grafana Labs,Grafana fundamentals,https://grafana.com/tutorials/grafana-fundamentals/,free,Free,none,beginner,,2026-12-18,true
+monitoring,Coursera,Monitoring and Observability for Development and DevOps,https://www.coursera.org/learn/monitoring-and-observability-for-development-and-devops,paid,"Paid, price varies by region",completion,intermediate,20,2026-12-18,true
+monitoring,The Linux Foundation,Prometheus Certified Associate (PCA),https://training.linuxfoundation.org/certification/prometheus-certified-associate/,paid,US$250 exam fee,verified,beginner,,2026-12-18,true
+typescript,Total TypeScript,Beginner's TypeScript Tutorial,https://www.totaltypescript.com/tutorials/beginners-typescript,free,Free,none,beginner,,2026-12-18,true
+typescript,Codecademy,Learn TypeScript,https://www.codecademy.com/learn/learn-typescript,freemium,"Free course, paid plan for the certificate",completion,intermediate,10,2026-12-18,true
+typescript,Coursera,TypeScript Fundamentals: Core Types & Type System,https://www.coursera.org/learn/typescript-fundamentals,paid,"Paid, price varies by region",completion,beginner,5,2026-12-18,true
+typescript,Coursera,Learn Typescript,https://www.coursera.org/learn/learn-typescript,paid,"Paid, price varies by region",completion,intermediate,5,2026-12-18,true
+java,Dev.java,Learn Java,https://dev.java/learn/,free,Free,none,beginner,,2026-12-18,true
+java,Coursera,Java Programming: Solving Problems with Software,https://www.coursera.org/learn/java-programming,paid,"Paid, price varies by region",completion,beginner,20,2026-12-18,true
+go,Go,A Tour of Go,https://go.dev/tour/,free,Free,none,beginner,,2026-12-18,true
+go,Coursera,Programming with Google Go,https://www.coursera.org/specializations/google-golang,paid,"Paid, price varies by region",completion,intermediate,40,2026-12-18,true
+mongodb,MongoDB University,Introduction to MongoDB,https://learn.mongodb.com/learning-paths/introduction-to-mongodb,free,Free,none,beginner,15,2026-12-18,true
+mongodb,MongoDB University,Associate Developer exam,https://learn.mongodb.com/pages/mongodb-associate-developer-exam,paid,US$150 exam fee,verified,intermediate,,2026-12-18,true
+kubernetes,The Linux Foundation,Introduction to Kubernetes (LFS158),https://training.linuxfoundation.org/training/introduction-to-kubernetes/,free,Free,completion,beginner,20,2026-12-18,true
+kubernetes,The Linux Foundation,Certified Kubernetes Application Developer (CKAD),https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/,paid,US$445 exam fee,verified,intermediate,,2026-12-18,true
+kubernetes,The Linux Foundation,Certified Kubernetes Administrator (CKA),https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/,paid,US$445 exam fee,verified,intermediate,,2026-12-18,true
+django,Django,Writing your first Django app,https://docs.djangoproject.com/en/stable/intro/tutorial01/,free,Free,none,beginner,,2026-12-18,true
+django,Coursera,Django Web Framework,https://www.coursera.org/learn/django-web-framework,paid,"Paid, price varies by region",completion,beginner,40,2026-12-18,true
+django,Coursera,Django for Everybody,https://www.coursera.org/specializations/django,paid,"Paid, price varies by region",completion,intermediate,80,2026-12-18,true
+tableau,Tableau,Free training videos,https://www.tableau.com/learn/training,free,Free,none,beginner,2,2026-12-18,true
+tableau,Coursera,Fundamentals of Visualization with Tableau,https://www.coursera.org/learn/data-visualization-tableau,paid,"Paid, price varies by region",completion,beginner,7,2026-12-18,true
+tableau,Salesforce,Certified Tableau Desktop Foundations exam,https://trailhead.salesforce.com/en/credentials/tableaudesktopfoundations,paid,"Exam fee, see provider",verified,beginner,,2026-12-18,true
