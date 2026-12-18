@@ -29,7 +29,7 @@ const SECTION_LABEL = {
 function practiceLine(p) {
   if (!p) return '';
   const kinds = p.free && p.paid ? 'free and paid' : p.free ? 'free' : 'paid';
-  return ` You can find ${kinds} options for ${p.skill} in the Build these skills card.`;
+  return ` You can find ${kinds} options for ${p.skill} on the Courses page.`;
 }
 
 function card(f) {

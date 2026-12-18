@@ -241,7 +241,7 @@ describe('Lyra never names courses', () => {
 
   test('chat keeps a reply that points to the card', async () => {
     const c = await student({ role: true });
-    reply = 'You can find free and paid options for SQL in the Build these skills card.';
+    reply = 'You can find free and paid options for SQL on the Courses page.';
     const r = await c.post('/lyra/chat', { message: 'Where can I practise SQL?' });
     expect(r.body.messages[1]).toMatchObject({ content: reply, generated_offline: false });
   });
@@ -254,7 +254,7 @@ describe('Lyra never names courses', () => {
     await regenerate(id, 'skill_gap', new AbortController().signal);
     const [row] = await q("SELECT suggestion_text, generated_offline FROM lyra_suggestions WHERE student_id = ? AND section = 'skill_gap'", [id]);
     expect(row.generated_offline).toBe(1);
-    expect(row.suggestion_text).toMatch(/You can find free and paid options for .+ in the Build these skills card\./);
+    expect(row.suggestion_text).toMatch(/You can find free and paid options for .+ on the Courses page\./);
     await expectNoCourses(row.suggestion_text);
   });
 
