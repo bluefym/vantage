@@ -10,6 +10,7 @@ import { humanise, num } from '@/lib/format';
 import { accountSchema, attendanceTargetSchema, deleteAccountSchema, passwordChangeSchema } from '@/lib/validation/schemas';
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Button, Card, ErrorNote, Input, Loading, Modal, PageHeader } from '@/components/app/kit';
 import { HoldConfirm } from '@/components/app/HoldConfirm';
@@ -125,7 +126,7 @@ function ExtraSkills() {
   const list = useApi('/career/extra-skills');
   const [adding, setAdding] = useState(false);
   const save = useSaveState();
-  const remove = useApiMutation((s) => api.del(`/career/extra-skills/${s.skill_id}`), { invalidate: ['/career', '/assessments', '/settings'], lyra: CAREER_SECTIONS });
+  const remove = useApiMutation((s) => api.del(`/career/extra-skills/${s.skill_id}`), { invalidate: ['/career', '/assessments', '/settings', '/recommendations'], lyra: CAREER_SECTIONS });
   const skills = list.data?.extra_skills || list.data?.skills || [];
   return (
     <Card
@@ -230,6 +231,23 @@ function AttendanceTarget({ s }) {
   );
 }
 
+function LearningOptions({ s }) {
+  const id = useId();
+  const save = useSaveState();
+  const mutation = useApiMutation((body) => api.patch('/settings/preferences', body), { invalidate: ['/settings', '/recommendations'] });
+  return (
+    <Card title="Learning options" id="learning-options" subtitle="How courses and certifications are ordered. Free options come first unless you change this.">
+      <div className="flex items-center justify-between gap-4">
+        <Label htmlFor={id}>Show paid options first</Label>
+        <Switch id={id} checked={s.recommendations_paid_first} disabled={save.saving} onCheckedChange={(v) => save.run(() => mutation.mutateAsync({ recommendations_paid_first: v })).catch(() => {})} />
+      </div>
+      <div className="mt-3">
+        <SaveStatus state={save.state} error={save.error} />
+      </div>
+    </Card>
+  );
+}
+
 function Export() {
   const ds = useApi('/settings/export/datasets');
   const [busy, setBusy] = useState(null);
@@ -314,6 +332,7 @@ export default function SettingsPage() {
         <Password />
         <TargetCareer />
         <ExtraSkills />
+        <LearningOptions s={s.data} />
         <div className="grid gap-4 md:grid-cols-2">
           <Appearance s={s.data} />
           <AttendanceTarget key={num(s.data.attendance_target)} s={s.data} />

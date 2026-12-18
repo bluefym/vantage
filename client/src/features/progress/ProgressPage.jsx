@@ -6,6 +6,7 @@ import { date, humanise, num, statusOf } from '@/lib/format';
 import { AlertBox, Badge, Button, Card, Empty, ErrorNote, Loading, Meter, PageHeader, Tabs, useToast } from '@/components/app/kit';
 import ActionList from '@/features/dashboard/ActionList';
 import { RetakeModal } from '@/features/assessments/AssessmentsPage';
+import { LearningCard } from '@/features/recommendations/LearningCard';
 import { TopFactors } from '@/features/dashboard/DashboardPage';
 
 function Milestones({ items }) {
@@ -125,6 +126,8 @@ export default function Progress() {
           <Empty title="Nothing saved for later">When you choose “Take it later” on a retake, it waits here.</Empty>
         )}
       </Card>
+
+      <LearningCard />
 
       <Card title="Milestones" className="mt-4">
         <Milestones items={milestones} />

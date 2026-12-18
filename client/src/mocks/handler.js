@@ -1,4 +1,5 @@
 // Answers API calls from mock data when VITE_MOCK=1. Responses match the Express API shapes.
+import { CATALOGUE } from './recommendations';
 import { LEVEL_TARGET, ROLES, SKILLS, createStore, suggestionFor } from './data';
 
 let store = createStore();
@@ -100,6 +101,52 @@ function requiredSkills() {
 
 function extraSkills() {
   return store.extras.map((e) => ({ skill_id: e.skill_id, name: SKILLS[e.skill_id].name, category: SKILLS[e.skill_id].category, target_level: e.target_level, target_proficiency: LEVEL_TARGET[e.target_level], proficiency: store.scores[e.skill_id]?.score ?? 0, assessed: Boolean(store.scores[e.skill_id]) }));
+}
+
+// ---- Learning options: same order and rules as server/src/recommendations/service.js ---------
+
+const LEVELS = ['beginner', 'intermediate', 'advanced'];
+const paidKind = (e) => e.pricing === 'paid';
+const learningStatus = (id) => (store.learning[id]?.completed ? 'completed' : store.learning[id]?.enrolled ? 'enrolled' : null);
+const inCertifications = (id) => store.certifications.some((c) => c.recommendation_id === id);
+
+function targetSkills() {
+  const level = (p) => (p >= 85 ? 'advanced' : p >= 65 ? 'intermediate' : p >= 40 ? 'beginner' : null);
+  const extras = extraSkills().map((s) => ({ ...s, current_level: level(s.proficiency), gap: Math.max(0, s.target_proficiency - s.proficiency) }));
+  return [...requiredSkills(), ...extras].sort((a, b) => b.gap - a.gap);
+}
+
+function optionsFor(skill) {
+  const at = Math.max(0, LEVELS.indexOf(skill.current_level));
+  const all = CATALOGUE.filter((e) => e.skill_id === skill.skill_id);
+  const key = (e) => {
+    const steps = LEVELS.indexOf(e.level) - at;
+    return [steps === 0 || steps === 1 ? 0 : 1, paidKind(e) === store.prefs.recommendations_paid_first ? 0 : 1, Math.abs(steps), e.estimated_hours ?? Infinity, e.id];
+  };
+  const recommendations = all
+    .filter((e) => !store.learning[e.id]?.dismissed)
+    .map((e) => ({ ...e, status: learningStatus(e.id) }))
+    .sort((a, b) => {
+      const [x, y] = [key(a), key(b)];
+      const i = x.findIndex((v, n) => v !== y[n]);
+      return x[i] < y[i] ? -1 : 1;
+    });
+  const open = recommendations.filter((e) => e.status !== 'completed');
+  const top = open.length ? [open[0], open.slice(1).find((e) => paidKind(e) !== paidKind(open[0])) || open[1]].filter(Boolean) : [];
+  return { skill: { skill_id: skill.skill_id, name: skill.name, assessed: skill.assessed, current_level: skill.current_level, gap: skill.gap }, recommendations, top, reviewed_count: all.length };
+}
+
+function requireTarget(skillId) {
+  const skill = targetSkills().find((s) => s.skill_id === Number(skillId));
+  if (!skill) throw new MockError(403, 'This skill is not part of your target role or extra skills.');
+  return skill;
+}
+
+function entryFor(id) {
+  const entry = CATALOGUE.find((e) => e.id === Number(id));
+  if (!entry) throw new MockError(404, 'That option was not found.');
+  requireTarget(entry.skill_id);
+  return entry;
 }
 
 function readiness() {
@@ -289,6 +336,41 @@ export async function mockRequest(method, fullPath, body = {}) {
     }
   }
 
+  // Learning options
+  if (is('GET', '/recommendations')) {
+    const { top, ...rest } = optionsFor(requireTarget(q.skillId));
+    return { ...rest, top_ids: top.map((e) => e.id) };
+  }
+  if (is('GET', '/recommendations/for-gaps')) {
+    return {
+      skills: targetSkills()
+        .filter((s) => s.gap > 0)
+        .map(optionsFor)
+        .map(({ top, ...o }) => ({ ...o, recommendations: top })),
+    };
+  }
+  if (is('GET', '/recommendations/learning')) {
+    const names = new Map(targetSkills().map((s) => [s.skill_id, s.name]));
+    return {
+      learning: CATALOGUE.filter((e) => learningStatus(e.id) && names.has(e.skill_id))
+        .map((e) => ({ ...e, skill_name: names.get(e.skill_id), is_active: true, status: learningStatus(e.id), enrolled_at: store.learning[e.id].enrolled ?? null, completed_at: store.learning[e.id].completed ?? null, in_certifications: inCertifications(e.id) }))
+        .sort((a, b) => Number(Boolean(a.completed_at)) - Number(Boolean(b.completed_at))),
+    };
+  }
+  if ((p = is('POST', '/recommendations/:id/events'))) {
+    const entry = entryFor(p.id);
+    if (body.event !== 'viewed') store.learning[entry.id] = { [body.event]: new Date().toISOString(), ...store.learning[entry.id] };
+    return { status: learningStatus(entry.id), dismissed: Boolean(store.learning[entry.id]?.dismissed), offer_certification: body.event === 'completed' && !inCertifications(entry.id) };
+  }
+  if ((p = is('POST', '/certifications/from-recommendation/:id'))) {
+    const entry = entryFor(p.id);
+    if (learningStatus(entry.id) !== 'completed') throw new MockError(409, 'Mark this option as completed first.');
+    if (inCertifications(entry.id)) throw new MockError(409, 'This is already in your certifications.');
+    const item = { id: store.nextId++, name: entry.title, issuer: entry.provider, skill_id: entry.skill_id, recommendation_id: entry.id, issued_on: null, expires_on: null, credential_url: null };
+    store.certifications.push(item);
+    return { item };
+  }
+
   // Academic
   if (is('GET', '/academic/overview')) return academicOverview();
   if (is('GET', '/academic/records')) return { records: [...store.records].sort((a, b) => b.semester - a.semester || String(b.recorded_on).localeCompare(String(a.recorded_on))) };
@@ -469,7 +551,7 @@ export async function mockRequest(method, fullPath, body = {}) {
   }
 
   // Settings
-  if (is('GET', '/settings')) return { account: { name: store.user.name, username: store.user.username, email: store.user.email }, theme: store.prefs.theme, attendance_target: store.prefs.attendance_target, lyra: { response_length: store.prefs.lyra_response_length, cards_expanded: store.prefs.lyra_cards_expanded }, target_role_id: store.roleId };
+  if (is('GET', '/settings')) return { account: { name: store.user.name, username: store.user.username, email: store.user.email }, theme: store.prefs.theme, attendance_target: store.prefs.attendance_target, lyra: { response_length: store.prefs.lyra_response_length, cards_expanded: store.prefs.lyra_cards_expanded }, recommendations_paid_first: store.prefs.recommendations_paid_first, target_role_id: store.roleId };
   if (is('PATCH', '/settings/account')) {
     if (body.username === 'admin') throw new MockError(409, 'That username is taken.', { fields: { username: 'That username is taken.' } });
     Object.assign(store.user, body);
@@ -479,7 +561,7 @@ export async function mockRequest(method, fullPath, body = {}) {
     Object.assign(store.prefs, body);
     return { ok: true };
   }
-  if (is('GET', '/settings/export/datasets')) return { datasets: ['academic_records', 'assessments', 'projects', 'certifications', 'internships', 'lyra_chat'] };
+  if (is('GET', '/settings/export/datasets')) return { datasets: ['academic_records', 'assessments', 'projects', 'certifications', 'learning', 'internships', 'lyra_chat'] };
   if (is('GET', '/settings/export')) throw new MockError(404, 'Exports are available when connected to the API.');
   if (is('POST', '/settings/delete-account')) {
     store = { ...createStore(), signedIn: false };

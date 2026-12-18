@@ -11,6 +11,7 @@ import LyraCard from '@/components/app/LyraCard';
 import { MetricCard } from '@/components/app/MetricCard';
 import { toStatus } from '@/components/app/StatusBadge';
 import { RolePicker } from '@/features/onboarding/CareerOnboarding';
+import { BuildSkillsCard } from '@/features/recommendations/BuildSkillsCard';
 import { TopFactors } from '@/features/dashboard/DashboardPage';
 
 const COMPONENTS = [
@@ -76,7 +77,7 @@ export function AddExtraSkill({ open, onClose, onAdded }) {
     try {
       await api.post('/career/extra-skills', { skill_id: Number(skillId), target_level: level });
       toast('Skill added.', { tone: 'ok' });
-      changed(['/career', '/assessments', '/dashboard'], CAREER_SECTIONS);
+      changed(['/career', '/assessments', '/dashboard', '/recommendations'], CAREER_SECTIONS);
       setSkillId('');
       onAdded();
       onClose();
@@ -319,7 +320,7 @@ export default function Career() {
   };
 
   // Any change here refreshes career data and queues the career Lyra cards (debounced).
-  const reload = () => changed(['/career', '/assessments', '/dashboard', '/progress'], CAREER_SECTIONS);
+  const reload = () => changed(['/career', '/assessments', '/dashboard', '/progress', '/recommendations'], CAREER_SECTIONS);
 
   const history = useMemo(
     () => (ov.data?.readiness_history || []).map((h) => ({ date: h.taken_at, score: h.readiness_score })),
@@ -420,6 +421,8 @@ export default function Career() {
           ))}
         </ul>
       </Card>
+
+      <BuildSkillsCard />
 
       <Card
         title="Extra skills"

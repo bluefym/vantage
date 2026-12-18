@@ -13,6 +13,7 @@ import { HoldConfirm } from '@/components/app/HoldConfirm';
 import { AlertBox, Badge, Button, Card, Empty, ErrorNote, LinkButton, Loading, Meter, Modal, PageHeader, Spinner, Textarea, cx, useToast } from '@/components/app/kit';
 import { TrendChart } from '@/components/app/charts';
 import LyraCard from '@/components/app/LyraCard';
+import { PracticePanel } from '@/features/recommendations/PracticePanel';
 
 const DIFFICULTY = { 1: 'Foundational', 2: 'Intermediate', 3: 'Advanced' };
 const STOP_REASON = {
@@ -493,7 +494,7 @@ export function SessionPage() {
 
   const { attempt, question } = state;
   const inProgress = attempt.status === 'in_progress';
-  const scoreChanged = () => changed(['/assessments', '/career', '/dashboard', '/progress'], CAREER_SECTIONS);
+  const scoreChanged = () => changed(['/assessments', '/career', '/dashboard', '/progress', '/recommendations'], CAREER_SECTIONS);
 
   const submit = async (response) => {
     setBusy(true);
@@ -603,6 +604,7 @@ export function SessionPage() {
       ) : attempt.status === 'completed' ? (
         <>
           <Result attempt={attempt} onReview={openReview} />
+          <PracticePanel key={attempt.id} attemptId={attempt.id} skillId={attempt.skill_id} />
           <div className="mt-4">
             <LyraCard section="assessments" />
           </div>

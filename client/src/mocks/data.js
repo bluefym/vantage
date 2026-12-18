@@ -46,7 +46,7 @@ export function createStore() {
     roleId: null,
     roleHistory: [],
     user: { id: 1, name: 'Maya Kapoor', username: 'maya.k', email: 'maya@example.com', created_at: daysAgo(120), last_login_at: daysAgo(0) },
-    prefs: { theme: 'light', attendance_target: 75, lyra_response_length: 'short', lyra_cards_expanded: true },
+    prefs: { theme: 'light', attendance_target: 75, lyra_response_length: 'short', lyra_cards_expanded: true, recommendations_paid_first: false },
     nextId: 1000,
     records: [
       { id: 1, record_type: 'attendance', semester: 3, subject: null, title: null, value: 82, max_value: 100, recorded_on: daysAgo(200), created_at: daysAgo(200) },
@@ -66,6 +66,8 @@ export function createStore() {
     extras: [{ skill_id: 15, target_level: 'intermediate' }],
     projects: [{ id: 1, title: 'Campus events app', description: 'React front end with a Node API and MySQL.', url: 'https://example.com/events', started_on: daysAgo(160), completed_on: daysAgo(90) }],
     certifications: [],
+    // What the student did with each learning option: { [id]: { enrolled, completed, dismissed } }.
+    learning: {},
     internships: [],
     // Skill results: last completed score per skill.
     scores: { 1: { score: 62, at: daysAgo(18), attempts: 2 }, 4: { score: 71, at: daysAgo(9), attempts: 1 }, 15: { score: 48, at: daysAgo(4), attempts: 1 } },
@@ -111,7 +113,7 @@ export function suggestionFor(section, store) {
     assignments: { text: 'You submitted 2 of 3 assignments this semester, both with strong marks. The Operating Systems scheduler assignment is the one still open.', next_step: { label: 'Update an assignment', path: '/academic?form=assignment' }, generated_offline: false, data_missing: false, status: 'regenerating' },
     lab_performance: { text: 'Lab performance has no results yet. Add your lab marks so Lyra can compare them with your theory subjects.', next_step: { label: 'Add lab results', path: '/academic?form=lab' }, generated_offline: false, data_missing: true, status: 'fresh' },
     semester_results: { text: 'Your CGPA has held near 8 across four semesters. Semester 4 SGPA was 7.6, so keeping internal marks above 70% this term protects that record.', next_step: { label: 'Add a semester result', path: '/academic?form=semester_result' }, generated_offline: false, data_missing: false, status: 'fresh' },
-    skill_gap: { text: 'SQL at 71 already meets its target of 65. JavaScript at 62 is 23 points from the advanced target of 85, the largest gap.', next_step: { label: 'Retake JavaScript', path: '/assessments?skill=1' }, generated_offline: false, data_missing: false, status: 'fresh' },
+    skill_gap: { text: 'SQL at 71 already meets its target of 65. JavaScript at 62 is 23 points from the advanced target of 85, the largest gap. You can find free and paid options for JavaScript in the Build these skills card.', next_step: { label: 'Retake JavaScript', path: '/assessments?skill=1' }, generated_offline: false, data_missing: false, status: 'fresh' },
     assessments: { text: 'You have assessed 3 skills so far. React and Node.js are not assessed yet; one short session each would complete your picture.', next_step: { label: 'Open assessments', path: '/assessments' }, generated_offline: true, data_missing: false, status: 'fresh' },
     career_readiness: { text: store.roleId ? 'One project and two assessed role skills are already counting toward your readiness. A certification and the React assessment are the two quickest ways up.' : 'Choose a target career to see your readiness.', next_step: store.roleId ? { label: 'Add a certification', path: '/career#certifications' } : { label: 'Choose a career', path: '/onboarding/career' }, generated_offline: false, data_missing: !store.roleId, status: 'fresh' },
   };
