@@ -7,12 +7,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useRecommendationActions } from './useRecommendationActions';
 
 // What the student marked as enrolled or completed.
-export function LearningCard() {
+// browse: what the empty state offers; a link to the Courses page unless the caller is that page.
+export function LearningCard({ className, browse }) {
   const list = useApi('/recommendations/learning');
   const { onEvent, busyId, dialog, offerToAdd } = useRecommendationActions();
   const items = list.data?.learning;
   return (
-    <Card title="Learning" subtitle="Courses and certifications you marked as enrolled or completed." className="mt-4" id="learning">
+    <Card title="Learning" subtitle="Courses and certifications you marked as enrolled or completed." className={className} id="learning">
       {list.error && !items ? (
         <ErrorNote error={list.error} onRetry={list.reload} />
       ) : !items ? (
@@ -48,12 +49,14 @@ export function LearningCard() {
         <Empty
           title="Nothing here yet"
           action={
-            <LinkButton to="/career#build-skills" size="sm" variant="secondary">
-              Browse options
-            </LinkButton>
+            browse || (
+              <LinkButton to="/courses" size="sm" variant="secondary">
+                Browse courses
+              </LinkButton>
+            )
           }
         >
-          When you mark an option as enrolled on Career Readiness, it appears here.
+          When you mark an option as enrolled on the Courses page, it appears here.
         </Empty>
       )}
       {dialog}

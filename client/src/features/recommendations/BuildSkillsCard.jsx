@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { useApi } from '@/lib/api/queries';
 import { num } from '@/lib/format';
-import { Button, Card, ErrorNote, Modal } from '@/components/app/kit';
+import { Button, Card, Empty, ErrorNote, Modal } from '@/components/app/kit';
 import { GroupedOptions, NoOptions, OptionsGrid, OptionsSkeleton, ReviewNote, singleKindNote } from './OptionsList';
 import { useRecommendationActions } from './useRecommendationActions';
-
-const FIRST = 3;
 
 function AllOptions({ skill, onClose, onEvent, busyId }) {
   const list = useApi(`/recommendations?skillId=${skill.skill_id}`);
@@ -23,26 +21,24 @@ function AllOptions({ skill, onClose, onEvent, busyId }) {
   );
 }
 
-// Reviewed free and paid options for the skills with the largest gaps. Optional reading, not an alert.
+// Reviewed free and paid options for every target skill with a gap, shown on the Courses page. Optional reading, not an alert.
 export function BuildSkillsCard() {
   const gaps = useApi('/recommendations/for-gaps');
   const { onEvent, busyId, dialog } = useRecommendationActions();
-  const [showAll, setShowAll] = useState(false);
   const [openSkill, setOpenSkill] = useState(null);
 
   const skills = gaps.data?.skills;
-  if (skills && !skills.length) return null; // no gaps, nothing to suggest
-
-  const shown = showAll ? skills : skills?.slice(0, FIRST);
   return (
-    <Card title="Build these skills" subtitle="Ways to practise the skills with the largest gaps. Explore them whenever it suits you." className="mt-4" id="build-skills">
+    <Card title="Build these skills" subtitle="Ways to practise the skills below their target, largest gap first. Explore them whenever it suits you." id="build-skills">
       {gaps.error && !skills ? (
         <ErrorNote error={gaps.error} onRetry={gaps.reload} />
       ) : !skills ? (
         <OptionsSkeleton />
+      ) : !skills.length ? (
+        <Empty title="Every skill meets its target">Options appear here when a skill in your role or extra skills is below its target.</Empty>
       ) : (
         <div className="flex flex-col gap-6">
-          {shown.map(({ skill, recommendations, reviewed_count: reviewed }) => (
+          {skills.map(({ skill, recommendations, reviewed_count: reviewed }) => (
             <section key={skill.skill_id} aria-label={skill.name}>
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <div>
@@ -61,13 +57,6 @@ export function BuildSkillsCard() {
               {singleKindNote(recommendations) && <p className="mt-2 text-xs text-muted-foreground">{singleKindNote(recommendations)}</p>}
             </section>
           ))}
-          {skills.length > FIRST && (
-            <div>
-              <Button size="sm" variant="secondary" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}>
-                {showAll ? 'Show fewer skills' : `Show ${skills.length - FIRST} more skill${skills.length - FIRST === 1 ? '' : 's'}`}
-              </Button>
-            </div>
-          )}
           <ReviewNote />
         </div>
       )}

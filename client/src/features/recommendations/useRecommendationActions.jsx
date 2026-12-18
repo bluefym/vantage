@@ -3,7 +3,7 @@ import { api } from '@/lib/api/client';
 import { CAREER_SECTIONS, useDataChanged } from '@/lib/api/queries';
 import { Button, Modal, useToast } from '@/components/app/kit';
 
-const MESSAGE = { enrolled: 'Added to your learning list on Progress.', completed: 'Marked as completed.', dismissed: 'Dismissed. It will not be shown again.' };
+const MESSAGE = { enrolled: 'Added to your learning list.', completed: 'Marked as completed.', dismissed: 'Dismissed. It will not be shown again.' };
 
 /**
  * Records what the student does with an option, and offers to add a finished one to their

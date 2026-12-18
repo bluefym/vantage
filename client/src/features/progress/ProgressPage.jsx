@@ -127,7 +127,7 @@ export default function Progress() {
         )}
       </Card>
 
-      <LearningCard />
+      <LearningCard className="mt-4" />
 
       <Card title="Milestones" className="mt-4">
         <Milestones items={milestones} />

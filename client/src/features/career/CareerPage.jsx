@@ -11,7 +11,6 @@ import LyraCard from '@/components/app/LyraCard';
 import { MetricCard } from '@/components/app/MetricCard';
 import { toStatus } from '@/components/app/StatusBadge';
 import { RolePicker } from '@/features/onboarding/CareerOnboarding';
-import { BuildSkillsCard } from '@/features/recommendations/BuildSkillsCard';
 import { TopFactors } from '@/features/dashboard/DashboardPage';
 
 const COMPONENTS = [
@@ -413,7 +412,17 @@ export default function Career() {
         <LyraCard section="skill_gap" />
       </div>
 
-      <Card title="Required skills" subtitle={`Set by the ${role.name} role: current level, target level and gap. Largest gaps first.`} className="mt-4" id="skills">
+      <Card
+        title="Required skills"
+        subtitle={`Set by the ${role.name} role: current level, target level and gap. Largest gaps first.`}
+        className="mt-4"
+        id="skills"
+        action={
+          <LinkButton to="/courses" size="sm" variant="secondary">
+            Find courses
+          </LinkButton>
+        }
+      >
         <GapChart data={required} ariaLabel="Target and current proficiency for each required skill" summary={`${met} of ${required.length} required skills meet their target.${required.find((x) => !x.met) ? ` The largest gap is ${required.find((x) => !x.met).name}, ${num(required.find((x) => !x.met).gap)} points below target.` : ''}`} />
         <ul className="mt-4 divide-y divide-border">
           {required.map((s) => (
@@ -421,8 +430,6 @@ export default function Career() {
           ))}
         </ul>
       </Card>
-
-      <BuildSkillsCard />
 
       <Card
         title="Extra skills"

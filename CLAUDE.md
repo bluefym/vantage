@@ -101,9 +101,10 @@ Recommendation rules
 Course and certification options come only from certification_catalogue, seeded from db/seeds/certification_catalogue.csv by npm run db:seed:certifications. The seeder refuses the file until a person signs certification_catalogue.review.json, and it retires missing rows instead of deleting them.
 Every link is opened before seeding and dated in last_verified_at. No affiliate, referral or tracking links.
 No model selects, ranks, writes or checks options. Order is level fit, then free before paid (unless the student prefers paid first), then shorter hours. Never rank by popularity or sponsorship, and never use student_recommendation_events for ranking or as Lyra input.
+Recommended courses live on their own Courses page (/courses) in the sidebar, not on Career Readiness, which only links to it.
 Show a free and a paid option together where both exist. Only skills in the student's target set are served; anything else is 403.
 Nothing is added to certifications until the student confirms. The client never sends or builds a URL, title or provider.
-Lyra may say free or paid options exist and point to the Build these skills card. It never names courses, providers or prices; server/src/lyra/course-guard.js swaps such text for the rule-based fallback, using the catalogue and server/src/config/course-providers.json.
+Lyra may say free or paid options exist and point to the Courses page. It never names courses, providers or prices; server/src/lyra/course-guard.js swaps such text for the rule-based fallback, using the catalogue and server/src/config/course-providers.json.
 
 ML rules
 Trained scikit-learn models are the default. Rule-based logic is a fallback only.

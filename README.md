@@ -94,7 +94,7 @@ Review `synthetic/question_bank/review/bank.json`, set `"reviewed": true`, then 
 
 ## Course and certification options
 
-Career Readiness, assessment results and Progress show free and paid courses for the skills a student is building. Every option comes from `db/seeds/certification_catalogue.csv`, and the link in each row was checked on its `last_verified_at` date. Nothing is generated at run time, and Lyra never names a course, provider or price.
+The Courses page in the sidebar shows free and paid courses for the skills a student is building, with a list of what they are learning. Assessment results and Progress show them too. Every option comes from `db/seeds/certification_catalogue.csv`, and the link in each row was checked on its `last_verified_at` date. Nothing is generated at run time, and Lyra never names a course, provider or price.
 
 A person on the Vantage team reviews the file, then records it in `db/seeds/certification_catalogue.review.json`. The API loads the catalogue on start once it is reviewed; until then it starts without it and skills show an empty state.
 

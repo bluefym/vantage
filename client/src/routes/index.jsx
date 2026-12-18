@@ -8,6 +8,7 @@ import AcademicPage from '@/features/academic/AcademicPage';
 import ImportPage from '@/features/academic/ImportPage';
 import CareerPage from '@/features/career/CareerPage';
 import AssessmentsPage, { SessionPage } from '@/features/assessments/AssessmentsPage';
+import CoursesPage from '@/features/recommendations/CoursesPage';
 import ProgressPage from '@/features/progress/ProgressPage';
 import LyraPage from '@/features/lyra/LyraPage';
 import ProfilePage from '@/features/profile/ProfilePage';
@@ -65,6 +66,7 @@ export const routes = [
                   { path: '/assessments', element: <AssessmentsPage />, handle: { title: 'Assessments' } },
                   { path: '/assessments/session/:attemptId', element: <SessionPage />, handle: { title: 'Assessment' } },
                   { path: '/assessments/attempts/:attemptId', element: <SessionPage />, handle: { title: 'Assessment' } },
+                  { path: '/courses', element: <CoursesPage />, handle: { title: 'Courses' } },
                   { path: '/progress', element: <ProgressPage />, handle: { title: 'Progress' } },
                   { path: '/lyra', element: <LyraPage />, handle: { title: 'Lyra' } },
                   { path: '/profile', element: <ProfilePage />, handle: { title: 'Profile' } },
