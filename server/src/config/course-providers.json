@@ -1,0 +1,8 @@
+{
+  "_note": "Course providers Lyra must not name, in addition to every provider and title in certification_catalogue. Matching is case-insensitive on whole words. Leave out names that are also everyday words. Restart the API after an edit.",
+  "providers": [
+    "Alison", "Coursera", "Cybrary", "DataCamp", "DeepLearning.AI", "edX", "Educative", "egghead.io", "FutureLearn", "Frontend Masters",
+    "GeeksforGeeks", "Hack The Box", "HackerRank", "INE", "LeetCode", "LinkedIn Learning", "NPTEL", "O'Reilly", "Pluralsight", "Scrimba",
+    "Simplilearn", "Skillshare", "SWAYAM", "TryHackMe", "Udemy", "upGrad", "W3Schools", "YouTube", "Zero To Mastery"
+  ]
+}

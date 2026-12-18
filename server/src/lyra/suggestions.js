@@ -15,6 +15,7 @@ const ollama = require('./ollama');
 const style = require('./style');
 const fallback = require('./fallback');
 const ctx = require('./context');
+const { courseProblems } = require('./course-guard');
 
 const OFFLINE_RETRY_MS = 10 * 60 * 1000;
 
@@ -56,7 +57,7 @@ async function generateText(student, facts, signal) {
   const raw = await ollama.chat(messages, { maxTokens: Math.round(words * 2), priority: 'low', signal });
   const [body, step] = raw.split(/\n*\s*Next step:\s*/i);
   const text = style.fitWords(body.replace(/\s+/g, ' ').trim(), words - 12) + (step ? ` Next step: ${step.replace(/\s+/g, ' ').trim()}` : '');
-  const problems = style.checkText(text, facts, { words });
+  const problems = [...style.checkText(text, facts, { words }), ...(await courseProblems(text, facts))];
   if (problems.length) throw new ollama.LyraUnavailable(`guide check: ${problems.join(';')}`);
   return text;
 }

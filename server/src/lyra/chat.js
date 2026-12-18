@@ -7,6 +7,7 @@ const ollama = require('./ollama');
 const style = require('./style');
 const fallback = require('./fallback');
 const ctx = require('./context');
+const { courseProblems } = require('./course-guard');
 const abuse = require('./abuse');
 const warnings = require('./warnings');
 
@@ -90,7 +91,7 @@ async function send(student, message) {
     ];
     reply = await ollama.chat(messages, { maxTokens: Math.round(words * 2.2), priority: 'high', temperature: 0.4 });
     const allowed = { context, summaries: summaries.map((s) => s.summary_text), history: prior.map((m) => m.content), text };
-    const problems = style.checkText(reply, allowed, { words: words * 2 });
+    const problems = [...style.checkText(reply, allowed, { words: words * 2 }), ...(await courseProblems(reply, context))];
     if (problems.length) throw new ollama.LyraUnavailable(problems.join(';'));
   } catch (err) {
     console.warn(err instanceof ollama.LyraUnavailable ? '[lyra] chat used the offline reply:' : '[lyra] chat error:', err.message);

@@ -11,6 +11,7 @@ const ollama = require('./ollama');
 const style = require('./style');
 const fallback = require('./fallback');
 const { SECTIONS } = require('./context');
+const { courseProblems } = require('./course-guard');
 
 const BACKFILL_WEEKS = 8;
 const RECORD_TYPE = { attendance: 'attendance', internal_marks: 'internal_mark', assignments: 'assignment', lab_performance: 'lab', semester_results: 'semester_result' };
@@ -121,7 +122,7 @@ async function write(student, section, from, change) {
         { maxTokens: 160, priority: 'low' },
       );
       const candidate = style.fitWords(raw.replace(/\s+/g, ' ').trim(), words);
-      if (!style.checkText(candidate, facts, { words }).length) {
+      if (!style.checkText(candidate, facts, { words }).length && !(await courseProblems(candidate, facts)).length) {
         text = candidate;
         offline = false;
       }

@@ -25,6 +25,13 @@ const SECTION_LABEL = {
   career_readiness: 'career readiness',
 };
 
+// Points to the reviewed list without naming anything on it.
+function practiceLine(p) {
+  if (!p) return '';
+  const kinds = p.free && p.paid ? 'free and paid' : p.free ? 'free' : 'paid';
+  return ` You can find ${kinds} options for ${p.skill} in the Build these skills card.`;
+}
+
 function card(f) {
   if (f.needs_role) return 'Choose a career to begin. Your skill gaps, assessments and readiness score are built around the role you pick.';
   if (f.missing) return `There is no data yet for ${f.missing_what}. Add it and this card will update with specific next steps.`;
@@ -60,8 +67,8 @@ function card(f) {
       const g = f.largest_gaps[0];
       if (!g) return `${strong}All ${f.required_skills} required skills for ${f.role} meet their target levels.`;
       return g.assessed
-        ? `${strong}${f.skills_meeting_target} of ${f.required_skills} required skills meet their target. ${g.skill} sits at ${g.proficiency} of the ${g.target} needed, the largest gap to close.`
-        : `${strong}${f.skills_meeting_target} of ${f.required_skills} required skills meet their target, and ${f.skills_not_assessed} are not assessed yet. Starting with ${g.skill} gives you a baseline.`;
+        ? `${strong}${f.skills_meeting_target} of ${f.required_skills} required skills meet their target. ${g.skill} sits at ${g.proficiency} of the ${g.target} needed, the largest gap to close.${practiceLine(f.practice_options)}`
+        : `${strong}${f.skills_meeting_target} of ${f.required_skills} required skills meet their target, and ${f.skills_not_assessed} are not assessed yet. Starting with ${g.skill} gives you a baseline.${practiceLine(f.practice_options)}`;
     }
     case 'assessments': {
       const r = f.completed_recently[0];

@@ -6,6 +6,7 @@ const { one, json } = require('../db/pool');
 const ollama = require('./ollama');
 const style = require('./style');
 const fallback = require('./fallback');
+const { courseProblems } = require('./course-guard');
 
 async function explainAnswer(student, attempt, answer) {
   const q = await one('SELECT * FROM assessments WHERE id = ?', [answer.question_id]);
@@ -29,6 +30,9 @@ async function explainAnswer(student, attempt, answer) {
     );
     const text = style.fitWords(raw.replace(/\s+/g, ' ').trim(), words);
     if (style.checkText(text, facts, { words }).length) throw new Error('guide');
+    // A name in the question itself is fine. Prices are skipped: "$1" is ordinary code here.
+    const { student_answer: _answer, ...own } = facts;
+    if ((await courseProblems(text, own, { prices: false })).length) throw new Error('guide');
     return { text, generated_offline: false };
   } catch {
     return { text: fallback.explain({ explanation: q.explanation, expectedText }), generated_offline: true };

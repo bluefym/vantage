@@ -6,6 +6,7 @@
 const academic = require('../academic/service');
 const career = require('../career/service');
 const assessments = require('../assessments/service');
+const recommendations = require('../recommendations/service');
 const { round } = require('../lib/util');
 
 const SECTIONS = ['attendance', 'internal_marks', 'assignments', 'lab_performance', 'semester_results', 'skill_gap', 'assessments', 'career_readiness'];
@@ -29,7 +30,10 @@ async function loadData(student) {
     [readiness, recent, pending] = await Promise.all([career.readiness(student), assessments.recentResults(student.id, 10), assessments.pending(student)]);
   }
   const role = student.target_role_id ? await career.getRole(student.target_role_id) : null;
-  return { ov, readiness, recent, pending, role, student };
+  // Only whether free and paid options exist for the largest gap. No titles, providers, prices or events.
+  const top = readiness?.required.find((r) => r.gap > 0);
+  const practice = top ? { skill: top.name, ...(await recommendations.availability(top.skill_id)) } : null;
+  return { ov, readiness, recent, pending, role, student, practice };
 }
 
 function missing(section, what) {
@@ -116,7 +120,7 @@ function needsRole(section) {
   return { section, needs_role: true, next_step: CHOOSE_ROLE };
 }
 
-function skillGapFacts({ readiness, role }) {
+function skillGapFacts({ readiness, role, practice }) {
   if (!readiness) return needsRole('skill_gap');
   const req = readiness.required;
   const gaps = req.filter((r) => r.gap > 0);
@@ -130,6 +134,7 @@ function skillGapFacts({ readiness, role }) {
     skills_not_assessed: req.filter((r) => !r.assessed).length,
     strongest_skill: strongest ? { skill: strongest.name, proficiency: strongest.proficiency } : null,
     largest_gaps: gaps.slice(0, 3).map((g) => ({ skill: g.name, proficiency: g.proficiency, target: g.target_proficiency, assessed: g.assessed })),
+    practice_options: practice && (practice.free || practice.paid) ? practice : null,
     next_step: top ? { label: `${top.assessed ? 'Retake' : 'Take'} the ${top.name} assessment`, path: `/assessments?skill=${top.skill_id}` } : { label: 'Review skill gaps', path: '/career' },
   };
 }
