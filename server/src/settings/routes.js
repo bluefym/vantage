@@ -18,6 +18,7 @@ function settingsView(s) {
     theme: s.theme,
     attendance_target: Number(s.attendance_target),
     lyra: { response_length: s.lyra_response_length, cards_expanded: Boolean(s.lyra_cards_expanded) },
+    recommendations_paid_first: Boolean(s.recommendations_paid_first),
     target_role_id: s.target_role_id,
   };
 }
@@ -65,6 +66,7 @@ router.patch(
         attendance_target: z.coerce.number().min(50, 'Target must be between 50 and 100.').max(100, 'Target must be between 50 and 100.').optional(),
         lyra_response_length: z.enum(['short', 'detailed']).optional(),
         lyra_cards_expanded: z.boolean().optional(),
+        recommendations_paid_first: z.boolean().optional(),
       })
       .refine((d) => Object.keys(d).length, 'Nothing to update.'),
   ),
@@ -101,6 +103,12 @@ const EXPORTS = {
   certifications: {
     sql: 'SELECT c.id, c.name, c.issuer, s.name AS skill, c.issued_on, c.expires_on, c.credential_url, c.created_at FROM certifications c LEFT JOIN skill_catalogue s ON s.id = c.skill_id WHERE c.student_id = ? ORDER BY c.id',
     columns: ['id', 'name', 'issuer', 'skill', 'issued_on', 'expires_on', 'credential_url', 'created_at'],
+  },
+  learning: {
+    sql: `SELECT e.created_at, e.event, s.name AS skill, c.provider, c.title, c.url FROM student_recommendation_events e
+            JOIN certification_catalogue c ON c.id = e.certification_id JOIN skill_catalogue s ON s.id = c.skill_id
+           WHERE e.student_id = ? ORDER BY e.id`,
+    columns: ['created_at', 'event', 'skill', 'provider', 'title', 'url'],
   },
   internships: { sql: 'SELECT id, organisation, role_title, description, start_date, end_date, created_at FROM internships WHERE student_id = ? ORDER BY start_date', columns: ['id', 'organisation', 'role_title', 'description', 'start_date', 'end_date', 'created_at'] },
   assessments: {
