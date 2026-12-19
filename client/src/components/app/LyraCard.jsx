@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ArrowRight, ChevronDown, ChevronUp, CircleDashed, CloudOff, Loader2, Lock, Sparkles } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardAction } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLyraSuggestion } from '@/lib/api/queries';
@@ -33,29 +33,33 @@ export function LyraCardView({ state, card, error, restoreLabel, defaultExpanded
   const at = card?.generated_at ? new Date(card.generated_at) : null;
 
   return (
-    <Card className={cn('gap-3 py-4', className)} aria-label={title} data-lyra-state={state}>
+    <Card className={cn('w-full gap-3 self-start py-4', className)} aria-label={title} data-lyra-state={state}>
       <CardHeader className="px-4">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          <Sparkles className="size-4 text-muted-foreground" aria-hidden="true" />
+          <Sparkles className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           {title}
         </CardTitle>
-        <CardAction className="flex items-center gap-2 text-xs text-muted-foreground">
-          {state === 'loading' && text && (
-            <span className="flex items-center gap-1.5" role="status">
-              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Updating
-            </span>
-          )}
-          {state === 'offline' && (
-            <span className="flex items-center gap-1.5" title="Written from your numbers with built-in guidance while the language model was unavailable.">
-              <CloudOff className="size-3.5" aria-hidden="true" /> Generated offline
-            </span>
-          )}
-          {state === 'missing-data' && (
-            <span className="flex items-center gap-1.5">
-              <CircleDashed className="size-3.5" aria-hidden="true" /> Data missing
-            </span>
-          )}
-          {state === 'ready' && at && <span className="tabular-nums">Updated at {format(at, 'HH:mm')}</span>}
+        {state !== 'locked' && (
+          <CardDescription className="min-h-4 text-xs">
+            {state === 'loading' && text && (
+              <span className="flex items-center gap-1.5" role="status">
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Updating
+              </span>
+            )}
+            {state === 'offline' && (
+              <span className="flex items-center gap-1.5" title="Written from your numbers with built-in guidance while the language model was unavailable.">
+                <CloudOff className="size-3.5" aria-hidden="true" /> Generated offline
+              </span>
+            )}
+            {state === 'missing-data' && (
+              <span className="flex items-center gap-1.5">
+                <CircleDashed className="size-3.5" aria-hidden="true" /> Data missing
+              </span>
+            )}
+            {state === 'ready' && at && <span className="tabular-nums">Updated at {format(at, 'HH:mm')}</span>}
+          </CardDescription>
+        )}
+        <CardAction>
           <Button
             variant="ghost"
             size="icon-sm"

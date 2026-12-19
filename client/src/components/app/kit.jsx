@@ -88,7 +88,7 @@ export function Card({ title, subtitle, action, children, className, id, content
 export function PageHeader({ title, description, actions }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1 basis-72">
         <h1 className="text-2xl font-medium">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>}
       </div>
@@ -144,7 +144,7 @@ export function AlertBox({ tone = 'neutral', title, children, action, className 
   const a = ALERT[tone] || ALERT.neutral;
   const Icon = a.icon;
   return (
-    <Alert className={cn('border-l-4 bg-card', a.cls, className)}>
+    <Alert className={cn('content-start border-l-4 bg-card', a.cls, className)}>
       <Icon aria-hidden="true" />
       {title && <AlertTitle className="line-clamp-none">{title}</AlertTitle>}
       {(children || action) && (
@@ -183,7 +183,7 @@ const METER_TONE = {
 };
 export function Meter({ value, max = 100, tone = 'neutral', label, className }) {
   const pct = Math.max(0, Math.min(100, ((Number(value) || 0) / max) * 100));
-  return <Progress value={pct} aria-label={label} className={cn('h-1.5 bg-secondary', METER_TONE[tone], className)} />;
+  return <Progress value={pct} aria-label={label} className={cn('h-1.5 bg-secondary', pct === 0 && '[&>[data-slot=progress-indicator]]:invisible', METER_TONE[tone], className)} />;
 }
 
 // ---- Forms ----------------------------------------------------------------------------------
