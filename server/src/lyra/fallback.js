@@ -25,11 +25,23 @@ const SECTION_LABEL = {
   career_readiness: 'career readiness',
 };
 
-// Points to the reviewed list without naming anything on it.
+// Points to the reviewed lists without naming anything on them.
 function practiceLine(p) {
   if (!p) return '';
+  return courseLine(p) + (p.projects ? ` You can find hands-on projects for ${p.skill} on the Project recommendations page.` : '');
+}
+
+function courseLine(p) {
+  if (!p.free && !p.paid) return '';
   const kinds = p.free && p.paid ? 'free and paid' : p.free ? 'free' : 'paid';
   return ` You can find ${kinds} options for ${p.skill} on the Courses page.`;
+}
+
+// What completed projects add, for the skill with the most of them.
+function evidenceLine(list) {
+  const top = [...(list || [])].sort((a, b) => b.completed_projects - a.completed_projects)[0];
+  if (!top) return '';
+  return top.completed_projects === 1 ? ` One completed project adds evidence to your ${top.skill} skill.` : ` ${top.completed_projects} completed projects add evidence to your ${top.skill} skill.`;
 }
 
 function card(f) {
@@ -83,10 +95,10 @@ function card(f) {
       const weak = f.weakest_component;
       // Nothing scored yet: no strength to name, so point at the first step instead.
       if (!strong || !(strong.pct > 0)) {
-        return `Readiness for ${f.role} is ${f.readiness_score}. Taking your first required-skill assessment is the quickest way to start it moving.`;
+        return `Readiness for ${f.role} is ${f.readiness_score}. Taking your first required-skill assessment is the quickest way to start it moving.${evidenceLine(f.project_evidence)}`;
       }
       const cap = (s) => s[0].toUpperCase() + s.slice(1);
-      return `Readiness for ${f.role} is ${f.readiness_score}. ${cap(label(strong.name))} is your strongest area at ${pct(strong.pct)}, and ${label(weak.name)} at ${pct(weak.pct)} has the most room to grow.`;
+      return `Readiness for ${f.role} is ${f.readiness_score}. ${cap(label(strong.name))} is your strongest area at ${pct(strong.pct)}, and ${label(weak.name)} at ${pct(weak.pct)} has the most room to grow.${evidenceLine(f.project_evidence)}`;
     }
     default:
       return 'This section will update as you add data.';

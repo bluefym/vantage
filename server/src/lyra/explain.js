@@ -32,7 +32,7 @@ async function explainAnswer(student, attempt, answer) {
     if (style.checkText(text, facts, { words }).length) throw new Error('guide');
     // A name in the question itself is fine. Prices are skipped: "$1" is ordinary code here.
     const { student_answer: _answer, ...own } = facts;
-    if ((await courseProblems(text, own, { prices: false })).length) throw new Error('guide');
+    if ((await courseProblems(text, own, { prices: false, links: false })).length) throw new Error('guide');
     return { text, generated_offline: false };
   } catch {
     return { text: fallback.explain({ explanation: q.explanation, expectedText }), generated_offline: true };

@@ -7,6 +7,7 @@ const academic = require('../academic/service');
 const career = require('../career/service');
 const assessments = require('../assessments/service');
 const recommendations = require('../recommendations/service');
+const projects = require('../projects/service');
 const { round } = require('../lib/util');
 
 const SECTIONS = ['attendance', 'internal_marks', 'assignments', 'lab_performance', 'semester_results', 'skill_gap', 'assessments', 'career_readiness'];
@@ -32,7 +33,7 @@ async function loadData(student) {
   const role = student.target_role_id ? await career.getRole(student.target_role_id) : null;
   // Only whether free and paid options exist for the largest gap. No titles, providers, prices or events.
   const top = readiness?.required.find((r) => r.gap > 0);
-  const practice = top ? { skill: top.name, ...(await recommendations.availability(top.skill_id)) } : null;
+  const practice = top ? { skill: top.name, ...(await recommendations.availability(top.skill_id)), projects: await projects.available(top.skill_id) } : null;
   return { ov, readiness, recent, pending, role, student, practice };
 }
 
@@ -134,7 +135,7 @@ function skillGapFacts({ readiness, role, practice }) {
     skills_not_assessed: req.filter((r) => !r.assessed).length,
     strongest_skill: strongest ? { skill: strongest.name, proficiency: strongest.proficiency } : null,
     largest_gaps: gaps.slice(0, 3).map((g) => ({ skill: g.name, proficiency: g.proficiency, target: g.target_proficiency, assessed: g.assessed })),
-    practice_options: practice && (practice.free || practice.paid) ? practice : null,
+    practice_options: practice && (practice.free || practice.paid || practice.projects) ? practice : null,
     next_step: top ? { label: `${top.assessed ? 'Retake' : 'Take'} the ${top.name} assessment`, path: `/assessments?skill=${top.skill_id}` } : { label: 'Review skill gaps', path: '/career' },
   };
 }
@@ -180,6 +181,8 @@ function readinessFacts({ readiness, role }) {
     certifications: readiness.counts.certifications,
     internships: readiness.counts.internships,
     extra_skills_points: readiness.extra_component,
+    // Skills and counts only. Titles and links of a student's projects are never passed to Lyra.
+    project_evidence: readiness.project_evidence.skills.map((s) => ({ skill: s.name, completed_projects: s.projects })),
     next_step: COMPONENT_LINKS[weakest[0]],
   };
 }
