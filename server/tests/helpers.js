@@ -14,6 +14,7 @@ const { loadEnv, parseDatabaseUrl } = require('../src/db/env');
 const { migrate } = require('../src/db/migrate');
 const { seedCatalogue } = require('../src/db/seed');
 const { seedCertifications } = require('../src/db/seed-certifications');
+const { seedProjects } = require('../src/db/seed-projects');
 
 loadEnv();
 const base = parseDatabaseUrl(process.env.TEST_DATABASE_URL || process.env.DATABASE_URL);
@@ -53,6 +54,7 @@ function setupApi() {
     await seedCatalogue(conn);
     await seedQuestions(conn);
     await seedCertifications(conn, { allowUnreviewed: true });
+    await seedProjects(conn, { allowUnreviewed: true });
     ctx.db = conn;
 
     Object.assign(process.env, {
