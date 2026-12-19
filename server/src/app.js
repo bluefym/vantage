@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const { errorHandler, notFound } = require('./lib/http');
+const { precompressed, gzipJson, cacheFor } = require('./lib/compress');
 const { requireStudent } = require('./auth/middleware');
 
 function createApp() {
@@ -28,7 +29,7 @@ function createApp() {
   // Everything below is student-scoped: requireStudent loads the caller's own student row,
   // and every handler filters by req.student.id.
   const student = express.Router();
-  student.use(requireStudent);
+  student.use(requireStudent, gzipJson);
   student.use('/', require('./students/routes'));
   student.use('/academic', require('./academic/routes'));
   student.use('/imports', require('./imports/routes'));
@@ -47,7 +48,10 @@ function createApp() {
   // Serve the built client in production.
   const dist = path.resolve(__dirname, '../../client/dist');
   if (fs.existsSync(dist)) {
-    app.use(express.static(dist, { index: false, maxAge: '1h' }));
+    app.use(precompressed(dist));
+    app.use(express.static(dist, { index: false, cacheControl: false, setHeaders: (res, file) => res.set('Cache-Control', cacheFor(file.slice(dist.length).replace(/\\/g, '/'))) }));
+    // A build file from an older version is gone: say so, rather than answering with the page.
+    app.use('/assets', (_req, res) => res.status(404).end());
     app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
   }
 
