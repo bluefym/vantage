@@ -6,6 +6,7 @@ const { round, mean } = require('../lib/util');
 const T = require('../config/thresholds');
 const ml = require('../ml/client');
 const rules = require('../ml/rules');
+const projectEvidence = require('../projects/evidence');
 
 async function listRoles() {
   const roles = await query('SELECT id, slug, name, description FROM target_roles ORDER BY id');
@@ -189,20 +190,32 @@ function readinessFeatures(required, extras, counts) {
   };
 }
 
+// Project evidence adds its own points on top of the predicted score. The label is only ever raised
+// by them, and with no evidence the prediction is returned as it is.
+function withProjectEvidence(pred, evidence) {
+  if (!evidence.points) return { score: round(pred.score, 1), label: pred.label };
+  const score = round(Math.min(100, pred.score + evidence.points), 1);
+  const order = ['risk', 'watch', 'on_track'];
+  const { onTrack, watch } = T.readiness.labels;
+  const label = score >= onTrack ? 'on_track' : score >= watch ? 'watch' : 'risk';
+  return { score, label: order.indexOf(label) > order.indexOf(pred.label) ? label : pred.label };
+}
+
 async function readiness(student) {
   if (!student.target_role_id) return null;
   const [required, extras, counts] = await Promise.all([requiredSkills(student), extraSkills(student), evidenceCounts(student.id)]);
   const features = readinessFeatures(required, extras, counts);
   const breakdown = rules.readinessRule(features);
-  const pred = await ml.predictSkillGap(features);
+  const skillNames = new Map([...required, ...extras].map((s) => [s.skill_id, s.name]));
+  const [pred, evidence] = await Promise.all([ml.predictSkillGap(features), projectEvidence.forStudent(student.id, [...skillNames.keys()])]);
   return {
-    score: round(pred.score, 1),
-    label: pred.label,
+    ...withProjectEvidence(pred, evidence),
     top_features: pred.top_features || breakdown.top_features,
     model_version: pred.model_version || null,
     components: Object.fromEntries(Object.entries(breakdown.components).map(([k, v]) => [k, round(v * 100, 1)])),
     core: breakdown.core,
     extra_component: features.extra_component,
+    project_evidence: { ...evidence, skills: evidence.skills.map((s) => ({ ...s, name: skillNames.get(s.skill_id) })) },
     features,
     counts,
     required,
@@ -217,7 +230,7 @@ async function saveReadinessSnapshot(student) {
     'SELECT id FROM readiness_snapshots WHERE student_id = ? AND role_id = ? AND taken_at >= UTC_DATE() ORDER BY taken_at DESC LIMIT 1',
     [student.id, student.target_role_id],
   );
-  const comps = JSON.stringify({ ...r.components, label: r.label, top_features: r.top_features, features: r.features });
+  const comps = JSON.stringify({ ...r.components, label: r.label, top_features: r.top_features, features: r.features, project_evidence: r.project_evidence.points });
   if (today) {
     await query('UPDATE readiness_snapshots SET readiness_score = ?, extra_component = ?, components = ?, model_version = ?, taken_at = NOW() WHERE id = ?', [
       r.score,
@@ -263,6 +276,7 @@ module.exports = {
   evidenceCounts,
   readiness,
   readinessFeatures,
+  withProjectEvidence,
   saveReadinessSnapshot,
   readinessHistory,
   latestAttempts,

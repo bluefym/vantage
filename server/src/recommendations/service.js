@@ -177,12 +177,15 @@ async function availability(skillId) {
   return { free: Number(r.free_n) > 0, paid: Number(r.paid_n) > 0 };
 }
 
-// Provider names and titles Lyra must not write. Names that are also part of a skill name
+// Providers, sources and titles of courses and projects that Lyra must not write. Names that are also part of a skill name
 // ("Pandas", "APIs") are left out, because Lyra has to be able to name the skill.
 async function catalogueTerms() {
-  const [entries, skills] = await Promise.all([query('SELECT DISTINCT provider, title FROM certification_catalogue'), query('SELECT name FROM skill_catalogue')]);
+  const [entries, skills] = await Promise.all([
+    query('SELECT provider, title FROM certification_catalogue UNION SELECT source, title FROM project_catalogue'),
+    query('SELECT name FROM skill_catalogue'),
+  ]);
   const names = skills.map((s) => s.name.toLowerCase());
   return [...new Set(entries.flatMap((e) => [e.provider, e.title]))].filter((t) => !names.some((n) => n.includes(t.toLowerCase())));
 }
 
-module.exports = { rank, topTwo, forSkill, forGaps, recordEvent, learning, addToCertifications, availability, catalogueTerms };
+module.exports = { targetSkills, rank, topTwo, forSkill, forGaps, recordEvent, learning, addToCertifications, availability, catalogueTerms };

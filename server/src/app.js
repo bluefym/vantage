@@ -35,6 +35,8 @@ function createApp() {
   student.use('/career', require('./career/routes'));
   student.use('/recommendations', require('./recommendations/routes').recommendations);
   student.use('/certifications', require('./recommendations/routes').certifications);
+  student.use('/project-recommendations', require('./projects/routes').recommendations);
+  student.use('/student-projects', require('./projects/routes').studentProjects);
   student.use('/assessments', require('./assessments/routes'));
   student.use('/lyra', require('./lyra/routes'));
   student.use('/settings', require('./settings/routes'));

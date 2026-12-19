@@ -110,6 +110,12 @@ const EXPORTS = {
            WHERE e.student_id = ? ORDER BY e.id`,
     columns: ['created_at', 'event', 'skill', 'provider', 'title', 'url'],
   },
+  project_evidence: {
+    sql: `SELECT p.created_at, COALESCE(c.title, p.custom_title) AS title, c.source, p.status, p.evidence_url, p.completed_at,
+                 (SELECT GROUP_CONCAT(s.name ORDER BY s.name SEPARATOR '; ') FROM student_project_skills k JOIN skill_catalogue s ON s.id = k.skill_id WHERE k.student_project_id = p.id) AS skills
+            FROM student_projects p LEFT JOIN project_catalogue c ON c.id = p.project_id WHERE p.student_id = ? ORDER BY p.id`,
+    columns: ['created_at', 'title', 'source', 'status', 'evidence_url', 'completed_at', 'skills'],
+  },
   internships: { sql: 'SELECT id, organisation, role_title, description, start_date, end_date, created_at FROM internships WHERE student_id = ? ORDER BY start_date', columns: ['id', 'organisation', 'role_title', 'description', 'start_date', 'end_date', 'created_at'] },
   assessments: {
     sql: `SELECT a.id, s.name AS skill, a.status, a.question_count, a.estimated_level, a.score, a.started_at, a.finished_at

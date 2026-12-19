@@ -1,0 +1,8 @@
+{
+  "_note": "How completed projects count toward readiness. Read again whenever this file changes, so no restart or deploy is needed. evidence = weight x evidence_factor, summed per skill up to max_evidence_per_skill. Points = max_points x total evidence across target skills / evidence_for_full_points, up to max_points. A fully met skill assessment is worth 1 on the evidence scale, so max_evidence_per_skill must stay below 1. custom_weight_cap cannot go above 0.5.",
+  "evidence_factor": 0.3,
+  "custom_weight_cap": 0.5,
+  "max_evidence_per_skill": 0.6,
+  "evidence_for_full_points": 1.5,
+  "max_points": 5
+}

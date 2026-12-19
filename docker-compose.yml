@@ -118,6 +118,9 @@ services:
       # http://localhost; anywhere else, serve the stack over HTTPS.
       SEED_QUESTIONS: ${SEED_QUESTIONS:-true}
       SEED_QUESTIONS_ALLOW_UNREVIEWED: ${SEED_QUESTIONS_ALLOW_UNREVIEWED:-false}
+    volumes:
+      # Read again whenever it changes, so project evidence can be tuned without a rebuild.
+      - ./server/src/config/project-evidence.json:/app/server/src/config/project-evidence.json:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
