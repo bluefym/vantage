@@ -1,15 +1,19 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import './index.css';
+import { LITE } from '@/lib/device';
 import { queryClient } from '@/lib/api/queries';
 import { ThemeProvider, useTheme } from '@/lib/theme/ThemeProvider';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { router } from '@/routes';
-import TargetCursor from '@/components/app/TargetCursor';
+
+const TargetCursor = lazy(() => import('@/components/app/TargetCursor'));
+// A mouse or trackpad on a device with power to spare. Everyone else keeps the system cursor.
+const CUSTOM_CURSOR = !LITE && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Interactive elements the cursor locks onto, across every page.
 const CURSOR_TARGETS =
@@ -45,7 +49,11 @@ createRoot(document.getElementById('root')).render(
           <TooltipProvider delayDuration={300}>
             <RouterProvider router={router} />
             <ThemedToaster />
-            <ThemedCursor />
+            {CUSTOM_CURSOR && (
+              <Suspense fallback={null}>
+                <ThemedCursor />
+              </Suspense>
+            )}
           </TooltipProvider>
         </AuthProvider>
       </ThemeProvider>

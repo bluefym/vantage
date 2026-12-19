@@ -1,13 +1,24 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useMatches } from 'react-router-dom';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { Loading } from '@/components/app/kit';
+import { Button, Loading } from '@/components/app/kit';
 
-function Opening() {
+export function Opening() {
   return (
     <div className="flex min-h-svh items-center justify-center">
       <Loading label="Opening Vantage" />
     </div>
+  );
+}
+
+// Shown when a page cannot be loaded, for example after an update or a dropped connection.
+export function PageError() {
+  return (
+    <main className="mx-auto flex min-h-svh max-w-md flex-col items-start justify-center gap-3 px-4">
+      <h1 className="text-2xl font-medium">This page did not load</h1>
+      <p className="text-sm text-muted-foreground">Check your connection, then reload. Your saved records are safe.</p>
+      <Button onClick={() => window.location.reload()}>Reload</Button>
+    </main>
   );
 }
 

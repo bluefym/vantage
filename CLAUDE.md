@@ -57,6 +57,7 @@ Only on the header, secondary buttons, popovers, dropdowns, toasts, and modals.
 background rgba(255,255,255,0.6) light / rgba(10,10,10,0.5) dark, 1px border at 8 to 12 percent opacity, backdrop-filter: blur(12px).
 Provide a solid fallback when backdrop-filter is unsupported.
 The header, dialogs (kit Modal), dropdown menus, selects (kit Select), popovers (components/app/GlassPopover.jsx), the mobile navigation sheet and toasts (kit toast, via sonner.custom) draw this frosted glass through components/app/GlassBackdrop.jsx, a plain CSS layer (.glass-backdrop in index.css) with blur(12px) and the solid fallback. Dialogs, menus, the mobile sheet and toasts raise the fill to 0.82 opacity, and dialogs get solid inputs, for legibility. The react-bits GlassSurface was removed; nothing in the app uses gradients.
+Secondary buttons keep the glass fill and border but have no blur: they sit on flat surfaces, where it shows nothing and costs a layer each.
 Data cards, tables, charts, and status badges stay solid.
 No inner highlights, imitation-light shadows, or gradient borders. At most one soft, low-opacity drop shadow.
 
@@ -67,10 +68,16 @@ Weights 400 and 500 only. Body line-height 1.5, headings 1.2.
 Numeric data uses font-variant-numeric: tabular-nums.
 Sentence case. No all-caps tracking.
 
-Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, hidden when collapsed; it brings in gsap.
+Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, hidden when collapsed. It runs on its own loop at about 30 frames a second and pauses off screen; gsap was removed.
 Exception: HoldButton (react-bits, components/app/HoldButton.jsx, used through components/app/HoldConfirm.jsx) replaces every confirmation pop-up: press and hold to delete, remove, clear or leave; a quick tap only shows a hint toast. They are black and white, not risk red: solid black in light mode and solid white in dark mode, filling with grey while held (this overrides the red destructive-button rule for hold buttons); leaving an assessment uses the neutral secondary style. Its inner highlight and glow are switched off. Account deletion keeps the password and typed DELETE fields, inline on the card, and the hold button stays disabled until both are filled. The retake "Take it now / Take it later" modal is a choice, not a confirmation, and stays.
-Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx. It uses a normal blend in the theme text colour with no parallax lean and no idle spin (a difference blend over the glass was choppy), and it switches itself off on touch screens and under reduced motion.
+Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx. It uses a normal blend in the theme text colour with no parallax lean and no idle spin (a difference blend over the glass was choppy), and it switches itself off on touch screens, under reduced motion and in light mode for older devices. It sleeps once settled on a target.
 Avoid the generic AI look: no decorative emoji, purple-to-blue accents, stock illustrations, or oversized rounded hero blocks.
+
+Performance rules
+The app must stay smooth on older devices. Every page is its own download (client/src/routes/pages.js); add new pages there, never as a direct import in routes/index.jsx. Import charts from components/app/charts, which loads Recharts only when a chart is near the screen.
+client/src/lib/device.js turns on light mode (class "lite" on html) at 4 GB of memory or less, 4 cores or fewer, or with data saver on: solid surfaces instead of blur, a still ribbon, the system cursor, no background page loading. Nothing is stored and nothing is hidden from the student.
+No animation may run a frame loop while nothing is moving, and none may animate blur.
+npm run build writes .br and .gz copies of the client files; server/src/lib/compress.js serves them and gzips larger student JSON. Never compress auth responses, which carry tokens.
 
 Lyra rules
 Lyra never edits records. Only the student edits their data.

@@ -14,6 +14,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { preload } from '@/routes/pages';
 import { Logo } from './Logo';
 
 export const NAV = [
@@ -37,7 +38,7 @@ export function Sidebar() {
   return (
     <UISidebar collapsible="icon" aria-label="Main">
       {isMobile && <GlassBackdrop frost={0.82} />}
-      <SidebarHeader className="h-14 justify-center px-4 group-data-[collapsible=icon]:px-2">
+      <SidebarHeader onClick={() => setOpenMobile(false)} className="h-14 justify-center px-4 group-data-[collapsible=icon]:px-2">
         <Logo />
       </SidebarHeader>
       <SidebarContent>
@@ -49,7 +50,7 @@ export function Sidebar() {
                 return (
                   <SidebarMenuItem key={n.to}>
                     <SidebarMenuButton asChild isActive={active} tooltip={n.label}>
-                      <Link to={n.to} aria-current={active ? 'page' : undefined} onClick={() => setOpenMobile(false)}>
+                      <Link to={n.to} aria-current={active ? 'page' : undefined} onClick={() => setOpenMobile(false)} onPointerEnter={() => preload(n.to)} onFocus={() => preload(n.to)}>
                         <n.icon aria-hidden="true" />
                         <span>{n.label}</span>
                       </Link>

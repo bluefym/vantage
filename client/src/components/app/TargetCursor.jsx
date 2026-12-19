@@ -96,6 +96,7 @@ const TargetCursor = ({
     let quarter = 0;
     let spinSpeed = 0;
     let raf = 0;
+    let recheck = 0;
     let last = 0;
     let lastLabel = '';
     let lastColor = '';
@@ -272,11 +273,17 @@ const TargetCursor = ({
         Math.abs(centerX.v) + Math.abs(centerY.v) + Math.abs(halfW.v) + Math.abs(halfH.v) + Math.abs(turn.v) > 0.01 ||
         Math.abs(goalX - centerX.x) + Math.abs(goalY - centerY.x) > 0.05 ||
         Math.abs(lock.v) + Math.abs(press.v) + Math.abs(presence.v) > 0.001;
-      if (!resting && (spinning || moving || locked)) raf = requestAnimationFrame(frame);
-      else last = 0;
+      if (!resting && (spinning || moving)) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      last = 0;
+      // Settled on a target: look again now and then in case the layout moved it.
+      if (locked) recheck = setTimeout(wake, 200);
     };
 
     const wake = () => {
+      clearTimeout(recheck);
       if (!raf) raf = requestAnimationFrame(frame);
     };
     wakeRef.current = () => {
@@ -339,6 +346,7 @@ const TargetCursor = ({
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(recheck);
       wakeRef.current = null;
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);

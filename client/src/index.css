@@ -212,8 +212,11 @@
     background: var(--glass-solid);
   }
 }
-.glass-flat {
+/* Secondary buttons sit on flat surfaces, where a blur changes nothing but costs a layer each. */
+.glass.glass-flat {
   box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* Generated overlays pick up glass through their data-slot, so components/ui stays untouched. */
@@ -307,6 +310,39 @@
   z-index: 1;
 }
 
+/* Older devices (lib/device.js): the solid glass fallback, no blur. */
+.lite,
+.lite [data-slot] {
+  --glass-fill: var(--glass-solid);
+}
+.lite .glass-backdrop {
+  background: var(--glass-solid);
+}
+.lite :is(.glass, .glass-backdrop, [data-slot], [data-sonner-toast]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* A thin bar under the header while a page is being fetched. Quick openings never show it. */
+.nav-progress {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 29;
+  height: 2px;
+  margin-bottom: -2px;
+  background: var(--foreground);
+  transform-origin: left;
+  animation: nav-progress 8s 200ms cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -377,6 +413,11 @@ html {
   --hold-fill: var(--primary);
   --hold-text: var(--foreground);
   --hold-fill-text: var(--primary-foreground);
+}
+.hold-confirm .hold-button--sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 14px;
 }
 .hold-confirm--icon .hold-button {
   padding: 0 10px;

@@ -135,8 +135,7 @@
   white-space: nowrap;
   transition:
     transform 240ms var(--hb-ease-out),
-    opacity 200ms ease,
-    filter 200ms ease;
+    opacity 200ms ease;
 }
 
 .hold-button__icon {
@@ -150,19 +149,16 @@
 
 .hold-button__done {
   opacity: 0;
-  filter: blur(2px);
   transform: translateY(3px);
 }
 
 .hold-button[data-phase='done'] .hold-button__idle {
   opacity: 0;
-  filter: blur(2px);
 }
 
 .hold-button[data-phase='done'] .hold-button__done {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 
 .hold-button__clip {

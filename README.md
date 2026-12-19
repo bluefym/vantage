@@ -75,6 +75,12 @@ Migrations live in `db/migrations/` and are applied in filename order. Never edi
 - `npm run dev:mock` runs the client against in-memory data shaped like the API (no backend needed); `npm run build:mock` builds it to `dist-mock/`.
 - Theme on first paint: a `vantage_theme` cookie lets `index.html` apply dark mode before React loads; the saved preference comes from `/settings/preferences`.
 
+### Speed on older devices
+
+- Each page downloads on its own, charts download only when one is near the screen, and the production build is served compressed and cached. The first load is about 190 KB.
+- On devices with 4 GB of memory or less, 4 processor cores or fewer, or data saver on, the app switches to a lighter look by itself: solid surfaces instead of frosted glass, a still ribbon and the normal cursor. Every feature stays available.
+- Supported browsers: Chrome and Edge 111, Safari 16.4, Firefox 128 or newer (the Tailwind CSS 4 baseline).
+
 ## Synthetic data and models
 
 ```sh

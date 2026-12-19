@@ -1,4 +1,5 @@
 import TextLoop from './TextLoop';
+import { LITE } from '@/lib/device';
 import { useTheme } from '@/lib/theme/ThemeProvider';
 
 // The react-bits TextLoop in black and white: a black ribbon with white text in light mode,
@@ -17,7 +18,7 @@ export function BrandLoop() {
         letterSpacing={3}
         ribbonWidth={96}
         curviness={60}
-        speed={70}
+        speed={LITE ? 0 : 70}
         ribbonColor={dark ? '#f2f2f2' : '#111111'}
         color={dark ? '#0a0a0a' : '#ffffff'}
         pauseOnHover={false}

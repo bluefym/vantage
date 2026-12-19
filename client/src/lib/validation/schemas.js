@@ -1,5 +1,5 @@
 // Zod schemas for forms. Each field reuses the checks in rules.js, which mirror the server.
-import { z } from 'zod';
+import * as z from 'zod'; // lets the build drop the parts of zod that are not used
 import { checkConfirm, checkEmail, checkName, checkPassword, checkUsername, recordErrors } from './rules';
 
 // Turns a rules.js check (returns a message or null) into a Zod refinement.

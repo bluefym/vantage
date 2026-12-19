@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { gsap } from 'gsap';
 
 import './TextLoop.css';
 
@@ -13,6 +12,7 @@ const EDGE_PAD = 6;
 const FADE_STEPS = 8;
 const MAX_FLING = 2600;
 const MAX_BOOST = 1600;
+const FRAME_MS = 30; // about 30 frames a second: laying text along a path is costly, and the drift is slow
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -260,7 +260,7 @@ const TextLoop = ({
     const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
     const sign = direction === 'reverse' ? -1 : 1;
     const base = reduced ? 0 : Math.max(0, speed) * sign;
-    const hover = { scale: 1 };
+    const hover = { scale: 1, goal: 1 };
     const angle = (mainAngle * Math.PI) / 180;
     const circular = !custom && shape === 'circle';
     const radius = circleRadius(curviness, ribbonWidth);
@@ -280,10 +280,12 @@ const TextLoop = ({
     let velocity = 0;
     let center = { x: 0, y: 0 };
     let running = false;
+    let raf = 0;
 
-    const tick = (_, deltaMs) => {
+    const tick = deltaMs => {
       if (dragging) return;
       const dt = Math.min(0.05, deltaMs / 1000);
+      hover.scale += (hover.goal - hover.scale) * (1 - Math.exp(-dt / 0.2));
       fling *= Math.exp(-dt / 0.55);
       if (boosting) {
         if (performance.now() - scrollAt > 90) scrollVelocity *= Math.exp(-dt / 0.12);
@@ -297,23 +299,26 @@ const TextLoop = ({
     };
 
     const start = () => {
-      if (running || reduced) return;
+      if (running || reduced || (!base && !boosting && !draggable)) return;
       running = true;
-      gsap.ticker.add(tick);
+      let last = performance.now();
+      const frame = now => {
+        raf = requestAnimationFrame(frame);
+        if (now - last < FRAME_MS) return;
+        tick(now - last);
+        last = now;
+      };
+      raf = requestAnimationFrame(frame);
     };
     const stop = () => {
       if (!running) return;
       running = false;
-      gsap.ticker.remove(tick);
+      cancelAnimationFrame(raf);
     };
 
-    const glide = hovered =>
-      gsap.to(hover, {
-        scale: hovered ? 0 : 1,
-        duration: hovered ? 0.6 : 0.9,
-        ease: hovered ? 'power2.out' : 'power2.inOut',
-        overwrite: true
-      });
+    const glide = hovered => {
+      hover.goal = hovered ? 0 : 1;
+    };
     const onEnter = event => {
       if (event.pointerType !== 'touch') glide(true);
     };
@@ -408,7 +413,6 @@ const TextLoop = ({
     return () => {
       observer?.disconnect();
       stop();
-      gsap.killTweensOf(hover);
       root.style.cursor = '';
       root.removeEventListener('pointerenter', onEnter);
       root.removeEventListener('pointerleave', onLeave);
