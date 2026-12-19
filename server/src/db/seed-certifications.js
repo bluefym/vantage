@@ -97,4 +97,4 @@ async function seedCertifications(conn, { rows = loadCertifications(), review = 
   log(`seeded ${rows.filter((r) => r.is_active).length} active course and certification options`);
 }
 
-module.exports = { loadCertifications, loadReview, seedCertifications };
+module.exports = { checkUrl, loadCertifications, loadReview, seedCertifications };

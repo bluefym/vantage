@@ -7,6 +7,7 @@ node scripts/migrate.js
 node scripts/seed.js
 # An unreviewed course catalogue is skipped with a message rather than stopping the API.
 node scripts/seed-certifications.js || echo "[entrypoint] course catalogue not seeded; see the message above"
+node scripts/seed-projects.js || echo "[entrypoint] project catalogue not seeded; see the message above"
 if [ "$SEED_QUESTIONS" = "true" ]; then
   if [ "$SEED_QUESTIONS_ALLOW_UNREVIEWED" = "true" ]; then
     node scripts/seed-questions.js --allow-unreviewed
