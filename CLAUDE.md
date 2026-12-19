@@ -106,6 +106,15 @@ Show a free and a paid option together where both exist. Only skills in the stud
 Nothing is added to certifications until the student confirms. The client never sends or builds a URL, title or provider.
 Lyra may say free or paid options exist and point to the Courses page. It never names courses, providers or prices; server/src/lyra/course-guard.js swaps such text for the rule-based fallback, using the catalogue and server/src/config/course-providers.json.
 
+Project recommendation rules
+Hands-on projects live on their own page (/project-recommendations), after Lyra in the sidebar. It loads without a target career and shows "Choose a career to begin".
+Recommended projects come only from project_catalogue, seeded from db/seeds/project_catalogue.csv by npm run db:seed:projects. The seeder refuses the file until a person signs project_catalogue.review.json. That reviewer also checks the licence terms. Missing rows are retired, not deleted.
+No model suggests, writes, selects or checks a project. Skills run largest gap first; within a skill the order is reachable level (current or one above), then weight, then closest level, then shorter hours. Never popularity or sponsorship.
+Only skills in the student's target set are served or accepted; anything else is 403. The client never sends a catalogue title, summary or URL.
+Completed projects add project evidence to readiness after the prediction: up to 5 points, capped at 100 in total. It is never a model feature, and never changes an assessment score or a skill gap. The values live in server/src/config/project-evidence.json. A student's own project weight is capped at 0.5.
+Project status badges are neutral, never status colours. No deadlines, streaks or promised outcomes in project copy.
+Lyra may point to the Project recommendations page and say how many completed projects add evidence to a skill. It never names a project, source or link; server/src/lyra/course-guard.js swaps such text for the fallback.
+
 ML rules
 Trained scikit-learn models are the default. Rule-based logic is a fallback only.
 Every prediction returns score, label, and top contributing features.
@@ -134,6 +143,7 @@ vantage/
       assessments/
       lyra/
       recommendations/
+      projects/
       imports/
       settings/
       config/

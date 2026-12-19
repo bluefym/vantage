@@ -55,6 +55,7 @@ npm install
 npm run db:setup                      # migrations, then roles and the skill catalogue
 npm run db:seed:questions             # question bank (after review)
 npm run db:seed:certifications        # course and certification options (after review)
+npm run db:seed:projects              # hands-on projects (after review)
 npm run dev                           # API on :4000
 
 cd ../ml
@@ -102,6 +103,23 @@ A person on the Vantage team reviews the file, then records it in `db/seeds/cert
 - Retire an entry: set `is_active` to `false` (or delete the row) and run the seeder again. Rows are never deleted from the database.
 
 The columns, link rules and open review points are in [`db/seeds/README.md`](db/seeds/README.md).
+
+## Project recommendations
+
+The Project recommendations page in the sidebar shows hands-on projects for the skills in a student's target set, largest gap first, and keeps a list of the projects they plan, work on or have completed. Every recommended project comes from `db/seeds/project_catalogue.csv`. Students can also add their own.
+
+A person on the Vantage team reviews the file, including the licence terms of every brief, then records it in `db/seeds/project_catalogue.review.json`. The API loads the catalogue on start once it is reviewed; until then skills show an empty state.
+
+- Add a project: check the brief and its licence, add a row with today's date, have it reviewed, then run `npm run db:seed:projects` in `server/`.
+- Retire a project: delete the row and run the seeder. Students who already have it keep it.
+
+Completed projects add a separate project evidence component to readiness, on top of the predicted score. They never change an assessment score. The values are in `server/src/config/project-evidence.json`, and the API picks up a change without a restart:
+
+- evidence per project = weight x `evidence_factor` (0.3), with a student's own project weight capped at `custom_weight_cap` (0.5)
+- evidence per skill is capped at `max_evidence_per_skill` (0.6); a fully met skill assessment counts as 1
+- points added = `max_points` (5) x total evidence / `evidence_for_full_points` (1.5), never more than `max_points`, with the total score capped at 100
+
+See [db/seeds/README.md](db/seeds/README.md) for the columns and the review steps.
 
 ## Tests
 

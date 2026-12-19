@@ -67,6 +67,14 @@ The bank in `synthetic/question_bank/review/bank.json` is generated and starts u
 
 The catalogue in `db/seeds/certification_catalogue.csv` also starts unreviewed. Until someone reviews it and fills in `db/seeds/certification_catalogue.review.json`, the Courses page says there are no reviewed options yet. While developing outside Docker you can load it anyway with `npm run db:seed:certifications -- --allow-unreviewed` in `server/`.
 
+### Project recommendations
+
+`db/seeds/project_catalogue.csv` starts unreviewed too. Until someone reviews it and fills in `db/seeds/project_catalogue.review.json`, the Project recommendations page says there are no reviewed projects yet. While developing, load it with:
+
+```powershell
+docker compose exec api node scripts/seed-projects.js --allow-unreviewed
+```
+
 ## A. Run with Docker
 
 Start the stack.
@@ -127,6 +135,7 @@ npm install
 npm run db:setup                                   # migrations, roles and the skill catalogue
 npm run db:seed:questions -- --allow-unreviewed    # drop the flag once the bank is reviewed
 npm run db:seed:certifications -- --allow-unreviewed   # drop the flag once the catalogue is reviewed
+npm run db:seed:projects -- --allow-unreviewed         # the same, for hands-on projects
 npm run dev
 ```
 
@@ -206,6 +215,7 @@ cd ml
 | Every Lyra card says "Generated offline" | Ollama isn't reachable or the model isn't pulled. Check `ollama list`, then look at `/api/lyra/status` while signed in. |
 | Assessments say the question bank is not available | The bank wasn't seeded. See the "Question bank" section above. |
 | The Courses page says there are no reviewed options | The course catalogue isn't reviewed or wasn't seeded. See "Course and certification options" above. |
+| The Project recommendations page says there are no reviewed projects | The project catalogue isn't reviewed or wasn't seeded. See "Project recommendations" above. |
 | Server tests fail with "Access denied" | `TEST_DATABASE_URL` points at a server where the app user can't sign in or create databases. Point it at the MySQL container. |
 | The page goes blank after an update | Your browser is still running an older build. Reload the page with Ctrl+F5. |
 | Signing in fails right after a restart | Sign-in sessions are tied to the JWT secrets. If you changed them, everyone has to sign in again. |
