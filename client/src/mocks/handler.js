@@ -1,5 +1,6 @@
 // Answers API calls from mock data when VITE_MOCK=1. Responses match the Express API shapes.
 import { CATALOGUE } from './recommendations';
+import { PROJECTS } from './projects';
 import { LEVEL_TARGET, ROLES, SKILLS, createStore, suggestionFor } from './data';
 
 let store = createStore();
@@ -149,14 +150,78 @@ function entryFor(id) {
   return entry;
 }
 
+// ---- Projects: same order and rules as server/src/projects ------------------------------------
+
+const EVIDENCE = { factor: 0.3, cap: 0.5, perSkill: 0.6, full: 1.5, max: 5 };
+const OUTSIDE = 'This skill is not part of your target role or extra skills.';
+const projectSkills = (p) =>
+  Object.entries(p.weights)
+    .map(([id, w]) => ({ skill_id: Number(id), name: SKILLS[id].name, weight: w }))
+    .sort((a, b) => b.weight - a.weight);
+const skillView = (s) => ({
+  skill_id: s.skill_id,
+  name: s.name,
+  assessed: s.assessed,
+  current_level: s.current_level,
+  target_level: s.required_level || s.target_level,
+  proficiency: s.proficiency,
+  target_proficiency: s.target_proficiency,
+  gap: s.gap,
+});
+const projectTargets = () => (role() ? targetSkills() : []);
+
+function projectGroup(skill) {
+  const at = Math.max(0, LEVELS.indexOf(skill.current_level));
+  const key = (e) => {
+    const steps = LEVELS.indexOf(e.level) - at;
+    return [steps === 0 || steps === 1 ? 0 : 1, -e.weight, Math.abs(steps), e.estimated_hours, e.id];
+  };
+  const all = PROJECTS.filter((p) => p.weights[skill.skill_id])
+    .map(({ weights, ...p }) => {
+      const mine = store.studentProjects.find((x) => x.project_id === p.id);
+      return { ...p, weight: weights[skill.skill_id], skills: projectSkills({ weights }), status: mine?.status ?? null, student_project_id: mine?.id ?? null };
+    })
+    .sort((a, b) => {
+      const [x, y] = [key(a), key(b)];
+      const i = x.findIndex((v, n) => v !== y[n]);
+      return x[i] - y[i];
+    });
+  const started = (e) => e.status === 'in_progress' || e.status === 'completed';
+  return { skill: skillView(skill), projects: all.filter((e) => !started(e) && !store.dismissedProjects.includes(e.id)), tracked: all.filter(started), reviewed_count: all.length };
+}
+
+function mockProject(id) {
+  const p = PROJECTS.find((x) => x.id === Number(id));
+  if (!p) throw new MockError(404, 'That project was not found.');
+  if (!projectTargets().some((s) => p.weights[s.skill_id])) throw new MockError(403, 'This project does not practise a skill in your target role or extra skills.');
+  return p;
+}
+
+function checkCustom(body, current = []) {
+  if (body.evidence_weight > EVIDENCE.cap) throw new MockError(400, 'Choose a weight of 0.5 or less.');
+  const ids = projectTargets().map((s) => s.skill_id);
+  if (!(body.skill_ids || []).every((id) => ids.includes(id) || current.includes(id))) throw new MockError(403, OUTSIDE);
+}
+
+function projectEvidence() {
+  const skills = projectTargets()
+    .map((s) => {
+      const own = store.studentProjects.filter((p) => p.status === 'completed').flatMap((p) => p.skills.filter((k) => k.skill_id === s.skill_id));
+      return { skill_id: s.skill_id, name: s.name, projects: own.length, evidence: Math.min(EVIDENCE.perSkill, own.reduce((n, k) => n + k.evidence_weight * EVIDENCE.factor, 0)) };
+    })
+    .filter((s) => s.projects);
+  return { points: round(EVIDENCE.max * Math.min(1, skills.reduce((n, s) => n + s.evidence, 0) / EVIDENCE.full)), max_points: EVIDENCE.max, skills };
+}
+
 function readiness() {
   const req = requiredSkills();
   const coverage = req.length ? (req.filter((s) => s.met).length / req.length) * 100 : 0;
   const assessed = req.filter((s) => s.assessed);
   const assessments = assessed.length ? mean(assessed.map((s) => s.proficiency)) : 0;
+  const evidence = projectEvidence();
   const components = { coverage: round(coverage, 0), assessments: round(assessments, 0), projects: Math.min(100, store.projects.length * 50), certifications: Math.min(100, store.certifications.length * 50), internships: Math.min(100, store.internships.length * 100) };
-  const score = round(components.coverage * 0.3 + components.assessments * 0.3 + components.projects * 0.15 + components.certifications * 0.1 + components.internships * 0.15, 0);
-  return { score, label: score >= 70 ? 'on_track' : score >= 45 ? 'watch' : 'risk', components, extra_component: 1.2, top_features: [{ feature: 'coverage', value: components.coverage }, { feature: 'certifications_n', value: store.certifications.length }] };
+  const score = round(components.coverage * 0.3 + components.assessments * 0.3 + components.projects * 0.15 + components.certifications * 0.1 + components.internships * 0.15, 0) + evidence.points;
+  return { score, label: score >= 70 ? 'on_track' : score >= 45 ? 'watch' : 'risk', components, extra_component: 1.2, project_evidence: evidence, top_features: [{ feature: 'coverage', value: components.coverage }, { feature: 'certifications_n', value: store.certifications.length }] };
 }
 
 function alerts() {
@@ -371,6 +436,52 @@ export async function mockRequest(method, fullPath, body = {}) {
     return { item };
   }
 
+  // Projects
+  if (is('GET', '/project-recommendations/focus')) return { needs_role: !role(), skills: projectTargets().filter((s) => s.gap > 0).slice(0, 3).map(skillView) };
+  if (is('GET', '/project-recommendations')) {
+    if (!q.skillId) return { needs_role: !role(), skills: projectTargets().map(projectGroup) };
+    const skill = projectTargets().find((s) => s.skill_id === Number(q.skillId));
+    if (!skill) throw new MockError(403, OUTSIDE);
+    return projectGroup(skill);
+  }
+  if ((p = is('POST', '/project-recommendations/:id/dismiss'))) {
+    store.dismissedProjects.push(mockProject(p.id).id);
+    return { dismissed: true };
+  }
+  if (is('GET', '/student-projects')) return { projects: [...store.studentProjects].reverse(), custom_weight_cap: EVIDENCE.cap };
+  if (is('POST', '/student-projects')) {
+    const now = new Date().toISOString();
+    let item;
+    if (body.project_id) {
+      const { weights, ...c } = mockProject(body.project_id);
+      if (store.studentProjects.some((x) => x.project_id === c.id)) throw new MockError(409, 'This project is already in your list.');
+      item = { ...c, project_id: c.id, custom: false, is_active: true, status: body.status || 'in_progress', skills: projectSkills({ weights }).map(({ weight, ...s }) => ({ ...s, evidence_weight: weight })) };
+    } else {
+      checkCustom(body);
+      item = { title: body.custom_title, project_id: null, custom: true, is_active: null, status: body.status || 'planned', skills: body.skill_ids.map((id) => ({ skill_id: id, name: SKILLS[id].name, evidence_weight: body.evidence_weight })) };
+    }
+    Object.assign(item, { id: store.nextId++, evidence_url: body.evidence_url || null, created_at: now, completed_at: item.status === 'completed' ? now : null });
+    store.studentProjects.push(item);
+    return { project: item };
+  }
+  if ((p = is('PATCH', '/student-projects/:id') || is('DELETE', '/student-projects/:id'))) {
+    const item = store.studentProjects.find((x) => x.id === Number(p.id));
+    if (!item) throw new MockError(404, 'That project is not in your list.');
+    if (method === 'DELETE') {
+      store.studentProjects = store.studentProjects.filter((x) => x !== item);
+      return null;
+    }
+    checkCustom(body, item.skills.map((s) => s.skill_id));
+    if (body.custom_title) item.title = body.custom_title;
+    if (body.evidence_url !== undefined) item.evidence_url = body.evidence_url || null;
+    if (body.skill_ids) item.skills = body.skill_ids.map((id) => ({ skill_id: id, name: SKILLS[id].name, evidence_weight: body.evidence_weight ?? item.skills[0].evidence_weight }));
+    if (body.status) {
+      item.status = body.status;
+      item.completed_at = body.status === 'completed' ? item.completed_at || new Date().toISOString() : null;
+    }
+    return { project: item };
+  }
+
   // Academic
   if (is('GET', '/academic/overview')) return academicOverview();
   if (is('GET', '/academic/records')) return { records: [...store.records].sort((a, b) => b.semester - a.semester || String(b.recorded_on).localeCompare(String(a.recorded_on))) };
@@ -561,7 +672,7 @@ export async function mockRequest(method, fullPath, body = {}) {
     Object.assign(store.prefs, body);
     return { ok: true };
   }
-  if (is('GET', '/settings/export/datasets')) return { datasets: ['academic_records', 'assessments', 'projects', 'certifications', 'learning', 'internships', 'lyra_chat'] };
+  if (is('GET', '/settings/export/datasets')) return { datasets: ['academic_records', 'assessments', 'projects', 'certifications', 'learning', 'project_evidence', 'internships', 'lyra_chat'] };
   if (is('GET', '/settings/export')) throw new MockError(404, 'Exports are available when connected to the API.');
   if (is('POST', '/settings/delete-account')) {
     store = { ...createStore(), signedIn: false };

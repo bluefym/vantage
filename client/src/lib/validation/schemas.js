@@ -73,3 +73,14 @@ export const recordSchema = z
   .superRefine((v, ctx) => {
     for (const [path, message] of Object.entries(recordErrors(v.record_type, v))) ctx.addIssue({ code: 'custom', message, path: [path] });
   });
+
+// A student's own project. The API checks the weight cap and the target skills again.
+export const customProjectSchema = z.object({
+  custom_title: z.string().trim().min(1, 'Enter a project title.').max(160, 'Keep the title under 160 characters.'),
+  evidence_url: z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Enter a full URL, starting with https://' }).max(500, 'Keep the link under 500 characters.')], { error: 'Enter a full URL, starting with https://' }),
+  skill_ids: z.array(z.number()).min(1, 'Choose at least one skill.'),
+  evidence_weight: z.string().refine((v) => Number(v) > 0 && Number(v) <= 0.5, 'Choose a weight of 0.5 or less.'),
+  status: z.enum(['planned', 'in_progress', 'completed']),
+});
+
+export const evidenceLinkSchema = customProjectSchema.pick({ evidence_url: true });

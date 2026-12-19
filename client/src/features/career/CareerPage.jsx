@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { api } from '@/lib/api/client';
 import { useApi, useDataChanged, CAREER_SECTIONS } from '@/lib/api/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -76,7 +76,7 @@ export function AddExtraSkill({ open, onClose, onAdded }) {
     try {
       await api.post('/career/extra-skills', { skill_id: Number(skillId), target_level: level });
       toast('Skill added.', { tone: 'ok' });
-      changed(['/career', '/assessments', '/dashboard', '/recommendations'], CAREER_SECTIONS);
+      changed(['/career', '/assessments', '/dashboard', '/recommendations', '/project-recommendations'], CAREER_SECTIONS);
       setSkillId('');
       onAdded();
       onClose();
@@ -319,7 +319,7 @@ export default function Career() {
   };
 
   // Any change here refreshes career data and queues the career Lyra cards (debounced).
-  const reload = () => changed(['/career', '/assessments', '/dashboard', '/progress', '/recommendations'], CAREER_SECTIONS);
+  const reload = () => changed(['/career', '/assessments', '/dashboard', '/progress', '/recommendations', '/project-recommendations'], CAREER_SECTIONS);
 
   const history = useMemo(
     () => (ov.data?.readiness_history || []).map((h) => ({ date: h.taken_at, score: h.readiness_score })),
@@ -389,6 +389,15 @@ export default function Career() {
                   <Meter value={r.components?.[k]} label={label} />
                 </li>
               ))}
+              {r.project_evidence?.points > 0 && (
+                <li className="text-xs text-muted-foreground">
+                  Project evidence adds <span className="num">{num(r.project_evidence.points, 1)}</span> of up to {num(r.project_evidence.max_points)} points, from completed projects on{' '}
+                  <Link to="/project-recommendations" className="underline underline-offset-4">
+                    Project recommendations
+                  </Link>
+                  .
+                </li>
+              )}
               {extras.length > 0 && (
                 <li className="text-xs text-muted-foreground">
                   Extra skills add <span className="num">{num(r.extra_component, 1)}</span> of up to 5 points.
@@ -418,9 +427,14 @@ export default function Career() {
         className="mt-4"
         id="skills"
         action={
-          <LinkButton to="/courses" size="sm" variant="secondary">
-            Find courses
-          </LinkButton>
+          <>
+            <LinkButton to="/courses" size="sm" variant="secondary">
+              Find courses
+            </LinkButton>
+            <LinkButton to="/project-recommendations" size="sm" variant="secondary">
+              Find projects
+            </LinkButton>
+          </>
         }
       >
         <GapChart data={required} ariaLabel="Target and current proficiency for each required skill" summary={`${met} of ${required.length} required skills meet their target.${required.find((x) => !x.met) ? ` The largest gap is ${required.find((x) => !x.met).name}, ${num(required.find((x) => !x.met).gap)} points below target.` : ''}`} />

@@ -42,12 +42,13 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
-// With no target career, everything except Academic Health waits for onboarding.
+// With no target career, everything waits for onboarding except Academic Health and Project
+// recommendations, which has its own "Choose a career to begin" state.
 export function RequireCareer() {
   const { me } = useAuth();
   const { pathname } = useLocation();
-  const academic = pathname === '/academic' || pathname.startsWith('/academic/');
-  if (me?.student?.needs_career && !academic) return <Navigate to="/onboarding/career" replace />;
+  const open = pathname === '/academic' || pathname.startsWith('/academic/') || pathname === '/project-recommendations';
+  if (me?.student?.needs_career && !open) return <Navigate to="/onboarding/career" replace />;
   return <Outlet />;
 }
 

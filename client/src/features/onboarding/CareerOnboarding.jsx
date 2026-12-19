@@ -23,7 +23,7 @@ export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
     setSaveError(null);
     try {
       await api.post('/career/role', { role_id: selected });
-      changed(['/career', '/assessments', '/dashboard', '/progress', '/settings', '/recommendations'], CAREER_SECTIONS);
+      changed(['/career', '/assessments', '/dashboard', '/progress', '/settings', '/recommendations', '/project-recommendations'], CAREER_SECTIONS);
       await onDone?.(selected);
     } catch (err) {
       setSaveError(err);

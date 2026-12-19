@@ -1,7 +1,7 @@
 import { BrandLoop } from '@/components/app/BrandLoop';
 import { GlassBackdrop } from '@/components/app/GlassBackdrop';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Briefcase, ClipboardCheck, GraduationCap, LayoutDashboard, MessageSquare, Settings, TrendingUp, User } from 'lucide-react';
+import { BookOpen, Briefcase, ClipboardCheck, FolderKanban, GraduationCap, LayoutDashboard, MessageSquare, Settings, TrendingUp, User } from 'lucide-react';
 import {
   Sidebar as UISidebar,
   SidebarContent,
@@ -24,6 +24,7 @@ export const NAV = [
   { to: '/courses', label: 'Courses', icon: GraduationCap },
   { to: '/progress', label: 'Progress', icon: TrendingUp },
   { to: '/lyra', label: 'Lyra', icon: MessageSquare },
+  { to: '/project-recommendations', label: 'Project recommendations', icon: FolderKanban },
   { to: '/profile', label: 'Profile', icon: User },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];

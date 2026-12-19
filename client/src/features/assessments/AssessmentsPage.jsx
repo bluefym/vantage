@@ -494,7 +494,7 @@ export function SessionPage() {
 
   const { attempt, question } = state;
   const inProgress = attempt.status === 'in_progress';
-  const scoreChanged = () => changed(['/assessments', '/career', '/dashboard', '/progress', '/recommendations'], CAREER_SECTIONS);
+  const scoreChanged = () => changed(['/assessments', '/career', '/dashboard', '/progress', '/recommendations', '/project-recommendations'], CAREER_SECTIONS);
 
   const submit = async (response) => {
     setBusy(true);

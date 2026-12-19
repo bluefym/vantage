@@ -280,6 +280,11 @@
 .glass-host :is(input, textarea, [data-slot="select-trigger"]) {
   background: var(--background);
 }
+/* An unticked box needs a solid face and a darker edge to show on the frosted fill. */
+.glass-host [data-slot="checkbox"][data-state="unchecked"] {
+  background: var(--card);
+  border-color: var(--muted-foreground);
+}
 .glass-host > [data-slot$="-close"] {
   position: absolute;
 }

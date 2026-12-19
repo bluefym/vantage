@@ -126,7 +126,7 @@ function ExtraSkills() {
   const list = useApi('/career/extra-skills');
   const [adding, setAdding] = useState(false);
   const save = useSaveState();
-  const remove = useApiMutation((s) => api.del(`/career/extra-skills/${s.skill_id}`), { invalidate: ['/career', '/assessments', '/settings', '/recommendations'], lyra: CAREER_SECTIONS });
+  const remove = useApiMutation((s) => api.del(`/career/extra-skills/${s.skill_id}`), { invalidate: ['/career', '/assessments', '/settings', '/recommendations', '/project-recommendations'], lyra: CAREER_SECTIONS });
   const skills = list.data?.extra_skills || list.data?.skills || [];
   return (
     <Card

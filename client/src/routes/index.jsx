@@ -9,6 +9,7 @@ import ImportPage from '@/features/academic/ImportPage';
 import CareerPage from '@/features/career/CareerPage';
 import AssessmentsPage, { SessionPage } from '@/features/assessments/AssessmentsPage';
 import CoursesPage from '@/features/recommendations/CoursesPage';
+import ProjectsPage from '@/features/projects/ProjectsPage';
 import ProgressPage from '@/features/progress/ProgressPage';
 import LyraPage from '@/features/lyra/LyraPage';
 import ProfilePage from '@/features/profile/ProfilePage';
@@ -69,6 +70,7 @@ export const routes = [
                   { path: '/courses', element: <CoursesPage />, handle: { title: 'Courses' } },
                   { path: '/progress', element: <ProgressPage />, handle: { title: 'Progress' } },
                   { path: '/lyra', element: <LyraPage />, handle: { title: 'Lyra' } },
+                  { path: '/project-recommendations', element: <ProjectsPage />, handle: { title: 'Project recommendations' } },
                   { path: '/profile', element: <ProfilePage />, handle: { title: 'Profile' } },
                   { path: '/settings', element: <SettingsPage />, handle: { title: 'Settings' } },
                   { path: '*', element: <NotFound />, handle: { title: 'Page not found' } },
