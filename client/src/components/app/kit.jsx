@@ -101,7 +101,7 @@ export function Stat({ label, value, hint, children }) {
   return (
     <div className="min-w-0">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-medium tabular-nums">{value}</p>
+      <p className="mt-1 text-xl font-medium tabular-nums sm:text-2xl">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
       {children}
     </div>
@@ -149,7 +149,7 @@ export function AlertBox({ tone = 'neutral', title, children, action, className 
       {title && <AlertTitle className="line-clamp-none">{title}</AlertTitle>}
       {(children || action) && (
         <AlertDescription className="flex flex-wrap items-start justify-between gap-3">
-          {children && <div className="min-w-0 flex-1">{children}</div>}
+          {children && <div className="min-w-0 flex-1 basis-56">{children}</div>}
           {action}
         </AlertDescription>
       )}
@@ -295,7 +295,7 @@ export function Select({ label, error, hint, className, children, value, onChang
 export function Tabs({ tabs, value, onChange, className, label }) {
   return (
     <UITabs value={value} onValueChange={onChange} className={cn('mb-5', className)}>
-      <TabsList aria-label={label} className="h-auto max-w-full flex-wrap justify-start">
+      <TabsList aria-label={label} className="max-w-full flex-wrap justify-start group-data-[orientation=horizontal]/tabs:h-auto">
         {tabs.map((t) => (
           <TabsTrigger key={t.value} value={t.value}>
             {t.label}
@@ -311,14 +311,14 @@ export function Tabs({ tabs, value, onChange, className, label }) {
 export function Modal({ open, title, description, onClose, children, footer, size = 'md' }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose?.()}>
-      <DialogContent className={cn('glass-host max-h-[90vh] overflow-y-auto', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
+      <DialogContent className={cn('glass-host max-h-[90dvh] overflow-y-auto overscroll-contain max-sm:p-4', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
         <GlassBackdrop borderRadius={8} frost={0.82} />
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className={description ? undefined : 'sr-only'}>{description || title}</DialogDescription>
         </DialogHeader>
         {children}
-        {footer && <DialogFooter>{footer}</DialogFooter>}
+        {footer && <DialogFooter className="max-sm:flex-row max-sm:flex-wrap max-sm:[&>*]:flex-1">{footer}</DialogFooter>}
       </DialogContent>
     </Dialog>
   );

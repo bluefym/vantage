@@ -21,7 +21,7 @@ export function AppShell() {
       <SidebarInset className="min-w-0">
         <Header title={title} />
         {opening && <div className="nav-progress" role="status" aria-label="Opening page" />}
-        <main id="main" tabIndex={-1} aria-busy={opening || undefined} className="mx-auto w-full max-w-6xl min-w-0 px-4 py-8 outline-none sm:px-6">
+        <main id="main" tabIndex={-1} aria-busy={opening || undefined} className="mx-auto w-full max-w-6xl min-w-0 px-4 py-5 outline-none sm:px-6 sm:py-8">
           <Outlet />
         </main>
       </SidebarInset>

@@ -24,17 +24,17 @@ const COMPONENTS = [
 function SkillRow({ s, extra, onLevel, onRemove }) {
   const tone = s.met ? 'ok' : s.assessed ? 'watch' : 'neutral';
   return (
-    <li className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
+    <li className="grid grid-cols-1 items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">{s.name}</p>
         <p className="text-xs text-muted-foreground">
           Target {humanise(extra ? s.target_level : s.required_level)} ({s.target_proficiency}) · {s.assessed ? `now ${humanise(s.current_level)} (${num(s.proficiency)})` : 'not assessed yet'}
         </p>
       </div>
-      <div className="order-3 col-span-2 sm:order-none sm:col-span-1">
+      <div>
         <Meter value={s.proficiency} tone={tone} label={`${s.name} proficiency`} />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-sm:[&>:first-child]:mr-auto">
         {s.met ? <Badge tone="ok" label="Met" /> : <Badge tone={s.assessed ? 'watch' : 'neutral'} label={s.assessed ? `Gap ${num(s.gap)}` : 'Not assessed'} />}
         {extra ? (
           <>
@@ -275,8 +275,8 @@ function Evidence({ onChange }) {
           {items.map((it) => {
             const [main, sub] = def.line(it);
             return (
-              <li key={it.id} className="flex items-start justify-between gap-3 py-3">
-                <div className="min-w-0">
+              <li key={it.id} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 py-3">
+                <div className="min-w-0 flex-1 basis-40">
                   <p className="text-sm font-medium">{main}</p>
                   <p className="text-xs text-muted-foreground">{sub}</p>
                 </div>

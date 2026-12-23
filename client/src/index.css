@@ -373,16 +373,43 @@ html {
   [data-slot="tabs-trigger"] {
     min-height: 40px;
   }
+  :is(button, a)[data-variant][data-size]:not([data-variant="link"]) {
+    min-height: 44px;
+  }
+  :is(button, a)[data-variant][data-size^="icon"] {
+    min-width: 44px;
+  }
+  [data-slot="sidebar-menu-button"],
+  [data-slot="dropdown-menu-item"],
+  [data-slot="select-item"],
+  [role="combobox"],
+  main select {
+    min-height: 44px;
+  }
+  /* 16px text stops iOS zooming the page when a field is focused. */
+  input:not([type="checkbox"], [type="radio"]),
+  textarea,
+  main select {
+    min-height: 44px;
+    font-size: 16px;
+  }
   main a[href]:not([data-slot]) {
     padding-block: 12px;
     margin-block: -12px;
   }
   [data-slot="switch"],
-  [data-slot="checkbox"] {
+  [data-slot="checkbox"],
+  [data-slot="radio-group-item"] {
+    position: relative;
+  }
+  [data-variant="link"][data-size] {
     position: relative;
   }
   [data-slot="switch"]::after,
-  [data-slot="checkbox"]::after {
+  [data-slot="checkbox"]::after,
+  [data-slot="radio-group-item"]::after,
+  [data-variant="link"][data-size]::after,
+  [data-slot="dialog-close"]::after {
     content: "";
     position: absolute;
     inset: -12px;
@@ -425,4 +452,24 @@ html {
 .hold-confirm .hold-button svg {
   width: 16px;
   height: 16px;
+}
+@media (pointer: coarse) {
+  .hold-confirm .hold-button--sm {
+    height: 44px;
+  }
+  .hold-confirm--icon .hold-button {
+    min-width: 44px;
+  }
+}
+
+/* Phones: slimmer card padding leaves more room for the content. */
+@media (max-width: 639px) {
+  [data-slot="card"] {
+    padding-block: 1rem;
+  }
+  [data-slot="card-header"],
+  [data-slot="card-content"],
+  [data-slot="card-footer"] {
+    padding-inline: 1rem;
+  }
 }

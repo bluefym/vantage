@@ -42,8 +42,10 @@ function Chat() {
   const clearChat = useApiMutation(() => api.post('/lyra/clear', { target: 'chat' }), { invalidate: ['/lyra/chat'] });
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
-  }, [messages.length]);
+    // Scrolls the conversation only, so opening the page on a phone does not jump past the header.
+    const view = end.current?.closest('[data-slot="scroll-area-viewport"]');
+    if (view) view.scrollTop = view.scrollHeight;
+  }, [messages.length, sending]);
 
   if (chat.loading && !chat.data) return <Loading label="Loading conversation" />;
   if (chat.error && !chat.data) return <ErrorNote error={chat.error} onRetry={chat.reload} />;
@@ -95,7 +97,7 @@ function Chat() {
       )}
       {!locked && level > 0 && <p className="mb-3 text-xs text-muted-foreground">Reminder {level} of 3 is active. Keep messages respectful to keep chat available.</p>}
 
-      <ScrollArea className="h-[min(52vh,28rem)] pr-3">
+      <ScrollArea className="h-[min(52svh,28rem)] pr-3">
         {messages.length ? (
           <ul className="flex flex-col gap-3" aria-live="polite" aria-label="Conversation">
             {messages.map((m) => (
@@ -138,6 +140,8 @@ function Chat() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={1000}
+          autoComplete="off"
+          enterKeyHint="send"
           disabled={locked}
           placeholder={locked ? `Chat is paused until ${restore}` : 'Ask about your progress'}
           aria-describedby={locked ? 'lyra-locked' : undefined}
@@ -185,7 +189,7 @@ function Summaries() {
       title="Weekly summaries"
       subtitle="A short note for each section, every week. Newest first."
       action={
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <Select aria-label="Section" value={section} onChange={(e) => setSection(e.target.value)} triggerClassName="w-44">
             <option value="">All sections</option>
             {SECTIONS.map((x) => (

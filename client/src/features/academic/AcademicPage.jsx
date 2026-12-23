@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Pencil, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { useApi, useApiMutation, RECORD_SECTIONS } from '@/lib/api/queries';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useRouter, useSearch } from '@/routes/hooks';
 import { RECORD_TYPES, date, isoDate, num, pct, statusOf } from '@/lib/format';
 import { recordSchema } from '@/lib/validation/schemas';
@@ -96,9 +97,9 @@ export function RecordForm({ open, onClose, record, initialType = 'attendance', 
       }
     >
       <Form {...form}>
-        <form id="record-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
+        <form id="record-form" onSubmit={submit} className="grid grid-cols-2 gap-4" noValidate>
           {error && !Object.keys(error.fields || {}).length && (
-            <div className="sm:col-span-2">
+            <div className="col-span-2">
               <ErrorNote error={error} />
             </div>
           )}
@@ -106,7 +107,7 @@ export function RecordForm({ open, onClose, record, initialType = 'attendance', 
             control={c}
             name="record_type"
             render={({ field }) => (
-              <Select label="Record type" value={field.value} onChange={(e) => field.onChange(e.target.value)} disabled={Boolean(record)} className="sm:col-span-2">
+              <Select label="Record type" value={field.value} onChange={(e) => field.onChange(e.target.value)} disabled={Boolean(record)} className="col-span-2">
                 {Object.entries(RECORD_TYPES).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
@@ -115,19 +116,19 @@ export function RecordForm({ open, onClose, record, initialType = 'attendance', 
               </Select>
             )}
           />
-          <TextField control={c} name="semester" label="Semester" type="number" min="1" max="12" inputMode="numeric" />
-          <TextField control={c} name="recorded_on" label="Date" type="date" description="Optional" />
+          <TextField control={c} name="semester" label="Semester" className="max-sm:col-span-2" type="number" min="1" max="12" inputMode="numeric" />
+          <TextField control={c} name="recorded_on" label="Date" className="max-sm:col-span-2" type="date" description="Optional" />
           {(scored || type === 'attendance') && (
-            <TextField control={c} name="subject" label="Subject" className="sm:col-span-2" description={type === 'attendance' ? 'Leave blank for overall attendance' : undefined} />
+            <TextField control={c} name="subject" label="Subject" className="col-span-2" description={type === 'attendance' ? 'Leave blank for overall attendance' : undefined} />
           )}
-          {(scored || type === 'engagement') && <TextField control={c} name="title" label="Title" className="sm:col-span-2" description="Optional, for example Internal 1" />}
+          {(scored || type === 'engagement') && <TextField control={c} name="title" label="Title" className="col-span-2" description="Optional, for example Internal 1" />}
           {(type === 'attendance' || type === 'engagement') && (
-            <TextField control={c} name="value" label={type === 'attendance' ? 'Attendance %' : 'Engagement %'} type="number" min="0" max="100" step="0.1" />
+            <TextField control={c} name="value" label={type === 'attendance' ? 'Attendance %' : 'Engagement %'} className="max-sm:col-span-2" inputMode="decimal" type="number" min="0" max="100" step="0.1" />
           )}
           {scored && (
             <>
-              <TextField control={c} name="value" label="Score" type="number" min="0" step="0.1" />
-              <TextField control={c} name="max_value" label="Out of" type="number" min="0" step="0.1" placeholder="100" />
+              <TextField control={c} name="value" label="Score" inputMode="decimal" type="number" min="0" step="0.1" />
+              <TextField control={c} name="max_value" label="Out of" inputMode="decimal" type="number" min="0" step="0.1" placeholder="100" />
             </>
           )}
           {type === 'assignment' && (
@@ -135,7 +136,7 @@ export function RecordForm({ open, onClose, record, initialType = 'attendance', 
               control={c}
               name="completed"
               render={({ field }) => (
-                <FormItem className="flex items-center gap-2 sm:col-span-2">
+                <FormItem className="flex items-center gap-2 col-span-2">
                   <FormControl>
                     <UICheckbox checked={field.value} onCheckedChange={(v) => field.onChange(v === true)} />
                   </FormControl>
@@ -147,8 +148,8 @@ export function RecordForm({ open, onClose, record, initialType = 'attendance', 
           )}
           {type === 'semester_result' && (
             <>
-              <TextField control={c} name="sgpa" label="SGPA" type="number" min="0" max="10" step="0.01" />
-              <TextField control={c} name="cgpa" label="CGPA" type="number" min="0" max="10" step="0.01" />
+              <TextField control={c} name="sgpa" label="SGPA" inputMode="decimal" type="number" min="0" max="10" step="0.01" />
+              <TextField control={c} name="cgpa" label="CGPA" inputMode="decimal" type="number" min="0" max="10" step="0.01" />
             </>
           )}
         </form>
@@ -164,8 +165,54 @@ function describe(r) {
   return `${num(r.value, 1)} / ${num(r.max_value, 1)}${extra}`;
 }
 
+const recordName = (r) => `${RECORD_TYPES[r.record_type]}, semester ${r.semester}${r.subject ? `, ${r.subject}` : ''}`;
+const recordTitle = (r) => [r.subject, r.title].filter(Boolean).join(' · ');
+
+function RecordActions({ r, onEdit, onDelete }) {
+  const name = recordName(r);
+  return (
+    <>
+      <Button size="icon" variant="ghost" onClick={() => onEdit(r)} aria-label={`Edit ${name}`}>
+        <Pencil aria-hidden="true" />
+      </Button>
+      <HoldConfirm icon doneLabel={<Check aria-hidden="true" />} onHold={() => onDelete(r)} hint="Press and hold to delete this record.">
+        <Trash2 aria-hidden="true" />
+        <span className="sr-only">Delete {name}</span>
+      </HoldConfirm>
+    </>
+  );
+}
+
+// On phones each record is a stacked row, so its value and actions stay on screen.
+function RecordsList({ records, onEdit, onDelete, showType }) {
+  return (
+    <ul className="divide-y divide-border">
+      {records.map((r) => {
+        const title = recordTitle(r);
+        const type = RECORD_TYPES[r.record_type];
+        return (
+          <li key={r.id} className="flex items-center gap-3 py-3">
+            <div className="min-w-0 flex-1 text-sm">
+              <p className="font-medium break-words">{title || type}</p>
+              <p className="tabular-nums">{describe(r)}</p>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                {showType && title ? `${type} · ` : ''}Sem {r.semester} · {date(r.recorded_on || r.created_at)}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <RecordActions r={r} onEdit={onEdit} onDelete={onDelete} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function RecordsTable({ records, onEdit, onDelete, showType = true, empty, compact = false }) {
+  const isMobile = useIsMobile();
   if (!records.length) return empty || <EmptyState title="No records match" body="Add a record or change the filter." />;
+  if (isMobile) return <RecordsList records={records} onEdit={onEdit} onDelete={onDelete} showType={showType} />;
   return (
     <Table className={compact ? undefined : 'min-w-[560px]'}>
       <TableHeader>
@@ -182,22 +229,16 @@ function RecordsTable({ records, onEdit, onDelete, showType = true, empty, compa
       </TableHeader>
       <TableBody>
         {records.map((r) => {
-          const name = `${RECORD_TYPES[r.record_type]}, semester ${r.semester}${r.subject ? `, ${r.subject}` : ''}`;
+          const title = recordTitle(r);
           return (
             <TableRow key={r.id}>
               {showType && <TableCell>{RECORD_TYPES[r.record_type]}</TableCell>}
               <TableCell className="tabular-nums">{r.semester}</TableCell>
-              <TableCell className="max-w-40 truncate sm:max-w-56" title={[r.subject, r.title].filter(Boolean).join(' · ') || undefined}>{[r.subject, r.title].filter(Boolean).join(' · ') || '–'}</TableCell>
+              <TableCell className="max-w-40 truncate sm:max-w-56" title={title || undefined}>{title || '–'}</TableCell>
               <TableCell className="tabular-nums">{describe(r)}</TableCell>
               <TableCell className="text-muted-foreground tabular-nums">{date(r.recorded_on || r.created_at)}</TableCell>
               <TableCell className="text-right whitespace-nowrap">
-                <Button size="icon" variant="ghost" onClick={() => onEdit(r)} aria-label={`Edit ${name}`}>
-                  <Pencil aria-hidden="true" />
-                </Button>
-                <HoldConfirm icon doneLabel={<Check aria-hidden="true" />} onHold={() => onDelete(r)} hint="Press and hold to delete this record.">
-                  <Trash2 aria-hidden="true" />
-                  <span className="sr-only">Delete {name}</span>
-                </HoldConfirm>
+                <RecordActions r={r} onEdit={onEdit} onDelete={onDelete} />
               </TableCell>
             </TableRow>
           );

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, MOCK } from '@/lib/api/client';
 
 // Theme is saved per user through the settings API. The only thing kept in the browser is a
@@ -18,8 +18,15 @@ export function applyTheme(theme) {
   return t;
 }
 
+// The phone browser's address bar follows the chosen theme, not only the system one.
+const BAR = { light: '#ffffff', dark: '#0a0a0a' };
+
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(initial);
+
+  useEffect(() => {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', BAR[theme] || BAR.light));
+  }, [theme]);
 
   // Apply locally; persist through the API when signed in.
   const setTheme = useCallback(async (next, { persist = true } = {}) => {

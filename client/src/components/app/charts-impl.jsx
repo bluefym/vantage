@@ -1,6 +1,7 @@
 // Charts on the shadcn chart wrapper (Recharts underneath). Flat, solid fills only.
 // Import from ./charts, which loads this file on demand and adds the text summary.
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 
 const STATUS_FILL = { risk: 'var(--status-risk)', watch: 'var(--status-watch)', ok: 'var(--status-on-track)', divergence: 'var(--status-divergence)' };
@@ -42,13 +43,14 @@ export function TrendChart({ data, xKey, series, height, domain, unit = '', refe
 }
 
 export function HBarChart({ data, labelKey, valueKey, height, max = 100, unit = '', toneOf, reference, ariaLabel, valueLabel = 'Value' }) {
+  const labelWidth = useIsMobile() ? 96 : 140;
   const config = { [valueKey]: { label: valueLabel, color: 'var(--chart-1)' } };
   return (
     <Frame ariaLabel={ariaLabel} height={height} config={config}>
       <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 8 }} accessibilityLayer>
         <CartesianGrid horizontal={false} stroke="var(--chart-grid)" />
         <XAxis type="number" domain={[0, max]} {...axis} />
-        <YAxis type="category" dataKey={labelKey} {...axis} width={140} />
+        <YAxis type="category" dataKey={labelKey} {...axis} width={labelWidth} />
         <ChartTooltip cursor={{ fill: 'var(--accent)' }} content={<ChartTooltipContent formatter={(v) => <span className="font-medium tabular-nums">{`${Number(v).toLocaleString('en-GB', { maximumFractionDigits: 1 })}${unit}`}</span>} />} />
         {reference != null && <ReferenceLine x={reference} stroke="var(--muted-foreground)" strokeDasharray="4 4" />}
         <Bar dataKey={valueKey} barSize={14} radius={[0, 3, 3, 0]} isAnimationActive={false} fill={`var(--color-${valueKey})`}>
@@ -63,13 +65,14 @@ export function HBarChart({ data, labelKey, valueKey, height, max = 100, unit = 
 
 // Target vs current proficiency per skill.
 export function GapChart({ data, height, ariaLabel }) {
+  const labelWidth = useIsMobile() ? 96 : 150;
   const config = { target_proficiency: { label: 'Target', color: 'var(--chart-3)' }, proficiency: { label: 'Current', color: 'var(--chart-1)' } };
   return (
     <Frame ariaLabel={ariaLabel} height={height} config={config}>
       <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 8 }} barGap={2} accessibilityLayer>
         <CartesianGrid horizontal={false} stroke="var(--chart-grid)" />
         <XAxis type="number" domain={[0, 100]} {...axis} />
-        <YAxis type="category" dataKey="name" {...axis} width={150} />
+        <YAxis type="category" dataKey="name" {...axis} width={labelWidth} />
         <ChartTooltip cursor={{ fill: 'var(--accent)' }} content={<ChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />
         <Bar dataKey="target_proficiency" fill="var(--color-target_proficiency)" barSize={8} radius={[0, 3, 3, 0]} isAnimationActive={false} />

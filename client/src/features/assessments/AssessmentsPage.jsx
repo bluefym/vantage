@@ -140,8 +140,8 @@ function History({ skill, onClose }) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Questions</TableHead>
+                  <TableHead className="max-sm:hidden">Date</TableHead>
+                  <TableHead className="max-sm:hidden">Questions</TableHead>
                   <TableHead>Result</TableHead>
                   <TableHead className="text-right">
                     <span className="sr-only">Open</span>
@@ -151,8 +151,8 @@ function History({ skill, onClose }) {
               <TableBody>
                 {rows.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="tabular-nums">{date(r.finished_at || r.started_at)}</TableCell>
-                    <TableCell className="tabular-nums">{r.question_count}</TableCell>
+                    <TableCell className="tabular-nums max-sm:hidden">{date(r.finished_at || r.started_at)}</TableCell>
+                    <TableCell className="tabular-nums max-sm:hidden">{r.question_count}</TableCell>
                     <TableCell>
                       {r.status === 'completed' ? (
                         <span className="flex items-center gap-2">
@@ -164,6 +164,7 @@ function History({ skill, onClose }) {
                       ) : (
                         <Badge tone="watch" label={humanise(r.status)} />
                       )}
+                      <span className="mt-1 block text-xs text-muted-foreground tabular-nums sm:hidden">{date(r.finished_at || r.started_at)}</span>
                     </TableCell>
                     <TableCell className="text-right">
                       <Link to={`/assessments/session/${r.id}`} className="underline-offset-4 hover:underline focus-visible:underline">

@@ -21,11 +21,11 @@ export function Header({ title }) {
   const { me, signOut } = useAuth();
   const navigate = useNavigate();
   return (
-    <header className="glass-host sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[var(--glass-border)] px-4">
+    <header className="glass-host sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[var(--glass-border)] px-2 sm:px-4">
       <GlassBackdrop />
       <SidebarTrigger aria-label="Toggle navigation" />
-      <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
-      <p className="truncate text-sm font-medium">{title}</p>
+      <Separator orientation="vertical" className="mx-1 max-sm:hidden data-[orientation=vertical]:h-4" />
+      <p className="min-w-0 truncate text-sm font-medium">{title}</p>
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
         <DropdownMenu>
