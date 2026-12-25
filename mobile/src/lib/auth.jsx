@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { clearExports } from './files';
 import { api, endSession, onSessionEnded, refreshSession, startSession } from './session';
 import { useTheme } from './theme';
 
@@ -42,6 +43,7 @@ export function AuthProvider({ children }) {
   }, [client, loadMe]);
 
   const clearSession = useCallback(() => {
+    clearExports();
     client.setQueryData(ME_KEY, null);
     client.removeQueries({ predicate: (q) => q.queryKey[0] !== ME_KEY[0] });
   }, [client]);
@@ -62,6 +64,12 @@ export function AuthProvider({ children }) {
     await done;
   }, [clearSession]);
 
+  // After the account is deleted there is no session left to end on the server.
+  const forgetSession = useCallback(async () => {
+    await endSession({ revoke: false });
+    clearSession();
+  }, [clearSession]);
+
   const value = useMemo(
     () => ({
       me,
@@ -71,9 +79,10 @@ export function AuthProvider({ children }) {
       signIn: (body) => enter('/auth/signin', body),
       signUp: (body) => enter('/auth/signup', body),
       signOut,
+      forgetSession,
       reloadMe,
     }),
-    [me, status, session.isFetching, session.refetch, enter, signOut, reloadMe],
+    [me, status, session.isFetching, session.refetch, enter, signOut, forgetSession, reloadMe],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -22,14 +22,14 @@ jest.mock('expo-file-system', () => {
   const deleted = [];
   class File {
     constructor(...parts) {
-      this.uri = parts.join('/');
+      this.uri = parts.map((p) => p.uri || p).join('/');
     }
     bytes = async () => new Uint8Array([97, 98, 99]);
     create = () => {};
     write = async (text) => void (written[this.uri] = text);
     delete = () => void deleted.push(this.uri);
   }
-  return { File, Paths: { cache: 'cache' }, __written: written, __deleted: deleted };
+  return { File, Directory: File, Paths: { cache: 'cache' }, __written: written, __deleted: deleted };
 });
 
 const reply = (status, body) => ({ ok: status < 400, status, headers: { get: () => (typeof body === 'string' ? 'text/csv' : 'application/json') }, json: async () => body, text: async () => body });
@@ -231,6 +231,6 @@ test('import refuses other files, and the template goes to the share sheet', asy
   await screen.findByText('Upload a .csv or .xlsx file.');
   expect(calls.some(([, p]) => p === '/imports')).toBe(false);
   await press('button', 'Get template');
-  await waitFor(() => expect(shareAsync).toHaveBeenCalledWith('cache/vantage-academic-template.csv', expect.objectContaining({ mimeType: 'text/csv' })));
-  expect(require('expo-file-system').__written['cache/vantage-academic-template.csv']).toBe('record_type,semester');
+  await waitFor(() => expect(shareAsync).toHaveBeenCalledWith('cache/exports/vantage-academic-template.csv', expect.objectContaining({ mimeType: 'text/csv' })));
+  expect(require('expo-file-system').__written['cache/exports/vantage-academic-template.csv']).toBe('record_type,semester');
 });

@@ -1,5 +1,5 @@
 import { getDocumentAsync } from 'expo-document-picker';
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import { shareAsync } from 'expo-sharing';
 import { request } from './session';
 
@@ -30,11 +30,24 @@ export async function pickSpreadsheet() {
   }
 }
 
+// Exports hold the student's own data, so none is left on the phone once they sign out.
+const exportsFolder = () => new Directory(Paths.cache, 'exports');
+export function clearExports() {
+  try {
+    const folder = exportsFolder();
+    if (folder.exists) folder.delete();
+  } catch {
+    // Android clears the cache itself.
+  }
+}
+
 // Fetches a text file from the API and opens Android's share sheet, to save or send it.
 export async function shareDownload(path, name) {
   const res = await request('GET', path, undefined, { raw: true });
-  const file = new File(Paths.cache, name);
-  file.create({ overwrite: true });
+  // The previous file goes now rather than after sharing: the other app may still have been reading it.
+  clearExports();
+  const file = new File(exportsFolder(), name);
+  file.create({ intermediates: true, overwrite: true });
   await file.write(await res.text());
   await shareAsync(file.uri, { mimeType: 'text/csv', dialogTitle: name });
 }
