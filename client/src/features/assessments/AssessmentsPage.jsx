@@ -380,7 +380,7 @@ function Explain({ attemptId, answerId }) {
   const load = async () => {
     setState({ loading: true });
     try {
-      setState({ data: await api.post(`/assessments/session/${attemptId}/answers/${answerId}/explain`) });
+      setState({ data: await api.post(`/assessments/attempts/${attemptId}/answers/${answerId}/explain`) });
     } catch (error) {
       setState({ error });
     }
