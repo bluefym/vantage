@@ -12,23 +12,43 @@ const config = () => ({
   concurrency: Math.max(1, Number(process.env.OLLAMA_CONCURRENCY || 1)),
 });
 
+const { chatQuietMs } = require('../config/thresholds').lyra;
+
 const queues = { high: [], low: [] };
 let active = 0;
 
+// Cards and summaries wait until a chat has been quiet for a while. The model remembers one prompt at
+// a time, so a card written between two messages makes it read all of the student's data again.
+let quietUntil = 0;
+let resume = null;
+function chatActive() {
+  quietUntil = Date.now() + chatQuietMs;
+}
+function backgroundReady() {
+  const left = quietUntil - Date.now();
+  if (left <= 0) return true;
+  clearTimeout(resume);
+  resume = setTimeout(pump, left);
+  resume.unref?.();
+  return false;
+}
+
 function pump() {
   const { concurrency } = config();
-  while (active < concurrency && (queues.high.length || queues.low.length)) {
+  while (active < concurrency && (queues.high.length || (queues.low.length && backgroundReady()))) {
     const job = queues.high.shift() || queues.low.shift();
     if (job.signal?.aborted) {
       job.reject(job.signal.reason || new Error('aborted'));
       continue;
     }
     active++;
+    if (job.high) chatActive();
     job
       .run()
       .then(job.resolve, job.reject)
       .finally(() => {
         active--;
+        if (job.high) chatActive();
         pump();
       });
   }
@@ -36,21 +56,29 @@ function pump() {
 
 function schedule(run, { priority = 'low', signal } = {}) {
   return new Promise((resolve, reject) => {
-    queues[priority === 'high' ? 'high' : 'low'].push({ run, resolve, reject, signal });
+    const high = priority === 'high';
+    queues[high ? 'high' : 'low'].push({ run, resolve, reject, signal, high });
     pump();
   });
 }
 
 class LyraUnavailable extends Error {}
 
+// The prompt the model read last. Ollama keeps it in memory, so a prompt that starts the same way
+// is answered in seconds, while a new one has to be read from the beginning.
+const KEEP_MS = 15 * 60000;
+let lastRead = { prompt: '', at: 0 };
+const isLoaded = (messages) => Date.now() - lastRead.at < KEEP_MS && lastRead.prompt.startsWith(JSON.stringify(messages).slice(0, -1));
+
 /**
  * messages: [{ role: 'system'|'user'|'assistant', content }]
  * The timeout covers the generation itself, not time spent waiting in the queue.
  */
-async function chat(messages, { maxTokens = 220, temperature = 0.3, priority = 'low', signal } = {}) {
+async function chat(messages, { maxTokens = 220, temperature = 0.3, priority = 'low', signal, warming = false } = {}) {
   const cfg = config();
   return schedule(
     async () => {
+      if (warming && isLoaded(messages)) return '';
       const timeout = AbortSignal.timeout(priority === 'high' ? cfg.chatTimeoutMs : cfg.timeoutMs);
       const combined = signal ? AbortSignal.any([timeout, signal]) : timeout;
       let res;
@@ -73,6 +101,8 @@ async function chat(messages, { maxTokens = 220, temperature = 0.3, priority = '
       }
       if (!res.ok) throw new LyraUnavailable(`ollama ${res.status}`);
       const body = await res.json();
+      lastRead = { prompt: JSON.stringify(messages), at: Date.now() };
+      if (warming) return '';
       const text = body?.message?.content?.trim();
       if (!text) throw new LyraUnavailable('empty response');
       return text;
@@ -80,6 +110,9 @@ async function chat(messages, { maxTokens = 220, temperature = 0.3, priority = '
     { priority, signal },
   );
 }
+
+// Has the model read a prompt ahead of the question.
+const warm = (messages) => chat(messages, { maxTokens: 1, priority: 'high', warming: true });
 
 async function health() {
   const cfg = config();
@@ -96,4 +129,4 @@ async function health() {
   }
 }
 
-module.exports = { chat, health, LyraUnavailable, config };
+module.exports = { chat, warm, health, LyraUnavailable, config };

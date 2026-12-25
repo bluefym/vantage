@@ -60,6 +60,35 @@ async function recentSummaries(studentId) {
   );
 }
 
+// Everything the model reads before the question. It must come out the same in prepare and send,
+// or the model reads it all again.
+async function basePrompt(student, prior) {
+  const context = ctx.chatContext(await ctx.loadData(student));
+  const summaries = await recentSummaries(student.id);
+  const words = T.words[student.lyra_response_length] || T.words.short;
+  const messages = [
+    { role: 'system', content: style.systemPrompt({ mode: 'chat', words }) },
+    {
+      role: 'system',
+      content: `Student data (JSON). Use only these facts.\n${compact(context)}\n\nWeekly summaries, newest first:\n${
+        summaries.map((s) => `- ${new Date(s.week_start).toISOString().slice(0, 10)} ${s.section}: ${s.summary_text}`).join('\n') || '- none yet'
+      }`,
+    },
+    ...forModel(prior),
+  ];
+  return { messages, context, summaries, words };
+}
+
+// Called when the student opens the chat, so the first answer does not wait for all of that.
+async function prepare(student) {
+  try {
+    const { messages } = await basePrompt(student, await history(student.id, T.chatHistoryTurns));
+    await ollama.warm(messages);
+  } catch (err) {
+    console.warn('[lyra] chat was not prepared:', err.message);
+  }
+}
+
 async function send(student, message) {
   const text = String(message || '').trim();
   if (!text) throw badRequest('Type a message first.');
@@ -80,24 +109,14 @@ async function send(student, message) {
   const prior = await history(student.id, T.chatHistoryTurns);
   const studentMsg = await save(student.id, 'student', text, { moderation: verdict.level === 'mild' ? 'mild' : 'none' });
 
-  const data = await ctx.loadData(student);
-  const context = ctx.chatContext(data);
-  const summaries = await recentSummaries(student.id);
-  const words = T.words[student.lyra_response_length] || T.words.short;
+  const { messages: base, context, summaries, words } = await basePrompt(student, prior);
 
   let reply;
   let offline = false;
   try {
     const messages = [
-      { role: 'system', content: style.systemPrompt({ mode: 'chat', words }) },
-      {
-        role: 'system',
-        content: `Student data (JSON). Use only these facts.\n${compact(context)}\n\nWeekly summaries, newest first:\n${
-          summaries.map((s) => `- ${new Date(s.week_start).toISOString().slice(0, 10)} ${s.section}: ${s.summary_text}`).join('\n') || '- none yet'
-        }`,
-      },
+      ...base,
       ...(verdict.level === 'mild' ? [{ role: 'system', content: 'The student used mild language. Reply normally and do not repeat it.' }] : []),
-      ...forModel(prior),
       { role: 'user', content: text },
     ];
     reply = await ollama.chat(messages, { maxTokens: Math.round(words * 2.2), priority: 'high', temperature: 0.4 });
@@ -117,4 +136,4 @@ async function clear(studentId) {
   await query('DELETE FROM lyra_messages WHERE student_id = ?', [studentId]);
 }
 
-module.exports = { send, history, clear, STARTERS };
+module.exports = { send, prepare, history, clear, STARTERS };

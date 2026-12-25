@@ -36,6 +36,7 @@ router.get('/suggestions', async (req, res) => {
 router.get('/chat', async (req, res) => {
   const [messages, lock, level, health] = await Promise.all([chat.history(req.student.id), warnings.lockState(req.student.id), warnings.activeLevel(req.student.id), ollama.health()]);
   res.json({ messages, starters: chat.STARTERS, lock, warning_level: level, assistant_available: health.available });
+  if (health.available && !lock.locked) chat.prepare(req.student); // not awaited: the page does not wait for it
 });
 
 router.post('/chat', validate(z.object({ message: z.string() })), async (req, res) => {

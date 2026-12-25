@@ -176,6 +176,73 @@ describe('Lyra', () => {
     expect(seen[1].slice(2).map((m) => m.content)).toEqual(['second question', 'Your data is a good place to start.', 'third question']);
   });
 
+  test('opening the chat has the model read the data once, ahead of the question', async () => {
+    const c = await student();
+    const seen = [];
+    const model = http.createServer((req, res) => {
+      if (req.url === '/api/tags') return res.end(JSON.stringify({ models: [{ name: `${process.env.OLLAMA_MODEL || 'llama3.2'}:latest`.replace(/(:[^:]+):latest$/, '$1') }] }));
+      let body = '';
+      req.on('data', (d) => (body += d));
+      req.on('end', () => {
+        const { messages, options } = JSON.parse(body);
+        if (/Student data/.test(messages[1]?.content)) seen.push({ messages, limit: options.num_predict });
+        res.end(JSON.stringify({ message: { content: 'Your data is a good place to start.' } }));
+      });
+    });
+    await new Promise((r) => model.listen(0, '127.0.0.1', r));
+    const saved = process.env.OLLAMA_HOST;
+    process.env.OLLAMA_HOST = `http://127.0.0.1:${model.address().port}`;
+    const pause = () => new Promise((r) => setTimeout(r, 400));
+    try {
+      expect((await c.get('/lyra/chat')).body.assistant_available).toBe(true);
+      await pause();
+      await c.get('/lyra/chat');
+      await pause();
+      expect(seen.map((s) => s.limit)).toEqual([1]);
+      expect((await c.post('/lyra/chat', { message: 'hello there' })).body.messages[1].generated_offline).toBe(false);
+      expect(seen).toHaveLength(2);
+      expect(seen[1].messages.slice(0, -1)).toEqual(seen[0].messages);
+    } finally {
+      process.env.OLLAMA_HOST = saved;
+      model.closeAllConnections();
+      await new Promise((r) => model.close(r));
+    }
+  });
+
+  test('cards wait until a chat has gone quiet', async () => {
+    const ollama = require('../src/lyra/ollama');
+    const order = [];
+    const model = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (d) => (body += d));
+      req.on('end', () => {
+        order.push(JSON.parse(body).messages[0].content);
+        res.end(JSON.stringify({ message: { content: 'ok' } }));
+      });
+    });
+    await new Promise((r) => model.listen(0, '127.0.0.1', r));
+    const saved = process.env.OLLAMA_HOST;
+    process.env.OLLAMA_HOST = `http://127.0.0.1:${model.address().port}`;
+    const say = (content, priority) => ollama.chat([{ role: 'user', content }], { priority });
+    try {
+      await say('chat 1', 'high');
+      const card = say('card', 'low');
+      await new Promise((r) => setTimeout(r, 500));
+      await say('chat 2', 'high');
+      await card;
+      expect(order).toEqual(['chat 1', 'chat 2', 'card']);
+    } finally {
+      process.env.OLLAMA_HOST = saved;
+      model.closeAllConnections();
+      await new Promise((r) => model.close(r));
+    }
+  });
+
+  test('the style guide holds no figures the model could copy', () => {
+    const { STYLE_GUIDE } = require('../src/lyra/style');
+    expect(STYLE_GUIDE.replace(/^\d+\. /gm, '')).not.toMatch(/\d/);
+  });
+
   test('mild profanity gets a normal reply', async () => {
     const c = await student({ role: true });
     const r = await c.post('/lyra/chat', { message: 'damn, how is my attendance?' });

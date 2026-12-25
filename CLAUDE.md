@@ -106,7 +106,7 @@ Warnings never reference academic data or wellbeing.
 Word lists live in server/src/config/, not in code.
 Tone is gentle and affirmative, fixed across cards, chat, and summaries. Name strengths first, frame gaps as next steps, cite numbers from the student's data, and never invent figures.
 No diagnosis, no commentary on stress, anxiety, or wellbeing, and no alarm words such as "critical", "failing", or "danger".
-If Ollama is unavailable or times out, return the rule-based fallback with a "generated offline" flag. Cards must never be empty. The chat fallback answers by the topic of the question, and is never sent back to the model as chat history.
+If Ollama is unavailable or times out, return the rule-based fallback with a "generated offline" flag. Cards must never be empty. The chat fallback answers by the topic of the question, and is never sent back to the model as chat history. Opening the chat has the model read the student's data ahead of the question (prepare in chat.js), and cards and summaries wait until the chat has been quiet for a minute (ollama.js), because the model remembers one prompt at a time. Keep figures out of the examples in style-guide.md: the model copies them.
 Assessment rules
 30 questions per skill: 10 per difficulty level (1, 2, 3).
 Sessions are 5 to 10 questions, adaptive, with early stop once the estimate stabilises.

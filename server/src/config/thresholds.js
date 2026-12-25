@@ -61,6 +61,7 @@ module.exports = {
   lyra: {
     debounceMs: 2000,
     words: { short: 80, detailed: 180 },
+    chatQuietMs: process.env.NODE_ENV === 'test' ? 1000 : 60000, // cards and summaries wait this long after chat activity
     chatHistoryTurns: 6, // each message sent to the model makes the reply slower
     summaryWeeksInChat: 8,
     warningExpiryDays: 30,
