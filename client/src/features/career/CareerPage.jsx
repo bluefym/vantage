@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { api } from '@/lib/api/client';
 import { useApi, useDataChanged, CAREER_SECTIONS } from '@/lib/api/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { LEVELS, date, humanise, isoDate, num, statusOf } from '@/lib/format';
+import { LEVELS, date, humanise, num, statusOf } from '@/lib/format';
+import { EVIDENCE, READINESS_PARTS, evidenceForm } from '@shared/career';
 import { HoldConfirm } from '@/components/app/HoldConfirm';
 import { Badge, Button, Card, Empty, ErrorNote, Input, LinkButton, Loading, Meter, Modal, PageHeader, Select, Tabs, Textarea, useToast } from '@/components/app/kit';
 import { GapChart, TrendChart } from '@/components/app/charts';
@@ -12,14 +13,6 @@ import { MetricCard } from '@/components/app/MetricCard';
 import { toStatus } from '@/components/app/StatusBadge';
 import { RolePicker } from '@/features/onboarding/CareerOnboarding';
 import { TopFactors } from '@/features/dashboard/DashboardPage';
-
-const COMPONENTS = [
-  ['coverage', 'Required skills covered', 30],
-  ['assessments', 'Assessment average', 30],
-  ['projects', 'Projects', 15],
-  ['certifications', 'Certifications', 10],
-  ['internships', 'Internships', 15],
-];
 
 function SkillRow({ s, extra, onLevel, onRemove }) {
   const tone = s.met ? 'ok' : s.assessed ? 'watch' : 'neutral';
@@ -135,52 +128,10 @@ export function AddExtraSkill({ open, onClose, onAdded }) {
 
 // ---- Evidence --------------------------------------------------------------------------------
 
-const EVIDENCE = {
-  projects: {
-    label: 'Projects',
-    item: 'project',
-    blank: { title: '', description: '', url: '', started_on: '', completed_on: '' },
-    fields: [
-      ['title', 'Title'],
-      ['url', 'Link', 'url', 'Optional'],
-      ['started_on', 'Started', 'date'],
-      ['completed_on', 'Completed', 'date', 'Leave blank if ongoing'],
-      ['description', 'What you built', 'textarea'],
-    ],
-    line: (p) => [p.title, p.completed_on ? `Completed ${date(p.completed_on)}` : 'In progress'],
-  },
-  certifications: {
-    label: 'Certifications',
-    item: 'certification',
-    blank: { name: '', issuer: '', issued_on: '', expires_on: '', credential_url: '' },
-    fields: [
-      ['name', 'Name'],
-      ['issuer', 'Issuer'],
-      ['issued_on', 'Issued', 'date'],
-      ['expires_on', 'Expires', 'date', 'Optional'],
-      ['credential_url', 'Credential link', 'url', 'Optional'],
-    ],
-    line: (c) => [c.name, `${c.issuer}${c.issued_on ? ` · ${date(c.issued_on)}` : ''}`],
-  },
-  internships: {
-    label: 'Internships',
-    item: 'internship',
-    blank: { organisation: '', role_title: '', start_date: '', end_date: '', description: '' },
-    fields: [
-      ['organisation', 'Organisation'],
-      ['role_title', 'Role'],
-      ['start_date', 'Start', 'date'],
-      ['end_date', 'End', 'date', 'Leave blank if ongoing'],
-      ['description', 'What you worked on', 'textarea'],
-    ],
-    line: (i) => [`${i.role_title}, ${i.organisation}`, `${date(i.start_date)} to ${i.end_date ? date(i.end_date) : 'present'}`],
-  },
-};
-
 function EvidenceForm({ kind, item, open, onClose, onSaved }) {
   const def = EVIDENCE[kind];
   const toast = useToast();
-  const initial = item ? Object.fromEntries(Object.keys(def.blank).map((k) => [k, def.fields.find((f) => f[0] === k)?.[2] === 'date' ? isoDate(item[k]) : item[k] ?? ''])) : def.blank;
+  const initial = evidenceForm(kind, item);
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState(null);
@@ -378,7 +329,7 @@ export default function Career() {
           </MetricCard>
           <Card title="What makes up your score">
             <ul className="grid gap-3">
-              {COMPONENTS.map(([k, label, weight]) => (
+              {READINESS_PARTS.map(([k, label, weight]) => (
                 <li key={k}>
                   <div className="mb-1 flex justify-between text-xs">
                     <span>

@@ -151,7 +151,7 @@ export function ImportScreen() {
           tone="ok"
           title={`${done.inserted} records saved`}
           action={
-            <Button variant="secondary" onPress={() => router.navigate('/academic')}>
+            <Button variant="secondary" onPress={() => router.dismissTo('/academic')}>
               View academic
             </Button>
           }

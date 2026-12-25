@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Pencil, Trash2 } from 'lucide-react-native';
@@ -15,6 +15,7 @@ import { Button, Card, EmptyState, ErrorNote, Grid, IconButton, Loading, PageInt
 import { RECORD_SECTIONS, useApi, useApiMutation } from '@/lib/queries';
 import { api } from '@/lib/session';
 import { toast } from '@/lib/toast';
+import { useSectionScroll } from '@/lib/useSectionScroll';
 import { RecordForm } from './RecordForm';
 
 const FILTERS = [{ value: 'all', label: 'All' }, ...Object.entries(RECORD_TYPES).map(([value, label]) => ({ value, label }))];
@@ -42,28 +43,6 @@ function RecordRow({ r, showType, onEdit, onDelete }) {
       <HoldConfirm icon={Trash2} accessibilityLabel={`Delete ${name}`} onHold={() => onDelete(r)} hint="Press and hold to delete this record." style={styles.delete} />
     </View>
   );
-}
-
-// Scrolls to the section a link asked for. Charts and cards above it are still settling when the
-// page opens, so it follows the section until the student scrolls.
-function useSectionScroll(section, onHandled) {
-  const scrollRef = useRef(null);
-  const places = useRef({});
-  const target = useRef(null);
-  const go = useCallback((id) => {
-    if (places.current[id] != null) scrollRef.current?.scrollTo({ y: Math.max(0, places.current[id] - 12), animated: false });
-  }, []);
-  useEffect(() => {
-    if (!section) return;
-    target.current = section;
-    go(section);
-    onHandled();
-  }, [section, go, onHandled]);
-  const placeOf = (id) => (e) => {
-    places.current[id] = e.nativeEvent.layout.y;
-    if (target.current === id) go(id);
-  };
-  return { placeOf, scrollProps: { scrollRef, onScrollBeginDrag: () => (target.current = null) } };
 }
 
 export function AcademicScreen() {

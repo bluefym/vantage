@@ -9,19 +9,12 @@ import { useApi, useDataChanged, CAREER_SECTIONS } from '@/lib/api/queries';
 import { useSearch, useRouter } from '@/routes/hooks';
 import { Link } from 'react-router-dom';
 import { date, humanise, num, relative } from '@/lib/format';
+import { DIFFICULTY, STOP_REASON } from '@shared/assessments';
 import { HoldConfirm } from '@/components/app/HoldConfirm';
 import { AlertBox, Badge, Button, Card, Empty, ErrorNote, LinkButton, Loading, Meter, Modal, PageHeader, Spinner, Textarea, cx, useToast } from '@/components/app/kit';
 import { TrendChart } from '@/components/app/charts';
 import LyraCard from '@/components/app/LyraCard';
 import { PracticePanel } from '@/features/recommendations/PracticePanel';
-
-const DIFFICULTY = { 1: 'Foundational', 2: 'Intermediate', 3: 'Advanced' };
-const STOP_REASON = {
-  stable: 'Your estimate settled, so the session ended early.',
-  max_questions: 'You reached the question limit.',
-  student_finished: 'You finished the session.',
-  bank_exhausted: 'You answered every available question.',
-};
 
 // ---- Retake modal: shown on retakes only ----------------------------------------------------
 
