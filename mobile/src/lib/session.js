@@ -69,7 +69,7 @@ const http = createHttp({
   },
 });
 
-export const { refreshSession } = http;
+export const { refreshSession, request } = http;
 export const api = createApi(http.request);
 
 // Called when the server ends the session, for example after a password reset.

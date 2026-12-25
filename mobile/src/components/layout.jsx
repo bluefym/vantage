@@ -1,4 +1,5 @@
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Moon, Sun } from 'lucide-react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,13 +30,25 @@ export function ThemeToggle({ persist = true }) {
   );
 }
 
-// A scrolling page. `top` and `bottom` leave room for the status and gesture bars when no header or tab bar does.
-export function Screen({ children, top = false, bottom = false }) {
+// A scrolling page. Pages with server data pass `onRefresh` for pull to refresh. `top` and `bottom` leave room for the status and gesture bars when no header or tab bar does.
+export function Screen({ children, top = false, bottom = false, scrollRef, onRefresh, ...props }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: colors.background }]}>
       <ScrollView
+        {...props}
+        ref={scrollRef}
+        refreshControl={onRefresh && <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.foreground]} progressBackgroundColor={colors.card} />}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.page, { paddingTop: 16 + (top ? insets.top : 0), paddingBottom: 32 + (bottom ? insets.bottom : 0) }]}
       >

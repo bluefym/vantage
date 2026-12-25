@@ -8,18 +8,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLyraSuggestion } from '@/lib/api/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/utils';
+import { lyraStateOf } from '@shared/lyra';
 
+export { lyraStateOf };
 export const LYRA_STATES = ['loading', 'ready', 'offline', 'missing-data', 'locked'];
-
-// Derives the card state from the API response. "loading" keeps the previous text visible.
-export function lyraStateOf(query) {
-  const card = query.data?.suggestion;
-  if (!card) return 'loading';
-  if (card.status === 'regenerating' || (query.isFetching && !query.isPending)) return 'loading';
-  if (card.data_missing) return 'missing-data';
-  if (card.generated_offline) return 'offline';
-  return 'ready';
-}
 
 /**
  * "Lyra's suggestion". Presentational: pass `state` and `card` directly.

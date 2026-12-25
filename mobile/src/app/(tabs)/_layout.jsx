@@ -21,8 +21,8 @@ export default function TabsLayout() {
           tabBarLabelStyle: { fontFamily: 'Inter_500Medium', fontSize: 11 },
         }}
       >
-        {TABS.map(({ name, label, title, icon: Icon }) => (
-          <Tabs.Screen key={name} name={name} options={{ title, tabBarLabel: label, headerShown: name !== '(more)', tabBarIcon: ({ color }) => <Icon size={22} color={color} /> }} />
+        {TABS.map(({ name, label, title, icon: Icon, stack }) => (
+          <Tabs.Screen key={name} name={name} options={{ title, tabBarLabel: label, headerShown: !stack, tabBarIcon: ({ color }) => <Icon size={22} color={color} /> }} />
         ))}
       </Tabs>
     </CareerGate>

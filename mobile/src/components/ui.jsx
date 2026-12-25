@@ -1,6 +1,7 @@
 // The basic pieces every screen uses. Colours come from the theme; weights are 400 and 500 only.
+import { Children, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { AlertTriangle, Check, CheckCircle2, Eye, GitCompareArrows, Info } from 'lucide-react-native';
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, Eye, GitCompareArrows, Info } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 
 const SIZES = { xs: 12, sm: 14, base: 16, lg: 18, title: 24, metric: 36 };
@@ -69,6 +70,29 @@ export function Button({ children, onPress, variant = 'primary', icon: Icon, loa
   );
 }
 
+// Icon only. The label is what TalkBack reads.
+export function IconButton({ icon: Icon, label, onPress, style, ...props }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...props} style={({ pressed }) => [styles.iconButton, pressed && { backgroundColor: colors.accent }, style]}>
+      <Icon size={18} color={colors.foreground} />
+    </Pressable>
+  );
+}
+
+// A quiet link to another page, aligned with the text around it.
+export function TextLink({ children, onPress, ...props }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} {...props} style={({ pressed }) => [styles.textLink, { opacity: pressed ? 0.6 : 1 }]}>
+      <Txt size="sm" medium style={styles.shrink}>
+        {children}
+      </Txt>
+      <ArrowRight size={14} color={colors.foreground} />
+    </Pressable>
+  );
+}
+
 // ---- Layout ---------------------------------------------------------------------------------
 
 // Solid card. A header action sits under the title, as it does on the web at phone width.
@@ -92,6 +116,39 @@ export function Card({ title, subtitle, action, children, style, ...props }) {
         </View>
       )}
       {children}
+    </View>
+  );
+}
+
+// Two columns of figures.
+export function Grid({ children }) {
+  return (
+    <View style={styles.grid}>
+      {Children.toArray(children).map((c) => (
+        <View key={c.key} style={styles.cell}>
+          {c}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// A list with a thin line between its rows. Long ones open 20 rows at a time, so phones stay smooth.
+export function Rows({ items, render, keyOf = (item) => item.id, step = 20 }) {
+  const { colors } = useTheme();
+  const [limit, setLimit] = useState(step);
+  return (
+    <View>
+      {items.slice(0, limit).map((item, i) => (
+        <View key={keyOf(item, i)} style={[styles.listRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
+          {render(item, i)}
+        </View>
+      ))}
+      {items.length > limit && (
+        <Button variant="secondary" onPress={() => setLimit(limit + step)}>
+          Show more ({items.length - limit} left)
+        </Button>
+      )}
     </View>
   );
 }
@@ -255,4 +312,10 @@ const styles = StyleSheet.create({
   saved: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   meter: { height: 6, borderRadius: 3, overflow: 'hidden' },
   stack: { gap: 4 },
+  shrink: { flexShrink: 1 },
+  iconButton: { width: 48, height: 48, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  textLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  cell: { flexBasis: '40%', flexGrow: 1 },
+  listRow: { paddingVertical: 12 },
 });

@@ -45,6 +45,22 @@ export function date(v, opts = { day: 'numeric', month: 'short', year: 'numeric'
   return Number.isNaN(d.getTime()) ? '–' : d.toLocaleDateString('en-GB', opts);
 }
 
+// Academic sections as they read inside a sentence.
+export const MISSING_SECTIONS = {
+  attendance: 'attendance',
+  internal_marks: 'internal marks',
+  assignments: 'assignments',
+  lab_performance: 'lab results',
+  semester_results: 'semester results',
+};
+
+// A change, always with its sign.
+export function signed(v, unit = '') {
+  if (v == null) return '–';
+  const n = Number(v);
+  return `${n > 0 ? '+' : ''}${num(n, 1)}${unit}`;
+}
+
 export function relative(v) {
   if (!v) return '';
   const diff = (Date.now() - new Date(v).getTime()) / 1000;

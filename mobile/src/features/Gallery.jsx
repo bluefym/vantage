@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import { Pencil, Trash2 } from 'lucide-react-native';
 import { date } from '@shared/format';
 import { useSaveState } from '@shared/useSaveState';
 import { GapChart, HBarChart, TrendChart } from '@/components/charts';
@@ -8,7 +9,7 @@ import { HoldConfirm } from '@/components/HoldConfirm';
 import { Screen } from '@/components/layout';
 import { Sheet } from '@/components/Sheet';
 import { Badge, MetricCard, PricingBadge, ProjectStatusBadge } from '@/components/status';
-import { AlertBox, Button, Card, EmptyState, Meter, SaveStatus, Skeleton, Stat } from '@/components/ui';
+import { AlertBox, Button, Card, EmptyState, Grid, IconButton, Meter, Rows, SaveStatus, Skeleton, Stat, TextLink } from '@/components/ui';
 import { toast } from '@/lib/toast';
 
 // Every kit piece on one page, for checking on a phone. Development builds only.
@@ -42,6 +43,9 @@ export function Gallery() {
               <HoldConfirm tone="neutral" doneLabel="Saved" onHold={() => {}}>
                 Leave
               </HoldConfirm>
+              <IconButton icon={Pencil} label="Edit" onPress={() => toast('Edit')} />
+              <HoldConfirm icon={Trash2} accessibilityLabel="Delete" onHold={() => {}} />
+              <TextLink onPress={() => toast('Link')}>Text link</TextLink>
             </View>
           </Card>
           <Card title="Fields">
@@ -89,7 +93,10 @@ export function Gallery() {
           </View>
           <MetricCard label="Career readiness" value="64" unit="of 100" status="watch" trend="up" hint="4 points since last week" />
           <Card title="Figures">
-            <Stat label="Attendance" value="76%" hint="Target 75%" />
+            <Grid>
+              <Stat label="Attendance" value="76%" hint="Target 75%" />
+              <Stat label="CGPA" value="7.90" />
+            </Grid>
             <Meter label="Attendance" value={76} />
             <Meter label="Internal marks" value={48} tone="risk" />
             <Skeleton height={20} width="60%" />
@@ -99,6 +106,9 @@ export function Gallery() {
               A short explanation with a next step.
             </AlertBox>
           ))}
+          <Card title="Long list">
+            <Rows items={Array.from({ length: 12 }, (_, i) => `Row ${i + 1}`)} keyOf={(x) => x} step={5} render={(x) => <Button variant="link">{x}</Button>} />
+          </Card>
           <EmptyState title="Choose a career to begin" action={<Button>Choose a career</Button>}>
             Your target career sets the skills you see here.
           </EmptyState>

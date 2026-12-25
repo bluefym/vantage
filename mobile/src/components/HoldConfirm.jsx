@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Easing, Pressable, StyleSheet } from 'react-native';
+import { Check } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 import { toast } from '@/lib/toast';
 import { Txt } from './ui';
@@ -8,7 +9,7 @@ const TAP_MS = 250;
 const RESET_MS = 1500;
 
 // Press and hold in place of a confirmation pop-up. A quick tap explains what to do instead of
-// acting. TalkBack users get a Confirm entry in the actions menu, since holding is awkward there.
+// acting. Without children it is an icon button and needs an accessibilityLabel. TalkBack users get a Confirm entry in the actions menu, since holding is awkward there.
 export function HoldConfirm({ children, doneLabel = 'Done', onHold, tone = 'danger', icon: Icon, disabled = false, busy = false, holdTime = 1500, hint = 'Press and hold to confirm.', style, accessibilityLabel }) {
   const { colors } = useTheme();
   const [done, setDone] = useState(false);
@@ -90,10 +91,12 @@ export function HoldConfirm({ children, doneLabel = 'Done', onHold, tone = 'dang
       style={[styles.button, { backgroundColor: danger ? colors.primary : colors.secondary, borderColor: danger ? colors.primary : colors.border, opacity: off ? 0.5 : 1 }, style]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, styles.fill, { backgroundColor: danger ? colors.mutedForeground : colors.chart3, transform: [{ scaleX: progress }] }]} />
-      {Icon && !done && <Icon size={16} color={text} />}
-      <Txt size="sm" medium color={text} style={styles.text}>
-        {done ? doneLabel : children}
-      </Txt>
+      {done && !children ? <Check size={16} color={text} /> : Icon && !done && <Icon size={16} color={text} />}
+      {children && (
+        <Txt size="sm" medium color={text} style={styles.text}>
+          {done ? doneLabel : children}
+        </Txt>
+      )}
     </Pressable>
   );
 }

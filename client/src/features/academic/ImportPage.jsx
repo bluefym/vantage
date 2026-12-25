@@ -5,20 +5,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input as FileInput } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RECORD_TYPES, date, humanise, num } from '@/lib/format';
+import { IMPORT_FIELDS, previewValue } from '@shared/records';
 import { AlertBox, Button, Card, Empty, ErrorNote, LinkButton, PageHeader, Select, useToast } from '@/components/app/kit';
-
-const FIELD_LABELS = {
-  record_type: 'Record type',
-  semester: 'Semester',
-  subject: 'Subject',
-  title: 'Title',
-  value: 'Value or score',
-  max_value: 'Maximum',
-  sgpa: 'SGPA',
-  cgpa: 'CGPA',
-  completed: 'Submitted',
-  recorded_on: 'Date',
-};
 
 function Steps({ step }) {
   const names = ['Upload', 'Map columns', 'Review and save'];
@@ -191,8 +179,8 @@ export default function Import() {
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Object.keys(FIELD_LABELS).map((field) => (
-              <Select key={field} label={FIELD_LABELS[field]} value={columns[field] || ''} error={mappingErrors[field]} onChange={(e) => setColumns((c) => ({ ...c, [field]: e.target.value || null }))}>
+            {Object.keys(IMPORT_FIELDS).map((field) => (
+              <Select key={field} label={IMPORT_FIELDS[field]} value={columns[field] || ''} error={mappingErrors[field]} onChange={(e) => setColumns((c) => ({ ...c, [field]: e.target.value || null }))}>
                 <option value="">Not in file</option>
                 {headers.map((h) => (
                   <option key={h} value={h}>
@@ -239,7 +227,7 @@ export default function Import() {
                       <TableCell>{RECORD_TYPES[p.record.record_type]}</TableCell>
                       <TableCell className="tabular-nums">{p.record.semester}</TableCell>
                       <TableCell>{[p.record.subject, p.record.title].filter(Boolean).join(' · ') || '–'}</TableCell>
-                      <TableCell className="tabular-nums">{p.record.record_type === 'semester_result' ? `${num(p.record.sgpa, 2)} / ${num(p.record.cgpa, 2)}` : p.record.max_value ? `${num(p.record.value, 1)} / ${num(p.record.max_value, 1)}` : num(p.record.value, 1)}</TableCell>
+                      <TableCell className="tabular-nums">{previewValue(p.record)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -266,7 +254,7 @@ export default function Import() {
                     {job.errors.map((e, i) => (
                       <TableRow key={i}>
                         <TableCell className="tabular-nums">{e.row}</TableCell>
-                        <TableCell>{FIELD_LABELS[e.field] || humanise(e.field)}</TableCell>
+                        <TableCell>{IMPORT_FIELDS[e.field] || humanise(e.field)}</TableCell>
                         <TableCell className="whitespace-normal">{e.message}</TableCell>
                         <TableCell className="max-w-40 truncate text-muted-foreground">{e.value != null && e.value !== '' ? String(e.value) : '–'}</TableCell>
                       </TableRow>

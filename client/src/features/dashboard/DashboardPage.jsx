@@ -1,25 +1,11 @@
 import { useApi } from '@/lib/api/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Link } from 'react-router-dom';
-import { date, featureLabel, num, pct, relative, statusOf } from '@/lib/format';
+import { date, MISSING_SECTIONS, featureLabel, num, pct, relative, signed, statusOf } from '@/lib/format';
 import { StatusBadge } from '@/components/app/StatusBadge';
 import { AlertBox, Badge, LinkButton, Card, Empty, ErrorNote, Loading, Meter, PageHeader, Stat } from '@/components/app/kit';
 import ActionList from '@/features/dashboard/ActionList';
 import LyraCard from '@/components/app/LyraCard';
-
-const MISSING = {
-  attendance: 'attendance',
-  internal_marks: 'internal marks',
-  assignments: 'assignments',
-  lab_performance: 'lab results',
-  semester_results: 'semester results',
-};
-
-function signed(v, unit = '') {
-  if (v == null) return '–';
-  const n = Number(v);
-  return `${n > 0 ? '+' : ''}${num(n, 1)}${unit}`;
-}
 
 export function TopFactors({ items, limit = 3 }) {
   const list = (items || []).filter((f) => f.feature !== 'points').slice(0, limit);
@@ -94,7 +80,7 @@ export default function Dashboard() {
           )}
           {a.status && a.missing?.length > 0 && (
             <p className="mt-4 text-xs text-muted-foreground">
-              Adding {a.missing.map((m) => MISSING[m] || m).join(', ')} will sharpen this status.
+              Adding {a.missing.map((m) => MISSING_SECTIONS[m] || m).join(', ')} will sharpen this status.
             </p>
           )}
           <Link to="/academic" className="mt-4 inline-block text-sm font-medium underline-offset-4 hover:underline">

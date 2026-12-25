@@ -6,7 +6,8 @@ import { api } from '@/lib/api/client';
 import { useApi, useApiMutation, RECORD_SECTIONS } from '@/lib/api/queries';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useRouter, useSearch } from '@/routes/hooks';
-import { RECORD_TYPES, date, isoDate, num, pct, statusOf } from '@/lib/format';
+import { RECORD_TYPES, date, num, pct, statusOf } from '@/lib/format';
+import { describeRecord, fromRecord, newRecord, recordName, recordPayload, recordTitle } from '@shared/records';
 import { recordSchema } from '@/lib/validation/schemas';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Checkbox as UICheckbox } from '@/components/ui/checkbox';
@@ -20,43 +21,17 @@ import { HBarChart, TrendChart } from '@/components/app/charts';
 import LyraCard from '@/components/app/LyraCard';
 import { TopFactors } from '@/features/dashboard/DashboardPage';
 
-const BLANK = { semester: '', subject: '', title: '', value: '', max_value: '', sgpa: '', cgpa: '', completed: true, recorded_on: '' };
-
-function fromRecord(r) {
-  return {
-    record_type: r.record_type,
-    semester: String(r.semester ?? ''),
-    subject: r.subject ?? '',
-    title: r.title ?? '',
-    value: r.value == null ? '' : String(r.value),
-    max_value: r.max_value == null ? '' : String(r.max_value),
-    sgpa: r.sgpa == null ? '' : String(r.sgpa),
-    cgpa: r.cgpa == null ? '' : String(r.cgpa),
-    completed: r.details?.completed ?? true,
-    recorded_on: isoDate(r.recorded_on),
-  };
-}
-
-function payload(f) {
-  const type = f.record_type;
-  const body = { record_type: type, semester: f.semester, recorded_on: f.recorded_on || undefined };
-  if (type === 'semester_result') return { ...body, sgpa: f.sgpa, cgpa: f.cgpa };
-  if (type === 'attendance') return { ...body, subject: f.subject || null, value: f.value };
-  if (type === 'engagement') return { ...body, title: f.title || null, value: f.value };
-  return { ...body, subject: f.subject, title: f.title || null, value: f.value, max_value: f.max_value === '' ? 100 : f.max_value, ...(type === 'assignment' ? { completed: f.completed } : {}) };
-}
-
 // Manual entry and edit, in a dialog. Saving refreshes the section's Lyra card (debounced).
 export function RecordForm({ open, onClose, record, initialType = 'attendance', defaultSemester }) {
   const toast = useToast();
   const [error, setError] = useState(null);
-  const initial = record ? fromRecord(record) : { ...BLANK, record_type: initialType, semester: defaultSemester ? String(defaultSemester) : '' };
+  const initial = record ? fromRecord(record) : newRecord(initialType, defaultSemester);
   const form = useForm({ resolver: zodResolver(recordSchema), defaultValues: initial });
   const type = useWatch({ control: form.control, name: 'record_type' });
 
   useEffect(() => {
     if (!open) return;
-    form.reset(record ? fromRecord(record) : { ...BLANK, record_type: initialType, semester: defaultSemester ? String(defaultSemester) : '' });
+    form.reset(record ? fromRecord(record) : newRecord(initialType, defaultSemester));
     setError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, record, initialType, defaultSemester]);
@@ -69,7 +44,7 @@ export function RecordForm({ open, onClose, record, initialType = 'attendance', 
   const submit = form.handleSubmit(async (values) => {
     setError(null);
     try {
-      await save.mutateAsync(payload(values));
+      await save.mutateAsync(recordPayload(values));
       toast(record ? 'Record updated.' : 'Record added.', { tone: 'ok' });
       onClose();
     } catch (err) {
@@ -158,16 +133,6 @@ export function RecordForm({ open, onClose, record, initialType = 'attendance', 
   );
 }
 
-function describe(r) {
-  if (r.record_type === 'semester_result') return `SGPA ${num(r.sgpa, 2)} · CGPA ${num(r.cgpa, 2)}`;
-  if (r.record_type === 'attendance' || r.record_type === 'engagement') return pct(r.value, 1);
-  const extra = r.record_type === 'assignment' && r.details?.completed === false ? ' · not submitted' : '';
-  return `${num(r.value, 1)} / ${num(r.max_value, 1)}${extra}`;
-}
-
-const recordName = (r) => `${RECORD_TYPES[r.record_type]}, semester ${r.semester}${r.subject ? `, ${r.subject}` : ''}`;
-const recordTitle = (r) => [r.subject, r.title].filter(Boolean).join(' · ');
-
 function RecordActions({ r, onEdit, onDelete }) {
   const name = recordName(r);
   return (
@@ -194,7 +159,7 @@ function RecordsList({ records, onEdit, onDelete, showType }) {
           <li key={r.id} className="flex items-center gap-3 py-3">
             <div className="min-w-0 flex-1 text-sm">
               <p className="font-medium break-words">{title || type}</p>
-              <p className="tabular-nums">{describe(r)}</p>
+              <p className="tabular-nums">{describeRecord(r)}</p>
               <p className="text-xs text-muted-foreground tabular-nums">
                 {showType && title ? `${type} · ` : ''}Sem {r.semester} · {date(r.recorded_on || r.created_at)}
               </p>
@@ -235,7 +200,7 @@ function RecordsTable({ records, onEdit, onDelete, showType = true, empty, compa
               {showType && <TableCell>{RECORD_TYPES[r.record_type]}</TableCell>}
               <TableCell className="tabular-nums">{r.semester}</TableCell>
               <TableCell className="max-w-40 truncate sm:max-w-56" title={title || undefined}>{title || '–'}</TableCell>
-              <TableCell className="tabular-nums">{describe(r)}</TableCell>
+              <TableCell className="tabular-nums">{describeRecord(r)}</TableCell>
               <TableCell className="text-muted-foreground tabular-nums">{date(r.recorded_on || r.created_at)}</TableCell>
               <TableCell className="text-right whitespace-nowrap">
                 <RecordActions r={r} onEdit={onEdit} onDelete={onDelete} />
