@@ -3,6 +3,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHttp } from '@shared/api/http';
 import * as tokens from '@shared/tokens';
+import { changePassword, setToken } from './api/client';
 
 describe('shared colour tokens', () => {
   const css = fs.readFileSync(path.resolve(import.meta.dirname, '../index.css'), 'utf8').replace(/\r\n/g, '\n');
@@ -53,5 +54,25 @@ describe('shared API client', () => {
     const down = setup(() => reply(503, { error: 'Busy' }));
     expect((await down.http.refreshSession()).status).toBe('unavailable');
     expect(down.session.clear).not.toHaveBeenCalled();
+  });
+
+  it('changes the password after the access token has expired', async () => {
+    const { fetch } = setup((url, init) => {
+      if (url === '/api/auth/refresh') return reply(200, { access_token: 'new' });
+      return init.headers.Authorization === 'Bearer new' ? reply(200, { message: 'Password updated.' }) : reply(401, { error: 'Expired' });
+    });
+    setToken('old');
+    expect(await changePassword({ password: 'x' })).toEqual({ message: 'Password updated.' });
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/auth/password', '/api/auth/refresh', '/api/auth/password']);
+  });
+
+  it('reports a wrong current password, or an ended session, without trying again', async () => {
+    const wrong = setup(() => reply(400, { error: 'Check the highlighted fields.', fields: { current_password: 'Current password is incorrect.' } }));
+    await expect(changePassword({})).rejects.toMatchObject({ status: 400, fields: { current_password: 'Current password is incorrect.' } });
+    expect(wrong.fetch).toHaveBeenCalledTimes(1);
+
+    const ended = setup(() => reply(401, { error: 'Ended' }));
+    await expect(changePassword({})).rejects.toMatchObject({ status: 401 });
+    expect(ended.fetch).toHaveBeenCalledTimes(2);
   });
 });

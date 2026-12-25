@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { api } from '@/lib/api/client';
+import { api, changePassword } from '@/lib/api/client';
 import { useApi, useApiMutation, CAREER_SECTIONS } from '@/lib/api/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useTheme } from '@/lib/theme/ThemeProvider';
@@ -67,7 +67,7 @@ function Password() {
   const submit = form.handleSubmit((values) =>
     save
       .run(async () => {
-        await api.post('/auth/password', values);
+        await changePassword(values);
         form.reset(blank);
       })
       .catch((err) => applyServerErrors(form, err)),

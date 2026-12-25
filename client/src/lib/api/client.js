@@ -30,6 +30,18 @@ export async function request(method, path, body, options = {}) {
   return http.request(method, path, body, options);
 }
 
+// The shared client does not retry /auth/ calls, because a 401 from sign-in is an answer, not an
+// expired token. Here a 401 only means expired: a wrong current password is a 400.
+export async function changePassword(values) {
+  const send = () => request('POST', '/auth/password', values);
+  try {
+    return await send();
+  } catch (err) {
+    if (err.status !== 401 || !(await refresh())) throw err;
+    return send();
+  }
+}
+
 export const api = {
   ...createApi(request),
   async download(p, fallbackName) {
