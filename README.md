@@ -9,6 +9,7 @@ For a step-by-step setup guide, see [RUNNING_LOCALLY.md](RUNNING_LOCALLY.md).
 | Folder | Contents |
 | --- | --- |
 | `client/` | React + Vite + Tailwind + Recharts web app |
+| `shared/` | Logic with no UI, used by the web and Android apps |
 | `server/` | Express API (auth, academic, imports, career, assessments, Lyra, settings) |
 | `db/` | MySQL migrations and seeds |
 | `ml/` | FastAPI scikit-learn service, training script, versioned model artifacts |

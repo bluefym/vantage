@@ -6,6 +6,7 @@ WORKDIR /app/client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY client/ ./
+COPY shared/ /app/shared/
 RUN npm run build
 
 FROM node:22-bookworm-slim AS deps

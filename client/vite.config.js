@@ -5,6 +5,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+// Logic shared with the Android app.
+const shared = path.resolve(import.meta.dirname, '../shared');
+
 // Writes .br and .gz copies beside the built files, for server/src/lib/compress.js to serve.
 function precompress() {
   let outDir;
@@ -30,8 +33,13 @@ function precompress() {
 export default defineConfig(({ mode }) => ({
   define: mode === 'mock' ? { 'import.meta.env.VITE_MOCK': JSON.stringify('1') } : {},
   plugins: [react(), tailwindcss(), ...(mode === 'mock' ? [] : [precompress()])],
-  resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
+  resolve: {
+    alias: { '@': path.resolve(import.meta.dirname, './src'), '@shared': shared },
+    // shared/ has no node_modules: its packages always come from this app.
+    dedupe: ['react', 'react-dom', '@tanstack/react-query', 'zod'],
+  },
   server: {
+    fs: { allow: [import.meta.dirname, shared] },
     port: 5173,
     proxy: { '/api': { target: process.env.VITE_API_PROXY || 'http://localhost:4000', changeOrigin: true } },
   },
