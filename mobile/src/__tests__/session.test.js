@@ -56,6 +56,20 @@ test('a refused refresh signs out; an unreachable server does not', async () => 
   await expect(offline.api.get('/me')).rejects.toThrow("Can't reach Vantage");
 });
 
+test('a password change sends the newest refresh token, and nothing when the server is unreachable', async () => {
+  const s = start({ stored: 'r1', answer: async (url) => (url.endsWith('/auth/refresh') ? reply(200, { access_token: 'a2', refresh_token: 'r2' }) : reply(200, { message: 'Password updated.' })) });
+  await s.changePassword({ current_password: 'old', password: 'new' });
+  const [url, init] = global.fetch.mock.calls.at(-1);
+  expect(url).toBe('http://10.0.0.5:4000/api/auth/password');
+  expect(init.headers.Authorization).toBe('Bearer a2');
+  expect(JSON.parse(init.body)).toEqual({ current_password: 'old', password: 'new', refresh_token: 'r2' });
+  expect(SecureStore.__store.get(KEY)).toBe('r2');
+
+  const offline = start({ stored: 'r1', answer: () => Promise.reject(new TypeError('Network request failed')) });
+  await expect(offline.changePassword({})).rejects.toThrow("Can't reach Vantage");
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
 test('signing out during a refresh does not bring the session back', async () => {
   let release;
   const s = start({

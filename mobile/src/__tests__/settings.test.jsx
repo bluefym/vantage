@@ -143,6 +143,7 @@ test('account and password: server errors land on their fields, and saves clear 
   await type('Current password', 'old password');
   await press('button', 'Update password');
   await waitFor(() => expect(screen.getByLabelText('New password').props.value).toBe(''));
+  expect(calls.at(-1)).toEqual(['POST', '/auth/password', { current_password: 'old password', password: 'new password', confirm_password: 'new password', refresh_token: 'r' }]);
   expect(screen).toHavePathname('/settings');
 });
 

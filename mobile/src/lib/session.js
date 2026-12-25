@@ -85,6 +85,13 @@ export async function startSession(path, body) {
   http.setToken(r.access_token);
 }
 
+// Changing the password ends every other session, so the server needs this phone's token to keep it
+// signed in. Refreshing first means no other call replaces that token while the change is on its way.
+export async function changePassword(values) {
+  if ((await http.refreshSession()).status === 'unavailable') throw new OfflineError();
+  return api.post('/auth/password', { ...values, refresh_token: await readToken() });
+}
+
 // Signs out on this phone straight away, then tells the server if it can be reached.
 export async function endSession({ revoke = true } = {}) {
   const token = await readToken();

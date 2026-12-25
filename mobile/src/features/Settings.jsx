@@ -13,7 +13,7 @@ import { Button, Card, EmptyState, ErrorNote, PageIntro, QueryState, Rows, SaveS
 import { useAuth } from '@/lib/auth';
 import { shareDownload } from '@/lib/files';
 import { CAREER_SECTIONS, useApi, useApiMutation, useDataChanged } from '@/lib/queries';
-import { api } from '@/lib/session';
+import { api, changePassword } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 import { RolePicker } from './CareerOnboarding';
 import { AddExtraSkill } from './ExtraSkills';
@@ -64,7 +64,7 @@ function Password() {
   const submit = form.handleSubmit((values) =>
     save
       .run(async () => {
-        await api.post('/auth/password', values);
+        await changePassword(values);
         form.reset(BLANK);
       })
       .catch((err) => applyServerErrors(form, err)),
