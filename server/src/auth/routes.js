@@ -89,8 +89,10 @@ router.post('/password-reset/confirm', resetLimiter, validate(rules.resetConfirm
   res.json({ message: 'Password updated. Sign in with your new password.' });
 });
 
-router.post('/password', requireStudent, validate(rules.passwordChange), async (req, res) => {
-  await service.changePassword(req.auth.userId, req.body);
+router.post('/password', requireStudent, async (req, res) => {
+  // The token only says which session to keep, and is never sent back.
+  const current = bodyToken(req) || tokens.readCookie(req);
+  await service.changePassword(req.auth.userId, rules.passwordChange.parse(req.body ?? {}), current);
   res.json({ message: 'Password updated.' });
 });
 

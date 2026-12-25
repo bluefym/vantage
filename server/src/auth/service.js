@@ -58,8 +58,8 @@ async function signUp({ name, username, email, password }) {
   return startSession(ids);
 }
 
-async function startSession({ userId, studentId }) {
-  const refresh = await tokens.issueRefresh(userId);
+async function startSession({ userId, studentId }, run) {
+  const refresh = await tokens.issueRefresh(userId, run);
   return { accessToken: tokens.signAccess({ userId, studentId }), refreshToken: refresh.token };
 }
 
@@ -101,8 +101,13 @@ async function signIn({ identifier, password }, ip) {
   await query('INSERT INTO login_attempts (identifier, user_id, ip_address, succeeded) VALUES (?, ?, ?, ?)', [key, user?.id ?? null, ip || null, ok && user ? 1 : 0]);
   if (!ok || !user) throw new HttpError(401, GENERIC_SIGNIN_ERROR);
 
-  await query('UPDATE users SET last_login_at = NOW() WHERE id = ?', [user.id]);
-  return startSession({ userId: user.id, studentId: user.student_id });
+  // Locks the user row and checks the hash again, so a password change that overlaps this sign-in
+  // cannot leave a session that was opened with the old password.
+  return tx(async (t) => {
+    const u = await t.query('UPDATE users SET last_login_at = NOW() WHERE id = ? AND password_hash = ?', [user.id, user.password_hash]);
+    if (!u.affectedRows) throw new HttpError(401, GENERIC_SIGNIN_ERROR);
+    return startSession({ userId: user.id, studentId: user.student_id }, t.query);
+  });
 }
 
 async function refresh(token) {
@@ -143,12 +148,17 @@ async function confirmPasswordReset({ token, password }) {
   });
 }
 
-async function changePassword(userId, { current_password, password }) {
+// Signs out every other device; the session holding refreshToken carries on.
+async function changePassword(userId, { current_password, password }, refreshToken) {
   const user = await one('SELECT password_hash FROM users WHERE id = ?', [userId]);
   if (!user || !(await bcrypt.compare(current_password, user.password_hash))) {
     throw badRequest('Check the highlighted fields.', { fields: { current_password: 'Current password is incorrect.' } });
   }
-  await query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(password, cfg.bcryptRounds), userId]);
+  const hash = await bcrypt.hash(password, cfg.bcryptRounds);
+  await tx(async (t) => {
+    await t.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, userId]);
+    await tokens.endOtherSessions(t, userId, refreshToken);
+  });
 }
 
 async function verifyPassword(userId, password) {

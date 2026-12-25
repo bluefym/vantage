@@ -69,6 +69,7 @@ Uses the same colours (shared/tokens.js, tested against client/src/index.css), c
 Bottom tabs are Dashboard, Academic, Career, Lyra and More; More lists the other pages.
 Confirmations use a native press-and-hold button with a TalkBack action. TargetCursor and BrandLoop are web only.
 Sign-in: requests with X-Vantage-Client: android get the refresh token in the body, kept in expo-secure-store. A refresh returns a token in the body only when it arrived in the body, so the web cookie's token can never be read by a script.
+Changing the password ends every other session. The web's cookie, or refresh_token in the body from the app, says which session to keep.
 Two build variants: lan allows plain HTTP and has a Server address field; store is HTTPS only with a fixed address. APP_VARIANT and VANTAGE_API_URL choose them at build time (mobile/app.config.js).
 The kit is in mobile/src/components: ui, status, form, Sheet (the web's dialogs), HoldConfirm, Toaster and charts. Pages use it rather than styling their own controls. The component gallery (More, development builds only) shows every piece; add new ones to it.
 Links from the API are web paths: open them with hrefOf (mobile/src/lib/navigation.js), which turns #anchors into a section the page scrolls to. Choosing and sharing files goes through mobile/src/lib/files.js. Exports wait in one cache folder, which is emptied before the next export and when the session ends. Web tables become Rows, which opens long lists 20 at a time.

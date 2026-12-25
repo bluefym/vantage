@@ -1,7 +1,7 @@
 'use strict';
 
 const jwt = require('jsonwebtoken');
-const { query, one } = require('../db/pool');
+const { query, one, tx } = require('../db/pool');
 const { sha256, randomToken, addDays } = require('../lib/util');
 const { auth: cfg } = require('../config/thresholds');
 const { unauthorized } = require('../lib/http');
@@ -28,10 +28,10 @@ function verifyAccess(token) {
 
 // Refresh tokens are JWTs signed with JWT_REFRESH_SECRET whose jti is stored hashed,
 // so each one can be rotated and revoked.
-async function issueRefresh(userId) {
+async function issueRefresh(userId, run = query) {
   const jti = randomToken(32);
   const expires = addDays(new Date(), cfg.refreshTokenDays);
-  const res = await query('INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)', [userId, sha256(jti), expires]);
+  const res = await run('INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)', [userId, sha256(jti), expires]);
   const token = jwt.sign({ jti }, secrets().refresh, { subject: String(userId), expiresIn: `${cfg.refreshTokenDays}d`, algorithm: 'HS256' });
   return { token, id: res.insertId, expires };
 }
@@ -51,9 +51,30 @@ async function rotateRefresh(token) {
     throw unauthorized('Your session has ended. Sign in again.');
   }
   if (new Date(row.expires_at) < new Date()) throw unauthorized('Your session has ended. Sign in again.');
-  const next = await issueRefresh(row.user_id);
-  await query('UPDATE refresh_tokens SET revoked_at = NOW(), replaced_by = ? WHERE id = ?', [next.id, row.id]);
+  const next = await tx(async (t) => {
+    // A password change locks this user row, so a refresh that overlaps one cannot leave a new token behind.
+    await t.one('SELECT id FROM users WHERE id = ? FOR SHARE', [row.user_id]);
+    if (!(await t.one('SELECT id FROM refresh_tokens WHERE id = ?', [row.id]))) return null;
+    const issued = await issueRefresh(row.user_id, t.query);
+    await t.query('UPDATE refresh_tokens SET revoked_at = NOW(), replaced_by = ? WHERE id = ?', [issued.id, row.id]);
+    return issued;
+  });
+  if (!next) throw unauthorized('Your session has ended. Sign in again.');
   return { userId: row.user_id, refresh: next };
+}
+
+// Ends every session except the one holding `token`; without a live token, ends them all.
+// Call inside a transaction that has already locked the user row.
+// The rows are deleted, not marked revoked: rotateRefresh reads a revoked token as theft, so another
+// device's next refresh would otherwise end the session kept here. An unknown token is only refused.
+async function endOtherSessions(t, userId, token) {
+  let hash = '';
+  try {
+    hash = sha256(jwt.verify(token || '', secrets().refresh, { algorithms: ['HS256'] }).jti);
+  } catch {
+    /* no live token to keep */
+  }
+  await t.query('DELETE FROM refresh_tokens WHERE user_id = ? AND (token_hash <> ? OR revoked_at IS NOT NULL)', [userId, hash]);
 }
 
 async function revokeRefresh(token) {
@@ -98,6 +119,7 @@ module.exports = {
   rotateRefresh,
   revokeRefresh,
   revokeAllForUser,
+  endOtherSessions,
   readCookie,
   setRefreshCookie,
   clearRefreshCookie,

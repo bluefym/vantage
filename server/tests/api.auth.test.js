@@ -153,6 +153,105 @@ describe('passwords', () => {
     expect((await client().post('/auth/signin', { identifier: c.creds.username, password: 'new password 2' })).status).toBe(200);
   });
 
+  const NEXT = { password: 'new password 2', confirm_password: 'new password 2' };
+  // Signs the same student in on another device. `refresh` uses, and keeps, that device's own token.
+  async function device(creds, { app = false } = {}) {
+    const c = client({ app });
+    let held = (await c.post('/auth/signin', { identifier: creds.username, password: creds.password })).body.refresh_token;
+    c.held = () => held;
+    c.refresh = async () => {
+      const r = await c.post('/auth/refresh', app ? { refresh_token: held } : undefined);
+      if (app && r.status === 200) held = r.body.refresh_token;
+      return r.status;
+    };
+    return c;
+  }
+
+  test('a change on the web ends every other session and keeps this one', async () => {
+    const { creds } = await student();
+    const here = await device(creds);
+    const web = await device(creds);
+    const phone = await device(creds, { app: true });
+    const rotated = phone.held();
+    expect(await phone.refresh()).toBe(200);
+
+    const r = await here.post('/auth/password', { current_password: creds.password, ...NEXT });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ message: 'Password updated.' });
+
+    expect(await web.refresh()).toBe(401);
+    expect(await phone.refresh()).toBe(401);
+    // Even a token the phone had already replaced does not count as theft of the kept session.
+    expect((await phone.post('/auth/refresh', { refresh_token: rotated })).status).toBe(401);
+    expect(await here.refresh()).toBe(200);
+    expect(await here.refresh()).toBe(200);
+  });
+
+  test('a change in the app ends every other session and keeps this one', async () => {
+    const { creds } = await student();
+    const here = await device(creds, { app: true });
+    const web = await device(creds);
+    const phone = await device(creds, { app: true });
+
+    const r = await here.post('/auth/password', { current_password: creds.password, ...NEXT, refresh_token: here.held() });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ message: 'Password updated.' });
+    expect(r.headers.getSetCookie()).toEqual([]);
+
+    expect(await web.refresh()).toBe(401);
+    expect(await phone.refresh()).toBe(401);
+    expect(await here.refresh()).toBe(200);
+    expect(await here.refresh()).toBe(200);
+  });
+
+  test('a failed change ends nothing, and other students are not affected', async () => {
+    const { creds } = await student();
+    const here = await device(creds);
+    const phone = await device(creds, { app: true });
+    const other = await student();
+    expect((await here.post('/auth/password', { current_password: 'nope nope', ...NEXT })).status).toBe(400);
+    expect(await phone.refresh()).toBe(200);
+    expect((await here.post('/auth/password', { current_password: creds.password, ...NEXT })).status).toBe(200);
+    expect((await other.post('/auth/refresh')).status).toBe(200);
+  });
+
+  test("without a live token of the student's own, a change ends every session", async () => {
+    const { creds } = await student();
+    const here = await device(creds, { app: true });
+    const phone = await device(creds, { app: true });
+    const other = await student();
+    here.cookie = other.cookie;
+    expect((await here.post('/auth/password', { current_password: creds.password, ...NEXT })).status).toBe(200);
+    expect(await phone.refresh()).toBe(401);
+    here.cookie = null;
+    expect(await here.refresh()).toBe(401);
+    expect((await other.post('/auth/refresh')).status).toBe(200);
+  });
+
+  // Runs `request` while a password change is part-way through: it holds the user row, then commits `sql`.
+  async function duringChange(username, request, sql) {
+    const [[u]] = await ctx.db.query('SELECT id FROM users WHERE username = ?', [username]);
+    await ctx.db.beginTransaction();
+    await ctx.db.query('SELECT id FROM users WHERE id = ? FOR UPDATE', [u.id]);
+    const pending = request();
+    await new Promise((r) => setTimeout(r, 1000));
+    await ctx.db.query(sql, [u.id]);
+    await ctx.db.commit();
+    return pending;
+  }
+
+  test('a refresh or sign-in that overlaps a password change opens no session', async () => {
+    const { creds } = await student();
+    const phone = await device(creds, { app: true });
+    expect(await duringChange(creds.username, phone.refresh, 'DELETE FROM refresh_tokens WHERE user_id = ?')).toBe(401);
+
+    const signIn = () => client().post('/auth/signin', { identifier: creds.username, password: creds.password });
+    const r = await duringChange(creds.username, signIn, "UPDATE users SET password_hash = 'changed' WHERE id = ?");
+    expect(r.status).toBe(401);
+    const [[n]] = await ctx.db.query('SELECT COUNT(*) AS n FROM refresh_tokens t JOIN users u ON u.id = t.user_id WHERE u.username = ?', [creds.username]);
+    expect(n.n).toBe(0);
+  });
+
   test('reset request does not reveal whether an account exists', async () => {
     const a = await student();
     const known = await client().post('/auth/password-reset/request', { identifier: a.creds.email });
