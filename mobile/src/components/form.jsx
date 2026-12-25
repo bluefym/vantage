@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { Pressable, StyleSheet, Switch as NativeSwitch, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch as NativeSwitch, TextInput, View } from 'react-native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { CalendarDays, Check, ChevronDown, X } from 'lucide-react-native';
 import { date as formatDate } from '@shared/format';
@@ -226,10 +226,11 @@ export function Switch({ label, hint, checked = false, onChange, disabled = fals
 }
 
 // A row of choices that swaps the panel below it. The caller renders the panel for `value`.
-export function Tabs({ tabs, value, onChange, label }) {
+// With `scroll` the row stays one line high and slides sideways, for pages where it is pinned.
+export function Tabs({ tabs, value, onChange, label, scroll = false }) {
   const { colors } = useTheme();
-  return (
-    <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.tabs, { backgroundColor: colors.accent }]}>
+  const row = (
+    <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.tabs, scroll && styles.oneLine, { backgroundColor: colors.accent }]}>
       {tabs.map((t) => {
         const on = t.value === value;
         return (
@@ -241,6 +242,12 @@ export function Tabs({ tabs, value, onChange, label }) {
         );
       })}
     </View>
+  );
+  if (!scroll) return row;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.tabScroll} contentContainerStyle={styles.tabScrollBody}>
+      {row}
+    </ScrollView>
   );
 }
 
@@ -288,5 +295,8 @@ const styles = StyleSheet.create({
   round: { borderRadius: 10 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', borderRadius: 8, padding: 4, gap: 4 },
+  oneLine: { flexWrap: 'nowrap', flexGrow: 1 },
+  tabScroll: { flexGrow: 0 },
+  tabScrollBody: { flexGrow: 1 },
   tab: { flexGrow: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: 'transparent', borderRadius: 6 },
 });

@@ -1,1 +1,1 @@
-export { Upcoming as default } from '@/components/Upcoming';
+export { ProjectsScreen as default } from '@/features/Projects';

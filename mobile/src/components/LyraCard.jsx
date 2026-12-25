@@ -10,8 +10,6 @@ import { useLyraSuggestion } from '@/lib/queries';
 import { useTheme } from '@/lib/theme';
 import { Card, IconButton, Skeleton, TextLink, Txt } from './ui';
 
-const TITLE = "Lyra's suggestion";
-
 function State({ state, card }) {
   const { colors } = useTheme();
   if (state === 'ready') {
@@ -33,12 +31,14 @@ function State({ state, card }) {
 }
 
 // One section's suggestion. While it updates, the previous text stays on screen.
-export function LyraCard({ section }) {
+export function LyraCard({ section, title = "Lyra's suggestion" }) {
   const router = useRouter();
   const { me } = useAuth();
   const { colors } = useTheme();
   const q = useLyraSuggestion(section);
-  const [expanded, setExpanded] = useState(me?.student?.lyra_cards_expanded ?? true);
+  // Tabs stay open behind each other, so the saved preference applies until this card is toggled.
+  const [toggled, setToggled] = useState(null);
+  const expanded = toggled ?? me?.student?.lyra_cards_expanded ?? true;
   const card = q.data?.suggestion;
   const state = lyraStateOf(q);
 
@@ -48,11 +48,11 @@ export function LyraCard({ section }) {
         <Sparkles size={16} color={colors.mutedForeground} />
         <View style={styles.title}>
           <Txt size="sm" medium accessibilityRole="header">
-            {TITLE}
+            {title}
           </Txt>
           {card && <State state={state} card={card} />}
         </View>
-        <IconButton icon={expanded ? ChevronUp : ChevronDown} label={expanded ? `Collapse ${TITLE}` : `Expand ${TITLE}`} accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)} />
+        <IconButton icon={expanded ? ChevronUp : ChevronDown} label={expanded ? `Collapse ${title}` : `Expand ${title}`} accessibilityState={{ expanded }} onPress={() => setToggled(!expanded)} />
       </View>
       {expanded && (
         <View style={styles.body}>

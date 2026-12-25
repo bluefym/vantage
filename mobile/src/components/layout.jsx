@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Moon, Sun } from 'lucide-react-native';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme';
@@ -30,6 +31,17 @@ export function ThemeToggle({ persist = true }) {
   );
 }
 
+// Keeps its content above the keyboard, allowing for the header the page sits under.
+export function KeyboardFill({ children }) {
+  const { colors } = useTheme();
+  const header = useContext(HeaderHeightContext) ?? 0;
+  return (
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={header} style={[styles.fill, { backgroundColor: colors.background }]}>
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
 // A scrolling page. Pages with server data pass `onRefresh` for pull to refresh. `top` and `bottom` leave room for the status and gesture bars when no header or tab bar does.
 export function Screen({ children, top = false, bottom = false, scrollRef, onRefresh, ...props }) {
   const { colors } = useTheme();
@@ -44,7 +56,7 @@ export function Screen({ children, top = false, bottom = false, scrollRef, onRef
     }
   };
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: colors.background }]}>
+    <KeyboardFill>
       <ScrollView
         {...props}
         ref={scrollRef}
@@ -54,7 +66,7 @@ export function Screen({ children, top = false, bottom = false, scrollRef, onRef
       >
         {children}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardFill>
   );
 }
 

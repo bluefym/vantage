@@ -1,1 +1,1 @@
-export { Upcoming as default } from '@/components/Upcoming';
+export { ProgressScreen as default } from '@/features/Progress';

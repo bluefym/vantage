@@ -72,6 +72,7 @@ Sign-in: requests with X-Vantage-Client: android get the refresh token in the bo
 Two build variants: lan allows plain HTTP and has a Server address field; store is HTTPS only with a fixed address. APP_VARIANT and VANTAGE_API_URL choose them at build time (mobile/app.config.js).
 The kit is in mobile/src/components: ui, status, form, Sheet (the web's dialogs), HoldConfirm, Toaster and charts. Pages use it rather than styling their own controls. The component gallery (More, development builds only) shows every piece; add new ones to it.
 Links from the API are web paths: open them with hrefOf (mobile/src/lib/navigation.js), which turns #anchors into a section the page scrolls to. Choosing and sharing files goes through mobile/src/lib/files.js. Web tables become Rows, which opens long lists 20 at a time.
+Course, project and evidence links open in the phone's browser through ExternalLink (ui.jsx), with the address exactly as the API sends it. Pages with a fixed bottom bar, such as Lyra chat, sit in KeyboardFill (layout.jsx).
 The back button never leaves an assessment in progress: it opens a sheet with the hold-to-leave control.
 Every page guard lives in mobile/src/lib/guards.js and mobile/src/app/_layout.jsx, and names routes of the same layout.
 

@@ -1,1 +1,1 @@
-export { Upcoming as default } from '@/components/Upcoming';
+export { LyraScreen as default } from '@/features/Lyra';

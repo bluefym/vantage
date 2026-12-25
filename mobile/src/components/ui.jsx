@@ -1,8 +1,9 @@
 // The basic pieces every screen uses. Colours come from the theme; weights are 400 and 500 only.
 import { Children, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { AlertTriangle, ArrowRight, Check, CheckCircle2, Eye, GitCompareArrows, Info } from 'lucide-react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, ExternalLink as ExternalIcon, Eye, GitCompareArrows, Info } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
+import { toast } from '@/lib/toast';
 
 const SIZES = { xs: 12, sm: 14, base: 16, lg: 18, title: 24, metric: 36 };
 
@@ -89,6 +90,23 @@ export function TextLink({ children, onPress, ...props }) {
         {children}
       </Txt>
       <ArrowRight size={14} color={colors.foreground} />
+    </Pressable>
+  );
+}
+
+// Opens a page in the phone's browser. The address is used exactly as the API sends it.
+export function ExternalLink({ children, url, about, onOpen }) {
+  const { colors } = useTheme();
+  const open = () => {
+    onOpen?.();
+    Linking.openURL(url).catch(() => toast('This link could not be opened.', { tone: 'risk' }));
+  };
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`${children} for ${about}, opens in your browser`} onPress={open} style={({ pressed }) => [styles.textLink, { opacity: pressed ? 0.6 : 1 }]}>
+      <Txt size="sm" medium style={[styles.shrink, styles.underline]}>
+        {children}
+      </Txt>
+      <ExternalIcon size={14} color={colors.foreground} />
     </Pressable>
   );
 }
@@ -204,6 +222,11 @@ export function Loading({ label = 'Loading' }) {
   );
 }
 
+// What to show until a query has data: the error with a retry, or a loading line.
+export function QueryState({ query, label }) {
+  return query.error && !query.loading ? <ErrorNote error={query.error} onRetry={query.reload} /> : <Loading label={label} />;
+}
+
 // Holds the space of content that is loading. It stays still, so nothing animates while waiting.
 export function Skeleton({ height = 16, width = '100%', style }) {
   const { colors } = useTheme();
@@ -312,6 +335,7 @@ const styles = StyleSheet.create({
   saved: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   meter: { height: 6, borderRadius: 3, overflow: 'hidden' },
   stack: { gap: 4 },
+  underline: { textDecorationLine: 'underline' },
   shrink: { flexShrink: 1 },
   iconButton: { width: 48, height: 48, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   textLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4 },

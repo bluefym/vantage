@@ -15,6 +15,7 @@ import { api } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 import { toast } from '@/lib/toast';
 import { AssessmentReview } from './AssessmentReview';
+import { PracticePanel } from './CourseOptions';
 
 const LEAVE_HINT = 'Press and hold to leave. Your answers are saved, and a session you leave is never scored.';
 
@@ -272,6 +273,7 @@ function Session({ attemptId }) {
       {attempt.status === 'completed' && (
         <>
           <Result attempt={attempt} onReview={() => run('review', reload)} reviewing={busy === 'review'} />
+          <PracticePanel key={attempt.id} attemptId={attempt.id} skillId={attempt.skill_id} />
           <LyraCard section="assessments" />
         </>
       )}

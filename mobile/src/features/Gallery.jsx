@@ -9,7 +9,7 @@ import { HoldConfirm } from '@/components/HoldConfirm';
 import { Screen } from '@/components/layout';
 import { Sheet } from '@/components/Sheet';
 import { Badge, MetricCard, PricingBadge, ProjectStatusBadge } from '@/components/status';
-import { AlertBox, Button, Card, EmptyState, Grid, IconButton, Meter, Rows, SaveStatus, Skeleton, Stat, TextLink } from '@/components/ui';
+import { AlertBox, Button, Card, EmptyState, ExternalLink, Grid, IconButton, Meter, Rows, SaveStatus, Skeleton, Stat, TextLink } from '@/components/ui';
 import { toast } from '@/lib/toast';
 
 // Every kit piece on one page, for checking on a phone. Development builds only.
@@ -46,7 +46,13 @@ export function Gallery() {
               <IconButton icon={Pencil} label="Edit" onPress={() => toast('Edit')} />
               <HoldConfirm icon={Trash2} accessibilityLabel="Delete" onHold={() => {}} />
               <TextLink onPress={() => toast('Link')}>Text link</TextLink>
+              <ExternalLink url="https://expo.dev" about="Expo">
+                External link
+              </ExternalLink>
             </View>
+          </Card>
+          <Card title="Sliding tabs">
+            <Tabs scroll label="Sliding tabs" value={v.pick} onChange={set('pick')} tabs={[{ value: 'short', label: 'Suggestions' }, { value: 'detailed', label: 'Weekly summaries' }, { value: 'other', label: 'A third choice' }, { value: 'last', label: 'Settings' }]} />
           </Card>
           <Card title="Fields">
             <Input label="Title" placeholder="Unit test 1" hint="Shown in your records." />
