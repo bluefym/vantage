@@ -24,9 +24,22 @@ const signUpLimiter = limiter(10, 60);
 const resetLimiter = limiter(5, 15);
 const availabilityLimiter = limiter(120, 15);
 
-function sendSession(res, session, status = 200) {
+// The Android app cannot use the httpOnly cookie, so it gets the refresh token in the body.
+function sendSession(res, session, { status = 200, inBody = false } = {}) {
+  if (inBody) {
+    res.set('Cache-Control', 'no-store');
+    res.status(status).json({ access_token: session.accessToken, refresh_token: session.refreshToken });
+    return;
+  }
   tokens.setRefreshCookie(res, session.refreshToken);
   res.status(status).json({ access_token: session.accessToken });
+}
+
+const isApp = (req) => req.get('X-Vantage-Client') === 'android';
+
+function bodyToken(req) {
+  const t = req.body?.refresh_token;
+  return typeof t === 'string' && t ? t : null;
 }
 
 router.get('/availability', availabilityLimiter, async (req, res) => {
@@ -34,14 +47,21 @@ router.get('/availability', availabilityLimiter, async (req, res) => {
 });
 
 router.post('/signup', signUpLimiter, validate(rules.signUp), async (req, res) => {
-  sendSession(res, await service.signUp(req.body), 201);
+  sendSession(res, await service.signUp(req.body), { status: 201, inBody: isApp(req) });
 });
 
 router.post('/signin', signInLimiter, validate(rules.signIn), async (req, res) => {
-  sendSession(res, await service.signIn(req.body, req.ip));
+  sendSession(res, await service.signIn(req.body, req.ip), { inBody: isApp(req) });
 });
 
+// A token goes back the way it came. The client header is ignored here: honouring it would let
+// a script on the web page swap the httpOnly cookie for a token it can read.
 router.post('/refresh', async (req, res) => {
+  const fromBody = bodyToken(req);
+  if (fromBody) {
+    sendSession(res, await service.refresh(fromBody), { inBody: true });
+    return;
+  }
   const token = tokens.readCookie(req);
   if (!token) throw unauthorized('Sign in to continue.');
   try {
@@ -53,7 +73,7 @@ router.post('/refresh', async (req, res) => {
 });
 
 router.post('/signout', async (req, res) => {
-  const token = tokens.readCookie(req);
+  const token = bodyToken(req) || tokens.readCookie(req);
   if (token) await tokens.revokeRefresh(token);
   tokens.clearRefreshCookie(res);
   res.status(204).end();

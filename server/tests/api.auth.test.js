@@ -87,6 +87,62 @@ describe('tokens', () => {
   });
 });
 
+describe('Android sessions', () => {
+  async function appStudent() {
+    const a = await student();
+    const c = client({ app: true });
+    const r = await c.post('/auth/signin', { identifier: a.creds.username, password: a.creds.password });
+    return { c, r };
+  }
+
+  test('sign-in and sign-up return the refresh token in the body and set no cookie', async () => {
+    const { c, r } = await appStudent();
+    expect(r.status).toBe(200);
+    expect(r.body.refresh_token).toEqual(expect.any(String));
+    expect(r.headers.getSetCookie()).toEqual([]);
+    expect((await c.get('/me')).status).toBe(200);
+
+    const up = await client({ app: true }).post('/auth/signup', {
+      name: 'App Student',
+      username: 'app_student',
+      email: 'app_student@example.test',
+      password: 'correct horse 1',
+      confirm_password: 'correct horse 1',
+    });
+    expect(up.status).toBe(201);
+    expect(up.body.refresh_token).toEqual(expect.any(String));
+    expect(up.headers.getSetCookie()).toEqual([]);
+  });
+
+  test('refresh rotates the body token, and a replay ends every session', async () => {
+    const { c, r } = await appStudent();
+    const next = await c.post('/auth/refresh', { refresh_token: r.body.refresh_token });
+    expect(next.status).toBe(200);
+    expect(next.body.refresh_token).not.toEqual(r.body.refresh_token);
+    expect(next.headers.getSetCookie()).toEqual([]);
+
+    expect((await c.post('/auth/refresh', { refresh_token: r.body.refresh_token })).status).toBe(401);
+    expect((await c.post('/auth/refresh', { refresh_token: next.body.refresh_token })).status).toBe(401);
+  });
+
+  test('sign-out revokes the body token', async () => {
+    const { c, r } = await appStudent();
+    expect((await c.post('/auth/signout', { refresh_token: r.body.refresh_token })).status).toBe(204);
+    expect((await c.post('/auth/refresh', { refresh_token: r.body.refresh_token })).status).toBe(401);
+  });
+
+  test('a web session never gets its refresh token in the body, even with the app header', async () => {
+    const web = await student();
+    expect((await web.post('/auth/refresh')).body).toEqual({ access_token: expect.any(String) });
+
+    const script = client({ app: true });
+    script.cookie = web.cookie;
+    const r = await script.post('/auth/refresh', {});
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ access_token: expect.any(String) });
+  });
+});
+
 describe('passwords', () => {
   test('change password needs the current one', async () => {
     const c = await student();

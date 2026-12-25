@@ -91,10 +91,12 @@ function setupApi() {
   });
 
   // A small client that keeps the refresh cookie and access token, like the browser does.
-  function client() {
+  // With { app: true } it signs in like the Android app: refresh token in the body, no cookie.
+  function client({ app = false } = {}) {
     const c = { token: null, cookie: null, ip: `10.${crypto.randomInt(256)}.${crypto.randomInt(256)}.${crypto.randomInt(1, 255)}` };
     c.request = async (method, url, body, { raw = false } = {}) => {
       const headers = { 'x-forwarded-for': c.ip };
+      if (app) headers['x-vantage-client'] = 'android';
       if (c.token) headers.authorization = `Bearer ${c.token}`;
       if (c.cookie) headers.cookie = c.cookie;
       if (body !== undefined && !(body instanceof FormData)) headers['content-type'] = 'application/json';
