@@ -12,6 +12,8 @@ Production-level copy throughout. No demo notices, and no "self-reported", "demo
 The synthetic-data disclosure belongs in the README and dataset card only, never in the app.
 Stack (fixed)
 Frontend: React + Vite (JavaScript), Tailwind CSS, shadcn/ui (Radix primitives, generated into client/src/components/ui by the CLI and never hand-edited, except the glass variant added to button.jsx), Recharts, React Router, TanStack Query, react-hook-form with zod, lucide-react, date-fns, sonner. Custom wrappers live in client/src/components/app. All server data goes through TanStack Query.
+Android app: React Native with Expo (JavaScript) in mobile/, using expo-router, expo-secure-store, expo-document-picker, expo-file-system, expo-sharing, expo-font with @expo-google-fonts/inter, expo-build-properties, react-native-svg, lucide-react-native and @react-native-community/datetimepicker, plus TanStack Query, react-hook-form, zod and date-fns. Styling is StyleSheet with shared/tokens.js: no UI kit and no chart library.
+Shared code: shared/ holds logic with no UI (formatting, validation, API and query factories, colour tokens) used by both client/ and mobile/. The files in client/src/lib re-export it. Each app supplies its own React, TanStack Query and zod.
 Backend: Node.js with Express. JWT access and refresh tokens. bcrypt for password hashing.
 Database: MySQL only.
 ML service: Python with scikit-learn, served over local HTTP.
@@ -60,6 +62,14 @@ The header, dialogs (kit Modal), dropdown menus, selects (kit Select), popovers 
 Secondary buttons keep the glass fill and border but have no blur: they sit on flat surfaces, where it shows nothing and costs a layer each.
 Data cards, tables, charts, and status badges stay solid.
 No inner highlights, imitation-light shadows, or gradient borders. At most one soft, low-opacity drop shadow.
+
+Android
+
+Uses the same colours (shared/tokens.js, tested against client/src/index.css), copy and status labels as the web app. Glass surfaces use the solid fallback. Text is Inter 400 and 500. Touch targets are at least 48dp.
+Bottom tabs are Dashboard, Academic, Career, Lyra and More; More lists the other pages.
+Confirmations use a native press-and-hold button with a TalkBack action. TargetCursor and BrandLoop are web only.
+Sign-in: requests with X-Vantage-Client: android get the refresh token in the body, kept in expo-secure-store. A refresh returns a token in the body only when it arrived in the body, so the web cookie's token can never be read by a script.
+Two build variants: lan allows plain HTTP and has a Server address field; store is HTTPS only with a fixed address.
 
 Typography
 
@@ -135,6 +145,8 @@ vantage/
   README.md
   .env.example
   client/
+  mobile/
+  shared/
   server/
     Dockerfile
     docker-entrypoint.sh
@@ -167,8 +179,8 @@ vantage/
   tests/
 Secrets and config
 Secrets live in .env only. Never commit .env.
-Commit .env.example with every variable and no real values: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, OLLAMA_HOST, OLLAMA_MODEL, LYRA_TIMEOUT_MS, ML_SERVICE_URL, plus the MySQL container variables MYSQL_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_PORT, the API variables PORT, APP_URL, MAIL_WEBHOOK_URL, COOKIE_SECURE, and the compose variables COMPOSE_APP_URL, SEED_QUESTIONS, SEED_QUESTIONS_ALLOW_UNREVIEWED, DB_ALLOW_PUBLIC_KEY_RETRIEVAL.
-docker-compose.yml runs mysql (1 GB), ml (512 MB), api (512 MB, also serves the built client) and ollama (4 GB), plus a one-shot ollama-pull. Ports bind to 127.0.0.1 only.
+Commit .env.example with every variable and no real values: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET, OLLAMA_HOST, OLLAMA_MODEL, LYRA_TIMEOUT_MS, ML_SERVICE_URL, plus the MySQL container variables MYSQL_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_PORT, the API variables PORT, APP_URL, MAIL_WEBHOOK_URL, COOKIE_SECURE, and the compose variables API_BIND, COMPOSE_APP_URL, SEED_QUESTIONS, SEED_QUESTIONS_ALLOW_UNREVIEWED, DB_ALLOW_PUBLIC_KEY_RETRIEVAL.
+docker-compose.yml runs mysql (1 GB), ml (512 MB), api (512 MB, also serves the built client) and ollama (4 GB), plus a one-shot ollama-pull. Ports bind to 127.0.0.1 only, except that API_BIND=0.0.0.0 publishes the API (and nothing else) to the local network for the Android app.
 Default OLLAMA_MODEL is llama3.2 (3B). qwen2.5:7b-instruct and llama3.1:8b are larger alternatives; raise the ollama mem_limit to 8g for them.
 Working conventions
 Initialise git before the first feature. Commit in small, named steps.
@@ -185,12 +197,13 @@ The README reflects any new setup step.
 
 Commit conventions
 Branch: main. One logical step per commit.
-Message format: "<area>: <imperative summary>", for example "db: add academic tables migration" or "lyra: add abuse filter tiers". Areas: repo, db, server, client, ml, synthetic, tests, docs.
+Message format: "<area>: <imperative summary>", for example "db: add academic tables migration" or "lyra: add abuse filter tiers". Areas: repo, db, server, client, mobile, shared, ml, synthetic, tests, docs.
 Update this file in the same commit when a decision changes.
 
 Running tests
 Server (Jest): cd server && npm test
-Client (Vitest): cd client && npm test
+Client (Vitest, also covers shared/): cd client && npm test
+Android (Jest, once mobile/ lands): cd mobile && npx jest
 ML service (pytest): cd ml && python -m pytest (install requirements-dev.txt)
 Server tests need a MySQL the app user can create vantage_test_* databases on. Point TEST_DATABASE_URL at it (with Docker: the compose MySQL on its published port).
 All of the above must pass before a step is reported done. Exact commands are confirmed here as each package lands.
