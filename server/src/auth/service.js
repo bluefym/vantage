@@ -144,7 +144,7 @@ async function confirmPasswordReset({ token, password }) {
   await tx(async (t) => {
     await t.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, row.user_id]);
     await t.query('UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [row.user_id]);
-    await t.query('UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL', [row.user_id]);
+    await tokens.endOtherSessions(t, row.user_id, null); // no session to keep: every device signs in again
   });
 }
 

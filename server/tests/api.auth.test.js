@@ -261,6 +261,20 @@ describe('passwords', () => {
     expect(known.body).toEqual(unknown.body);
   });
 
+  test('a reset ends every session, and old devices cannot end the one opened after it', async () => {
+    const { creds } = await student();
+    const web = await device(creds);
+    const phone = await device(creds, { app: true });
+    const token = 'r'.repeat(43);
+    await ctx.db.query('INSERT INTO password_resets (user_id, token_hash, expires_at) SELECT id, SHA2(?, 256), NOW() + INTERVAL 30 MINUTE FROM users WHERE username = ?', [token, creds.username]);
+    expect((await client().post('/auth/password-reset/confirm', { token, ...NEXT })).status).toBe(200);
+
+    const here = await device({ ...creds, password: NEXT.password });
+    expect(await web.refresh()).toBe(401);
+    expect(await phone.refresh()).toBe(401);
+    expect(await here.refresh()).toBe(200);
+  });
+
   test('a bad reset token is refused', async () => {
     const r = await client().post('/auth/password-reset/confirm', { token: 'x'.repeat(40), password: 'another pass 3', confirm_password: 'another pass 3' });
     expect(r.status).toBe(400);
