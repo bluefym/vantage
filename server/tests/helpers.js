@@ -65,6 +65,7 @@ function setupApi() {
       OLLAMA_HOST: 'http://127.0.0.1:9',
       ML_SERVICE_URL: 'http://127.0.0.1:9',
       LYRA_TIMEOUT_MS: '500',
+      LYRA_CHAT_TIMEOUT_MS: '2000',
       MAIL_WEBHOOK_URL: '',
       COOKIE_SECURE: 'false',
       // Each test client sends its own X-Forwarded-For, so per-IP rate limits apply per client.

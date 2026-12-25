@@ -40,6 +40,17 @@ async function save(studentId, role, content, { moderation = 'none', offline = f
   return { id: r.insertId, role, content, moderation, generated_offline: offline, created_at: new Date() };
 }
 
+// Earlier messages worth showing the model. Built-in replies are left out with the question they
+// answered: they repeat, and the model copies what it sees repeated.
+function forModel(prior) {
+  return prior
+    .filter((m, i) => m.moderation !== 'warned' && !m.generated_offline && !(m.role === 'student' && prior[i + 1]?.generated_offline))
+    .map((m) => ({ role: m.role === 'lyra' ? 'assistant' : 'user', content: m.content }));
+}
+
+// Empty values and repeated section names only make the prompt longer.
+const compact = (context) => JSON.stringify(context, (k, v) => (v === null || k === 'section' ? undefined : v));
+
 async function recentSummaries(studentId) {
   return query(
     `SELECT section, week_start, summary_text FROM lyra_summaries
@@ -81,12 +92,12 @@ async function send(student, message) {
       { role: 'system', content: style.systemPrompt({ mode: 'chat', words }) },
       {
         role: 'system',
-        content: `Student data (JSON). Use only these facts.\n${JSON.stringify(context)}\n\nWeekly summaries, newest first:\n${
+        content: `Student data (JSON). Use only these facts.\n${compact(context)}\n\nWeekly summaries, newest first:\n${
           summaries.map((s) => `- ${new Date(s.week_start).toISOString().slice(0, 10)} ${s.section}: ${s.summary_text}`).join('\n') || '- none yet'
         }`,
       },
       ...(verdict.level === 'mild' ? [{ role: 'system', content: 'The student used mild language. Reply normally and do not repeat it.' }] : []),
-      ...prior.filter((m) => m.moderation !== 'warned').map((m) => ({ role: m.role === 'lyra' ? 'assistant' : 'user', content: m.content })),
+      ...forModel(prior),
       { role: 'user', content: text },
     ];
     reply = await ollama.chat(messages, { maxTokens: Math.round(words * 2.2), priority: 'high', temperature: 0.4 });
@@ -95,7 +106,7 @@ async function send(student, message) {
     if (problems.length) throw new ollama.LyraUnavailable(problems.join(';'));
   } catch (err) {
     console.warn(err instanceof ollama.LyraUnavailable ? '[lyra] chat used the offline reply:' : '[lyra] chat error:', err.message);
-    reply = fallback.chatOffline(context);
+    reply = fallback.chatOffline(context, text);
     offline = true;
   }
   const lyraMsg = await save(student.id, 'lyra', reply, { offline });

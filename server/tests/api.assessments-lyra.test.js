@@ -1,5 +1,6 @@
 'use strict';
 
+const http = require('http');
 const { setupApi } = require('./helpers');
 
 const { ctx, student } = setupApi();
@@ -127,6 +128,52 @@ describe('Lyra', () => {
   test('an unknown section is refused', async () => {
     const c = await student();
     expect((await c.get('/lyra/suggestion?section=gossip')).status).toBe(400);
+  });
+
+  test('offline chat answers the question that was asked', async () => {
+    const c = await student({ role: true });
+    await c.post('/academic/records', { record_type: 'attendance', semester: 1, value: 72 });
+    const ask = async (message) => (await c.post('/lyra/chat', { message })).body.messages[1];
+    const { starters } = (await c.get('/lyra/chat')).body;
+    const replies = [];
+    for (const s of starters) replies.push(await ask(s));
+    for (const r of replies) expect(r.generated_offline).toBe(true);
+    expect(new Set(replies.map((r) => r.content)).size).toBeGreaterThanOrEqual(4);
+    expect((await ask('How has my attendance changed this month?')).content).toMatch(/^Attendance is 72%/);
+    expect((await ask('Which skill gap matters most?')).content).toMatch(/required skills/);
+    expect((await ask('Tell me a joke')).content).toMatch(/^I can answer questions about/);
+  });
+
+  test('chat waits longer than cards do, and never shows the model its built-in replies', async () => {
+    const c = await student({ role: true });
+    const offline = (await c.post('/lyra/chat', { message: 'first question' })).body.messages[1];
+    expect(offline.generated_offline).toBe(true);
+
+    const seen = [];
+    const model = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (d) => (body += d));
+      req.on('end', () => {
+        const messages = JSON.parse(body).messages;
+        const chat = /Student data/.test(messages[1]?.content);
+        if (chat) seen.push(messages);
+        setTimeout(() => res.end(JSON.stringify({ message: { content: 'Your data is a good place to start.' } })), chat ? 900 : 0);
+      });
+    });
+    await new Promise((r) => model.listen(0, '127.0.0.1', r));
+    const saved = process.env.OLLAMA_HOST;
+    process.env.OLLAMA_HOST = `http://127.0.0.1:${model.address().port}`;
+    try {
+      for (const message of ['second question', 'third question']) {
+        expect((await c.post('/lyra/chat', { message })).body.messages[1].generated_offline).toBe(false);
+      }
+    } finally {
+      process.env.OLLAMA_HOST = saved;
+      model.closeAllConnections();
+      await new Promise((r) => model.close(r));
+    }
+    expect(seen[0].slice(2).map((m) => m.content)).toEqual(['second question']);
+    expect(seen[1].slice(2).map((m) => m.content)).toEqual(['second question', 'Your data is a good place to start.', 'third question']);
   });
 
   test('mild profanity gets a normal reply', async () => {

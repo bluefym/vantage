@@ -7,6 +7,8 @@ const config = () => ({
   host: (process.env.OLLAMA_HOST || 'http://localhost:11434').replace(/\/$/, ''),
   model: process.env.OLLAMA_MODEL || 'llama3.2',
   timeoutMs: Number(process.env.LYRA_TIMEOUT_MS || 15000),
+  // Replies a student is waiting for. Without a graphics card, reading a chat prompt alone can take a minute.
+  chatTimeoutMs: Number(process.env.LYRA_CHAT_TIMEOUT_MS || 120000),
   concurrency: Math.max(1, Number(process.env.OLLAMA_CONCURRENCY || 1)),
 });
 
@@ -49,7 +51,7 @@ async function chat(messages, { maxTokens = 220, temperature = 0.3, priority = '
   const cfg = config();
   return schedule(
     async () => {
-      const timeout = AbortSignal.timeout(cfg.timeoutMs);
+      const timeout = AbortSignal.timeout(priority === 'high' ? cfg.chatTimeoutMs : cfg.timeoutMs);
       const combined = signal ? AbortSignal.any([timeout, signal]) : timeout;
       let res;
       try {

@@ -115,14 +115,37 @@ function summary(section, change) {
   return `${moved} this week${tgt}. Focus for next week: ${focus}.`;
 }
 
-function chatOffline(ctx) {
-  const lines = [];
+// What a question is about, by the words in it. The order decides which section is answered first.
+const TOPICS = [
+  ['attendance', /\battendance|\battend|\babsen|\bclass(es)?\b/i],
+  ['internal_marks', /\binternals?\b|\bmarks?\b|\bsubjects?\b|\bexams?\b/i],
+  ['assignments', /\bassignments?\b|\bhomework\b|\bsubmi(t|ssion)/i],
+  ['lab_performance', /\blabs?\b|\bpracticals?\b/i],
+  ['semester_results', /\b[sc]?gpa\b|\bsemesters?\b|\bresults?\b|\bgrades?\b/i],
+  ['skill_gap', /\bskills?\b|\bgaps?\b|\blearn|\bcourses?\b|\bprojects?\b/i],
+  ['assessments', /\bassessments?\b|\bretakes?\b|\bquiz|\btests?\b/i],
+  ['career_readiness', /\bready\b|\breadiness\b|\bcareers?\b|\bjobs?\b|\broles?\b|\binternships?\b|\bcertificat/i],
+];
+const STATUS = { risk: 'At risk', watch: 'Watch', clear: 'On track' };
+
+// Answers from the student's own data by topic, so different questions get different replies.
+function chatOffline(ctx, question = '') {
   const s = ctx.sections;
-  if (s.attendance && !s.attendance.missing) lines.push(card(s.attendance));
-  if (s.career_readiness && !s.career_readiness.needs_role) lines.push(card(s.career_readiness));
-  else if (s.skill_gap?.needs_role) lines.push(card(s.skill_gap));
-  if (s.skill_gap && !s.skill_gap.needs_role) lines.push(card(s.skill_gap));
-  return lines.length ? lines.slice(0, 2).join(' ') : 'Add your attendance, marks and a target career, and I can point to specific next steps.';
+  const say = (names, max) => [...new Set(names.filter((n) => s[n]).map((n) => card(s[n])))].slice(0, max).join(' ');
+  const has = (n) => s[n] && !s[n].missing && !s[n].needs_role;
+
+  if (/\b(risk|status|academic(s|ally)?)\b/i.test(question)) {
+    const lead = STATUS[ctx.academic_status?.label] ? `Your academic status is ${STATUS[ctx.academic_status.label]}. ` : '';
+    return lead + say(has('attendance') || has('internal_marks') ? ['attendance', 'internal_marks'].filter(has) : ['attendance'], 2);
+  }
+  const topics = TOPICS.filter(([, words]) => words.test(question)).map(([name]) => name);
+  if (topics.length) return say(topics, 2);
+
+  // No topic found: say so, then offer the most useful next steps.
+  const next = ['skill_gap', 'attendance', 'career_readiness'].filter(has);
+  if (!next.length) return 'Add your attendance, marks and a target career, and I can point to specific next steps.';
+  const planning = /\b(week|today|next|focus|start|improve|work on|priorit)/i.test(question);
+  return `${planning ? '' : 'I can answer questions about your attendance, marks, skills and career readiness. '}${say(next, planning ? 2 : 1)}`;
 }
 
 function explain({ explanation, expectedText }) {

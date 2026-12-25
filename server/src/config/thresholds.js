@@ -61,7 +61,7 @@ module.exports = {
   lyra: {
     debounceMs: 2000,
     words: { short: 80, detailed: 180 },
-    chatHistoryTurns: 12,
+    chatHistoryTurns: 6, // each message sent to the model makes the reply slower
     summaryWeeksInChat: 8,
     warningExpiryDays: 30,
     lockDays: 30,

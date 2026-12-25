@@ -308,6 +308,7 @@ cd ml
 | `docker compose up` fails with "port is already allocated" on 3306 | A local MySQL server is using the port. Set `MYSQL_PORT=3307`. |
 | Docker commands fail with "cannot connect to the Docker daemon" | Docker Desktop isn't running. Start it and wait until the engine is up. |
 | The `ollama` image or model download stops partway with "unexpected EOF" | The download was interrupted. Run the command again, or use your own Ollama through `COMPOSE_OLLAMA_HOST`. |
+| Lyra chat replies say "generated offline" | The model needs longer than the limit, which is common without a graphics card. Raise `LYRA_CHAT_TIMEOUT_MS` in `.env`. |
 | Every Lyra card says "Generated offline" | Ollama isn't reachable or the model isn't pulled. Check `ollama list`, then look at `/api/lyra/status` while signed in. |
 | Assessments say the question bank is not available | The bank wasn't seeded. See the "Question bank" section above. |
 | The Courses page says there are no reviewed options | The course catalogue isn't reviewed or wasn't seeded. See "Course and certification options" above. |
