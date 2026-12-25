@@ -1,10 +1,9 @@
 import { ExternalLink } from 'lucide-react';
 import { humanise } from '@/lib/format';
+import { projectHours } from '@shared/projects';
 import { HoldConfirm } from './HoldConfirm';
 import { ProjectStatusBadge } from './ProjectStatusBadge';
 import { Button } from './kit';
-
-const hoursText = (n) => `About ${n} hour${n === 1 ? '' : 's'}`;
 
 // The address comes from the reviewed catalogue as is. It is never built or edited here.
 export function BriefLink({ project }) {
@@ -47,7 +46,7 @@ export function ProjectCard({ project, onStatus, onDismiss, busy }) {
       </div>
       <p className="text-sm text-muted-foreground">{project.summary}</p>
       <p className="text-xs text-muted-foreground tabular-nums">
-        {humanise(project.level)} · {hoursText(project.estimated_hours)}
+        {humanise(project.level)} · {projectHours(project.estimated_hours)}
       </p>
       <SkillTags skills={project.skills} />
       <BriefLink project={project} />

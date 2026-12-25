@@ -1,19 +1,12 @@
 import { EmptyState } from '@/components/app/EmptyState';
 import { RecommendationCard } from '@/components/app/RecommendationCard';
 import { Skeleton } from '@/components/ui/skeleton';
+import { REVIEW_NOTE, groupOptions, singleKindNote } from '@shared/courses';
 
-export const isPaid = (item) => item.pricing === 'paid';
-
-// Says so when only one kind of option is there to show.
-export function singleKindNote(items) {
-  if (!items.length) return null;
-  if (items.every(isPaid)) return 'Only paid options to show for this skill right now.';
-  if (!items.some(isPaid)) return 'Only free options to show for this skill right now.';
-  return null;
-}
+export { singleKindNote };
 
 export function ReviewNote() {
-  return <p className="text-xs text-muted-foreground">Options are reviewed by the Vantage team. Prices and availability may change. Check the provider before enrolling.</p>;
+  return <p className="text-xs text-muted-foreground">{REVIEW_NOTE}</p>;
 }
 
 // reviewedCount tells "nothing reviewed yet" apart from "you dismissed or finished everything".
@@ -45,11 +38,7 @@ export function OptionsGrid({ items, onEvent, busyId }) {
 // so a student who prefers paid options first sees that section first.
 export function GroupedOptions({ items, reviewedCount, onEvent, busyId }) {
   if (!items.length) return <NoOptions reviewedCount={reviewedCount} />;
-  const groups = [
-    { label: 'Free', items: items.filter((i) => !isPaid(i)) },
-    { label: 'Paid', items: items.filter(isPaid) },
-  ].filter((g) => g.items.length);
-  if (isPaid(items[0])) groups.reverse();
+  const groups = groupOptions(items);
   const note = singleKindNote(items);
   return (
     <div className="flex flex-col gap-6">

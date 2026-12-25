@@ -2,26 +2,13 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { customProjectSchema } from '@/lib/validation/schemas';
+import { customProjectForm, weightOptions } from '@shared/projects';
 import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TextField, applyServerErrors } from './FormFields';
 import { HoldConfirm } from './HoldConfirm';
 import { PROJECT_STATUS } from './ProjectStatusBadge';
 import { Button, ErrorNote, Modal, Select } from './kit';
-
-const WEIGHTS = [
-  [0.1, 'A small part'],
-  [0.3, 'A regular part'],
-  [0.5, 'A main focus'],
-];
-
-// Never offers a weight above the cap the API sends, and keeps a saved one selectable.
-function weightOptions(cap, current) {
-  const values = new Map(WEIGHTS.filter(([w]) => w <= cap));
-  if (!values.has(cap)) values.set(cap, 'The most it can count');
-  if (current && !values.has(current)) values.set(current, 'Current');
-  return [...values].sort((a, b) => a[0] - b[0]);
-}
 
 /**
  * Add or edit a project of the student's own. skills: their target skills, from the catalogue.
@@ -32,13 +19,7 @@ export function CustomProjectForm({ project, skills, weightCap = 0.5, onSubmit, 
   const savedWeight = project?.skills[0]?.evidence_weight;
   const form = useForm({
     resolver: zodResolver(customProjectSchema),
-    defaultValues: {
-      custom_title: project?.title ?? '',
-      evidence_url: project?.evidence_url ?? '',
-      skill_ids: project?.skills.map((s) => s.skill_id) ?? [],
-      evidence_weight: String(savedWeight ?? Math.min(0.3, weightCap)),
-      status: project?.status ?? 'planned',
-    },
+    defaultValues: customProjectForm(project, weightCap),
   });
   // Skills already on the project stay listed after a change of career.
   const options = [...skills, ...(project?.skills || []).filter((s) => !skills.some((k) => k.skill_id === s.skill_id))];

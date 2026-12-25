@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, './src'), '@shared': shared },
     // shared/ has no node_modules: its packages always come from this app.
-    dedupe: ['react', 'react-dom', '@tanstack/react-query', 'zod'],
+    dedupe: ['react', 'react-dom', '@tanstack/react-query', 'zod', 'date-fns'],
   },
   server: {
     fs: { allow: [import.meta.dirname, shared] },

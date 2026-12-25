@@ -1,9 +1,8 @@
 import { useState } from 'react';
+import { PROJECT_MESSAGE } from '@shared/projects';
 import { api } from '@/lib/api/client';
 import { CAREER_SECTIONS, useDataChanged } from '@/lib/api/queries';
 import { useToast } from '@/components/app/kit';
-
-const MESSAGE = { planned: 'Moved to planned.', in_progress: 'Started. You can find it in My projects.', completed: 'Marked as completed. It now counts as project evidence.' };
 
 // Everything a student can do with a project. Completed projects feed readiness, so that refreshes too.
 export function useProjectActions() {
@@ -32,11 +31,11 @@ export function useProjectActions() {
       run(
         project.id,
         () => (project.student_project_id ? api.patch(`/student-projects/${project.student_project_id}`, { status }) : api.post('/student-projects', { project_id: project.id, status })),
-        MESSAGE[status],
+        PROJECT_MESSAGE[status],
       ),
     dismiss: (project) => run(project.id, () => api.post(`/project-recommendations/${project.id}/dismiss`, {}), 'Dismissed. It will not be recommended again.'),
     // item: a row from the student's own list.
-    setStatus: (item, status) => run(item.id, () => api.patch(`/student-projects/${item.id}`, { status }), MESSAGE[status]),
+    setStatus: (item, status) => run(item.id, () => api.patch(`/student-projects/${item.id}`, { status }), PROJECT_MESSAGE[status]),
     remove: (item) => run(item.id, () => api.del(`/student-projects/${item.id}`), 'Project deleted from your list.'),
     // Throws, so the form can show field errors.
     save: async (item, values) => {

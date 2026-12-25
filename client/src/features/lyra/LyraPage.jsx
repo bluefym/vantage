@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { addWeeks, format, parseISO, startOfWeek } from 'date-fns';
 import { Lock, Send } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { useApi, useApiMutation } from '@/lib/api/queries';
 import { date, humanise, relative } from '@/lib/format';
+import { LYRA_SECTIONS, weeksOf } from '@shared/lyra';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -13,8 +13,6 @@ import { HoldConfirm } from '@/components/app/HoldConfirm';
 import { EmptyState } from '@/components/app/EmptyState';
 import LyraCard, { LyraCardView } from '@/components/app/LyraCard';
 import { LyraSettings } from './LyraSettings';
-
-export const SECTIONS = ['attendance', 'internal_marks', 'assignments', 'lab_performance', 'semester_results', 'skill_gap', 'assessments', 'career_readiness'];
 
 function Message({ m }) {
   const mine = m.role === 'student';
@@ -161,23 +159,6 @@ function Chat() {
   );
 }
 
-// Every week from the newest summary back to the oldest, newest first. Weeks with nothing are kept
-// so the timeline shows "No changes" rather than skipping.
-export function weeksOf(summaries) {
-  const byWeek = summaries.reduce((m, x) => ((m[x.week_start.slice(0, 10)] ||= []).push(x), m), {});
-  const keys = Object.keys(byWeek).sort();
-  if (!keys.length) return [];
-  const out = [];
-  const first = startOfWeek(parseISO(keys[0]), { weekStartsOn: 1 });
-  for (let w = startOfWeek(parseISO(keys[keys.length - 1]), { weekStartsOn: 1 }); w >= first; w = addWeeks(w, -1)) {
-    const k = format(w, 'yyyy-MM-dd');
-    out.push({ week: k, items: byWeek[k] || [] });
-  }
-  // Summaries whose week_start is not a Monday still appear.
-  for (const k of keys) if (!out.some((o) => o.week === k)) out.push({ week: k, items: byWeek[k] });
-  return out.sort((a, b) => (a.week < b.week ? 1 : -1));
-}
-
 function Summaries() {
   const toast = useToast();
   const [section, setSection] = useState('');
@@ -192,7 +173,7 @@ function Summaries() {
         <div className="flex flex-wrap items-end gap-2">
           <Select aria-label="Section" value={section} onChange={(e) => setSection(e.target.value)} triggerClassName="w-44">
             <option value="">All sections</option>
-            {SECTIONS.map((x) => (
+            {LYRA_SECTIONS.map((x) => (
               <option key={x} value={x}>
                 {humanise(x)}
               </option>
@@ -278,7 +259,7 @@ export default function LyraPage() {
       {tab === 'chat' && <Chat />}
       {tab === 'cards' && (
         <div className="grid gap-4 md:grid-cols-2">
-          {SECTIONS.map((s) => (
+          {LYRA_SECTIONS.map((s) => (
             <LyraCard key={s} section={s} title={humanise(s)} />
           ))}
         </div>

@@ -1,9 +1,8 @@
 import { useState } from 'react';
+import { EVENT_MESSAGE } from '@shared/courses';
 import { api } from '@/lib/api/client';
 import { CAREER_SECTIONS, useDataChanged } from '@/lib/api/queries';
 import { Button, Modal, useToast } from '@/components/app/kit';
-
-const MESSAGE = { enrolled: 'Added to your learning list.', completed: 'Marked as completed.', dismissed: 'Dismissed. It will not be shown again.' };
 
 /**
  * Records what the student does with an option, and offers to add a finished one to their
@@ -23,7 +22,7 @@ export function useRecommendationActions() {
     try {
       const r = await api.post(`/recommendations/${item.id}/events`, { event });
       if (r.offer_certification) setOffer(item);
-      else toast(MESSAGE[event], { tone: 'ok' });
+      else toast(EVENT_MESSAGE[event], { tone: 'ok' });
       changed(['/recommendations']);
     } catch (err) {
       toast(err.message, { tone: 'risk' });

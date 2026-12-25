@@ -1,17 +1,8 @@
 import { Check, ExternalLink } from 'lucide-react';
-import { humanise } from '@/lib/format';
+import { optionFacts, priceOf } from '@shared/courses';
 import { HoldConfirm } from './HoldConfirm';
 import { PricingBadge } from './PricingBadge';
 import { Button } from './kit';
-
-const CERTIFICATE = {
-  none: 'No certificate',
-  completion: 'Completion certificate',
-  verified: 'Verified certificate',
-  accredited: 'Accredited certificate',
-};
-
-const hours = (n) => (n ? `About ${n} hour${n === 1 ? '' : 's'}` : null);
 
 // The address comes from the reviewed catalogue as is. It is never built or edited here.
 export function ProviderLink({ item, onView, label = 'View details' }) {
@@ -32,9 +23,7 @@ export function ProviderLink({ item, onView, label = 'View details' }) {
  * onEvent(item, event) records viewed, enrolled, completed or dismissed.
  */
 export function RecommendationCard({ item, onEvent, busy }) {
-  const facts = [humanise(item.level), hours(item.estimated_hours), CERTIFICATE[item.certificate_type]].filter(Boolean);
-  // "Free" beside a Free badge says nothing new; anything else about cost is always shown.
-  const price = item.price_text?.trim().toLowerCase() === 'free' ? null : item.price_text;
+  const price = priceOf(item);
   return (
     <article className="flex min-w-0 flex-col gap-3 rounded-md border border-border bg-card p-4 text-card-foreground" aria-label={item.title}>
       <div className="flex items-start justify-between gap-3">
@@ -45,7 +34,7 @@ export function RecommendationCard({ item, onEvent, busy }) {
         <PricingBadge pricing={item.pricing} />
       </div>
       <div className="text-xs text-muted-foreground">
-        <p className="tabular-nums">{facts.join(' · ')}</p>
+        <p className="tabular-nums">{optionFacts(item)}</p>
         {price && <p className="mt-1 tabular-nums">{price}</p>}
       </div>
       <ProviderLink item={item} onView={(i) => onEvent?.(i, 'viewed')} />
