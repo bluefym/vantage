@@ -143,6 +143,32 @@ The phone and this PC must be on the same Wi-Fi, and that network must be set to
 
 Only the API is published. MySQL, the ML service and Ollama stay on this PC. To undo it, set `API_BIND=127.0.0.1`, repeat step 4 and remove the firewall rule.
 
+### Run the Android app on your phone
+
+Do the steps above first, and install **Expo Go** from Google Play on the phone.
+
+1. Install the packages once:
+
+   ```powershell
+   npm install --prefix mobile
+   ```
+
+2. Allow Expo's port through Windows Firewall. Run this once, in PowerShell as administrator:
+
+   ```powershell
+   New-NetFirewallRule -DisplayName "Vantage Expo (Wi-Fi)" -Direction Inbound -Protocol TCP -LocalPort 8081 -Profile Private -Action Allow
+   ```
+
+3. Start the app server:
+
+   ```powershell
+   npm start --prefix mobile
+   ```
+
+4. Scan the QR code with Expo Go. On the sign-in page, check that **Server address** shows this PC's Wi-Fi address and port 4000.
+
+If Expo Go says the project needs a different SDK version, install the matching Expo Go from https://expo.dev/go.
+
 ## B. Run without Docker
 
 You need a MySQL 8 server that `DATABASE_URL` points to. Use either your own server, or only the container: `docker compose up -d mysql`.

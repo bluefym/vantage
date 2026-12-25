@@ -19,7 +19,7 @@ async function parse(res) {
   return type.includes('application/json') ? res.json() : res.text();
 }
 
-export function createHttp({ base = () => '/api', headers: extraHeaders = {}, fetchOptions = {}, session }) {
+export function createHttp({ base = () => '/api', headers: extraHeaders = {}, fetchOptions = {}, fetcher = (...args) => fetch(...args), session }) {
   let accessToken = null;
   let refreshing = null;
   const listeners = new Set();
@@ -36,7 +36,7 @@ export function createHttp({ base = () => '/api', headers: extraHeaders = {}, fe
         setToken(null);
         return { status: 'signed_out', token: null };
       }
-      const res = await fetch(`${base()}/auth/refresh`, { method: 'POST', ...fetchOptions, ...init, headers: { ...extraHeaders, ...init.headers } });
+      const res = await fetcher(`${base()}/auth/refresh`, { method: 'POST', ...fetchOptions, ...init, headers: { ...extraHeaders, ...init.headers } });
       const body = await parse(res);
       if (!res.ok) {
         setToken(null);
@@ -67,7 +67,7 @@ export function createHttp({ base = () => '/api', headers: extraHeaders = {}, fe
     const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
     if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-    const res = await fetch(`${base()}${path}`, {
+    const res = await fetcher(`${base()}${path}`, {
       method,
       headers,
       ...fetchOptions,

@@ -12,7 +12,7 @@ Production-level copy throughout. No demo notices, and no "self-reported", "demo
 The synthetic-data disclosure belongs in the README and dataset card only, never in the app.
 Stack (fixed)
 Frontend: React + Vite (JavaScript), Tailwind CSS, shadcn/ui (Radix primitives, generated into client/src/components/ui by the CLI and never hand-edited, except the glass variant added to button.jsx), Recharts, React Router, TanStack Query, react-hook-form with zod, lucide-react, date-fns, sonner. Custom wrappers live in client/src/components/app. All server data goes through TanStack Query.
-Android app: React Native with Expo (JavaScript) in mobile/, using expo-router, expo-secure-store, expo-document-picker, expo-file-system, expo-sharing, expo-font with @expo-google-fonts/inter, expo-build-properties, react-native-svg, lucide-react-native and @react-native-community/datetimepicker, plus TanStack Query, react-hook-form, zod and date-fns. Styling is StyleSheet with shared/tokens.js: no UI kit and no chart library.
+Android app: React Native with Expo (JavaScript) in mobile/, using expo-router, expo-secure-store, expo-document-picker, expo-file-system, expo-sharing, expo-font with @expo-google-fonts/inter, expo-build-properties, react-native-svg, lucide-react-native and @react-native-community/datetimepicker, plus the packages Expo Router itself requires, TanStack Query, react-hook-form, zod and date-fns. Add packages with npx expo install. react-dom is pinned to the React version through overrides. Styling is StyleSheet with shared/tokens.js: no UI kit and no chart library.
 Shared code: shared/ holds logic with no UI (formatting, validation, API and query factories, colour tokens) used by both client/ and mobile/. The files in client/src/lib re-export it. Each app supplies its own React, TanStack Query and zod.
 Backend: Node.js with Express. JWT access and refresh tokens. bcrypt for password hashing.
 Database: MySQL only.
@@ -69,7 +69,8 @@ Uses the same colours (shared/tokens.js, tested against client/src/index.css), c
 Bottom tabs are Dashboard, Academic, Career, Lyra and More; More lists the other pages.
 Confirmations use a native press-and-hold button with a TalkBack action. TargetCursor and BrandLoop are web only.
 Sign-in: requests with X-Vantage-Client: android get the refresh token in the body, kept in expo-secure-store. A refresh returns a token in the body only when it arrived in the body, so the web cookie's token can never be read by a script.
-Two build variants: lan allows plain HTTP and has a Server address field; store is HTTPS only with a fixed address.
+Two build variants: lan allows plain HTTP and has a Server address field; store is HTTPS only with a fixed address. APP_VARIANT and VANTAGE_API_URL choose them at build time (mobile/app.config.js).
+Every page guard lives in mobile/src/lib/guards.js and mobile/src/app/_layout.jsx, and names routes of the same layout.
 
 Typography
 
@@ -203,7 +204,7 @@ Update this file in the same commit when a decision changes.
 Running tests
 Server (Jest): cd server && npm test
 Client (Vitest, also covers shared/): cd client && npm test
-Android (Jest, once mobile/ lands): cd mobile && npx jest
+Android (Jest): cd mobile && npx jest, and npx expo-doctor after changing packages
 ML service (pytest): cd ml && python -m pytest (install requirements-dev.txt)
 Server tests need a MySQL the app user can create vantage_test_* databases on. Point TEST_DATABASE_URL at it (with Docker: the compose MySQL on its published port).
 All of the above must pass before a step is reported done. Exact commands are confirmed here as each package lands.

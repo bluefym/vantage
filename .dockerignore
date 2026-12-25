@@ -3,6 +3,7 @@
 .env.*
 **/node_modules
 client/dist
+mobile
 ml/.venv
 **/__pycache__
 synthetic/output
