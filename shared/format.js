@@ -13,6 +13,20 @@ export const STATUS = {
 
 export const statusOf = (key) => STATUS[key] || { label: key ? humanise(key) : 'No data yet', tone: 'neutral' };
 
+// Server vocabulary (risk, watch, clear, on_track, improving, declining, ...) onto badge statuses.
+const FROM_SERVER = {
+  risk: 'risk',
+  watch: 'watch',
+  declining: 'watch',
+  clear: 'on-track',
+  on_track: 'on-track',
+  'on-track': 'on-track',
+  ok: 'on-track',
+  improving: 'on-track',
+  divergence: 'divergence',
+};
+export const toStatus = (key) => FROM_SERVER[key] || 'neutral';
+
 export function humanise(s) {
   const t = String(s ?? '').replace(/_/g, ' ').trim();
   return t ? t[0].toUpperCase() + t.slice(1) : '';

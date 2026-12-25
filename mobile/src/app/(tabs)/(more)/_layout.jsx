@@ -14,6 +14,7 @@ export default function MoreLayout() {
       {MORE.map(({ name, title }) => (
         <Stack.Screen key={name} name={name} options={{ title }} />
       ))}
+      <Stack.Screen name="gallery" options={{ title: 'Component gallery' }} />
     </Stack>
   );
 }

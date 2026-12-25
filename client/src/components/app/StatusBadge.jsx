@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, Circle, Eye, GitCompareArrows } from 'lucide-react';
+import { toStatus } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 // Status is never colour-only: every badge has a text label and an icon. Solid, never glass.
@@ -14,19 +15,7 @@ const STYLES = {
 
 export const STATUS_KEYS = Object.keys(STYLES);
 
-// Server vocabulary (risk, watch, clear, on_track, improving, declining, ...) onto badge statuses.
-const FROM_SERVER = {
-  risk: 'risk',
-  watch: 'watch',
-  declining: 'watch',
-  clear: 'on-track',
-  on_track: 'on-track',
-  'on-track': 'on-track',
-  ok: 'on-track',
-  improving: 'on-track',
-  divergence: 'divergence',
-};
-export const toStatus = (key) => FROM_SERVER[key] || (STYLES[key] ? key : 'neutral');
+export { toStatus };
 
 export function StatusBadge({ status = 'neutral', label, className }) {
   const s = STYLES[status] || STYLES.neutral;

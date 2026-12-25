@@ -167,6 +167,8 @@ Do the steps above first, and install **Expo Go** from Google Play on the phone.
 
 4. Scan the QR code with Expo Go. On the sign-in page, check that **Server address** shows this PC's Wi-Fi address and port 4000.
 
+To check the controls and charts on your phone, open **More**, then **Component gallery**. It only exists while developing.
+
 If Expo Go says the project needs a different SDK version, install the matching Expo Go from https://expo.dev/go.
 
 ## B. Run without Docker

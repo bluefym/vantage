@@ -12,3 +12,5 @@ jest.mock('expo-secure-store', () => {
 
 // Icons are decoration here, and the package ships ES modules that Jest cannot load.
 jest.mock('lucide-react-native', () => new Proxy({ __esModule: true }, { get: (t, k) => (k in t ? t[k] : () => null) }));
+
+jest.mock('@react-native-community/datetimepicker', () => ({ DateTimePickerAndroid: { open: jest.fn() } }));

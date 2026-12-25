@@ -1,8 +1,9 @@
 // The basic pieces every screen uses. Colours come from the theme; weights are 400 and 500 only.
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AlertTriangle, Check, CheckCircle2, Eye, GitCompareArrows, Info } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 
-const SIZES = { xs: 12, sm: 14, base: 16, lg: 18, title: 24 };
+const SIZES = { xs: 12, sm: 14, base: 16, lg: 18, title: 24, metric: 36 };
 
 export function Txt({ size = 'base', medium = false, muted = false, color, num = false, style, ...props }) {
   const { colors } = useTheme();
@@ -15,7 +16,7 @@ export function Txt({ size = 'base', medium = false, muted = false, color, num =
           color: color || (muted ? colors.mutedForeground : colors.foreground),
           fontFamily: medium ? 'Inter_500Medium' : 'Inter_400Regular',
           fontSize,
-          lineHeight: Math.round(fontSize * (size === 'title' ? 1.2 : 1.5)),
+          lineHeight: Math.round(fontSize * (fontSize >= 24 ? 1.2 : 1.5)),
         },
         num && { fontVariant: ['tabular-nums'] },
         style,
@@ -26,21 +27,31 @@ export function Txt({ size = 'base', medium = false, muted = false, color, num =
 
 export const Title = (props) => <Txt size="title" medium accessibilityRole="header" {...props} />;
 
-export function Card({ style, ...props }) {
-  const { colors } = useTheme();
-  return <View {...props} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style]} />;
+export function PageIntro({ description, actions }) {
+  return (
+    <View style={styles.stack}>
+      {description && (
+        <Txt size="sm" muted>
+          {description}
+        </Txt>
+      )}
+      {actions && <View style={styles.actions}>{actions}</View>}
+    </View>
+  );
 }
 
-// primary: solid black or white. secondary: the solid glass fallback. link: text only.
-export function Button({ children, onPress, variant = 'primary', loading = false, disabled = false, style, ...props }) {
+// ---- Buttons --------------------------------------------------------------------------------
+// primary: solid black or white. secondary: the solid glass fallback. ghost and link: text only.
+export function Button({ children, onPress, variant = 'primary', icon: Icon, loading = false, disabled = false, style, ...props }) {
   const { colors } = useTheme();
   const off = disabled || loading;
-  const look = {
-    primary: { backgroundColor: colors.primary, borderColor: colors.primary },
-    secondary: { backgroundColor: colors.glassSolid, borderColor: colors.border },
-    link: { backgroundColor: 'transparent', borderColor: 'transparent' },
-  }[variant];
-  const text = variant === 'primary' ? colors.primaryForeground : colors.foreground;
+  const plain = { backgroundColor: 'transparent', borderColor: 'transparent' };
+  const look =
+    {
+      primary: { backgroundColor: colors.primary, borderColor: colors.primary },
+      secondary: { backgroundColor: colors.glassSolid, borderColor: colors.border },
+    }[variant] || plain;
+  const text = variant === 'primary' ? colors.primaryForeground : variant === 'link' ? colors.mutedForeground : colors.foreground;
   return (
     <Pressable
       accessibilityRole="button"
@@ -50,7 +61,7 @@ export function Button({ children, onPress, variant = 'primary', loading = false
       onPress={onPress}
       style={({ pressed }) => [styles.button, look, { opacity: off ? 0.5 : pressed ? 0.8 : 1 }, style]}
     >
-      {loading && <ActivityIndicator size="small" color={text} />}
+      {loading ? <ActivityIndicator size="small" color={text} /> : Icon && <Icon size={16} color={text} />}
       <Txt size="sm" medium color={text} style={styles.center}>
         {children}
       </Txt>
@@ -58,13 +69,68 @@ export function Button({ children, onPress, variant = 'primary', loading = false
   );
 }
 
-const TONES = { risk: 'statusRisk', watch: 'statusWatch', ok: 'statusOnTrack' };
+// ---- Layout ---------------------------------------------------------------------------------
 
-export function AlertBox({ tone = 'risk', title }) {
+// Solid card. A header action sits under the title, as it does on the web at phone width.
+export function Card({ title, subtitle, action, children, style, ...props }) {
   const { colors } = useTheme();
   return (
-    <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.alert, { borderColor: colors[TONES[tone]], backgroundColor: colors.card }]}>
-      <Txt size="sm">{title}</Txt>
+    <View {...props} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style]}>
+      {(title || subtitle || action) && (
+        <View style={styles.cardHeader}>
+          {title && (
+            <Txt medium accessibilityRole="header">
+              {title}
+            </Txt>
+          )}
+          {subtitle && (
+            <Txt size="sm" muted>
+              {subtitle}
+            </Txt>
+          )}
+          {action && <View style={styles.actions}>{action}</View>}
+        </View>
+      )}
+      {children}
+    </View>
+  );
+}
+
+export function Stat({ label, value, hint, children }) {
+  return (
+    <View style={styles.stat}>
+      <Txt size="sm" muted>
+        {label}
+      </Txt>
+      <Txt size="title" medium num>
+        {value}
+      </Txt>
+      {hint && (
+        <Txt size="xs" muted num>
+          {hint}
+        </Txt>
+      )}
+      {children}
+    </View>
+  );
+}
+
+// ---- States ---------------------------------------------------------------------------------
+
+// Title, body and at most one action.
+export function EmptyState({ title, children, action }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.empty, { borderColor: colors.border }]}>
+      <Txt medium style={styles.center}>
+        {title}
+      </Txt>
+      {children && (
+        <Txt size="sm" muted style={styles.center}>
+          {children}
+        </Txt>
+      )}
+      {action && <View style={styles.emptyAction}>{action}</View>}
     </View>
   );
 }
@@ -81,25 +147,112 @@ export function Loading({ label = 'Loading' }) {
   );
 }
 
+// Holds the space of content that is loading. It stays still, so nothing animates while waiting.
+export function Skeleton({ height = 16, width = '100%', style }) {
+  const { colors } = useTheme();
+  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ height, width, borderRadius: 6, backgroundColor: colors.accent }, style]} />;
+}
+
+const ALERT = {
+  risk: { icon: AlertTriangle, color: 'statusRisk' },
+  watch: { icon: Eye, color: 'statusWatch' },
+  ok: { icon: CheckCircle2, color: 'statusOnTrack' },
+  divergence: { icon: GitCompareArrows, color: 'statusDivergence' },
+  neutral: { icon: Info, color: 'mutedForeground' },
+};
+
+// Alerts are solid; status colour appears only on the left border and the icon.
+export function AlertBox({ tone = 'neutral', title, children, action }) {
+  const { colors } = useTheme();
+  const { icon: Icon, color } = ALERT[tone] || ALERT.neutral;
+  return (
+    <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.alert, { backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: tone === 'neutral' ? colors.border : colors[color] }]}>
+      <View style={styles.alertIcon}>
+        <Icon size={16} color={colors[color]} />
+      </View>
+      <View style={styles.alertBody}>
+        {title && (
+          <Txt size="sm" medium>
+            {title}
+          </Txt>
+        )}
+        {typeof children === 'string' ? (
+          <Txt size="sm" muted>
+            {children}
+          </Txt>
+        ) : (
+          children
+        )}
+        {action && <View style={styles.actions}>{action}</View>}
+      </View>
+    </View>
+  );
+}
+
 export function ErrorNote({ error, onRetry }) {
   if (!error) return null;
   return (
-    <View style={styles.stack}>
-      <AlertBox title={error.message} />
-      {onRetry && (
-        <Button variant="secondary" onPress={onRetry}>
-          Try again
-        </Button>
+    <AlertBox
+      tone="risk"
+      title={error.message || String(error)}
+      action={
+        onRetry && (
+          <Button variant="secondary" onPress={onRetry}>
+            Try again
+          </Button>
+        )
+      }
+    />
+  );
+}
+
+// Inline result next to a section's save button (state comes from shared/useSaveState.js).
+export function SaveStatus({ state, error }) {
+  const { colors } = useTheme();
+  return (
+    <View accessibilityLiveRegion="polite" style={styles.saved}>
+      {state === 'saved' && (
+        <>
+          <Check size={16} color={colors.mutedForeground} />
+          <Txt size="sm" muted>
+            Saved
+          </Txt>
+        </>
       )}
+      {state === 'error' && (
+        <Txt size="sm" color={colors.destructive}>
+          {error?.message || 'Could not save. Try again.'}
+        </Txt>
+      )}
+    </View>
+  );
+}
+
+// A thin bar for a value out of max. Neutral by default; tone only where the value carries status.
+export function Meter({ value, max = 100, tone = 'neutral', label }) {
+  const { colors } = useTheme();
+  const pct = Math.round(Math.max(0, Math.min(100, ((Number(value) || 0) / max) * 100)));
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: pct }} style={[styles.meter, { backgroundColor: colors.border }]}>
+      {pct > 0 && <View style={{ width: `${pct}%`, height: '100%', borderRadius: 3, backgroundColor: tone === 'neutral' ? colors.primary : colors[ALERT[tone].color] }} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 16 },
+  cardHeader: { gap: 4 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   button: { minHeight: 48, borderWidth: 1, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   center: { textAlign: 'center', flexShrink: 1 },
-  alert: { borderWidth: 1, borderRadius: 8, padding: 12 },
+  stat: { gap: 2, flexShrink: 1 },
+  empty: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 6, paddingHorizontal: 20, paddingVertical: 32, gap: 4, alignItems: 'center' },
+  emptyAction: { marginTop: 12 },
+  alert: { borderWidth: 1, borderLeftWidth: 4, borderRadius: 8, padding: 12, flexDirection: 'row', gap: 10 },
+  alertIcon: { paddingTop: 3 },
+  alertBody: { flex: 1, gap: 4 },
   loading: { padding: 32, alignItems: 'center', gap: 12 },
-  stack: { gap: 12 },
+  saved: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  meter: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  stack: { gap: 4 },
 });

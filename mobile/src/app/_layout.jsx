@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from '@/components/Toaster';
 import { Offline } from '@/features/Offline';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { landing } from '@/lib/guards';
@@ -50,6 +51,7 @@ function Pages() {
           <Stack.Screen name="index" />
         </Stack>
       )}
+      <Toaster />
     </View>
   );
 }

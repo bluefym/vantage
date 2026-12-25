@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { useSaveState } from '@shared/useSaveState';
 
 // Inline result next to a section's save button: "Saved" or the error. Announced politely.
 export function SaveStatus({ state, error }) {
@@ -15,25 +15,4 @@ export function SaveStatus({ state, error }) {
   );
 }
 
-// Tracks one section's save: idle -> saving -> saved | error. "Saved" fades back to idle.
-export function useSaveState() {
-  const [state, setState] = useState('idle');
-  const [error, setError] = useState(null);
-  const timer = useRef(null);
-  const run = useCallback(async (fn) => {
-    clearTimeout(timer.current);
-    setState('saving');
-    setError(null);
-    try {
-      const r = await fn();
-      setState('saved');
-      timer.current = setTimeout(() => setState('idle'), 4000);
-      return r;
-    } catch (err) {
-      setError(err);
-      setState('error');
-      throw err;
-    }
-  }, []);
-  return { state, error, saving: state === 'saving', run };
-}
+export { useSaveState };

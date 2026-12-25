@@ -115,7 +115,7 @@ export function SignUp() {
         </Button>
       }
     >
-      {error && !Object.keys(error.fields || {}).length && <AlertBox title={error.message} />}
+      {error && !Object.keys(error.fields || {}).length && <AlertBox tone="risk" title={error.message} />}
       <TextField control={form.control} name="name" label="Full name" autoComplete="name" autoCapitalize="words" />
       <TextField
         control={form.control}
@@ -173,7 +173,7 @@ export function ResetPassword() {
         </Txt>
       ) : (
         <>
-          {error && <AlertBox title={error.message} />}
+          {error && <AlertBox tone="risk" title={error.message} />}
           <TextField control={form.control} name="identifier" label="Username or email" {...USERNAME_INPUT} onSubmitEditing={submit} />
           <Button onPress={submit} loading={form.formState.isSubmitting}>
             Send reset link

@@ -45,6 +45,11 @@ export default function More() {
       >
         Sign out
       </Button>
+      {__DEV__ && (
+        <Button variant="link" onPress={() => router.push('/gallery')}>
+          Component gallery (development only)
+        </Button>
+      )}
     </Screen>
   );
 }

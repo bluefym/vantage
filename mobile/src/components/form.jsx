@@ -1,24 +1,47 @@
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch as NativeSwitch, TextInput, View } from 'react-native';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { CalendarDays, Check, ChevronDown, X } from 'lucide-react-native';
+import { date as formatDate } from '@shared/format';
 import { useTheme } from '@/lib/theme';
+import { Sheet } from './Sheet';
 import { Txt } from './ui';
 
-// A labelled input. The hint gives way to the error, which TalkBack reads out.
-export function Input({ label, hint, error, invalid = Boolean(error), onFocus, onBlur, inputRef, ...props }) {
+// Label, control, then the error or, without one, the hint. Errors are read out by TalkBack.
+export function Field({ label, hint, error, children }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.item}>
+      {label && (
+        <Txt size="sm" medium>
+          {label}
+        </Txt>
+      )}
+      {children}
+      <View accessibilityLiveRegion="polite">
+        {(error || hint) && (
+          <Txt size="xs" color={error ? colors.destructive : colors.mutedForeground}>
+            {error || hint}
+          </Txt>
+        )}
+      </View>
+    </View>
+  );
+}
+
+export function Input({ label, hint, error, onFocus, onBlur, inputRef, multiline = false, ...props }) {
   const { theme, colors } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.item}>
-      <Txt size="sm" medium>
-        {label}
-      </Txt>
+    <Field label={label} hint={hint} error={error}>
       <TextInput
         ref={inputRef}
         accessibilityLabel={label}
         placeholderTextColor={colors.mutedForeground}
         selectionColor={colors.mutedForeground}
         keyboardAppearance={theme}
+        multiline={multiline}
         {...props}
         onFocus={(e) => {
           setFocused(true);
@@ -28,24 +51,200 @@ export function Input({ label, hint, error, invalid = Boolean(error), onFocus, o
           setFocused(false);
           onBlur?.(e);
         }}
-        style={[styles.input, { color: colors.foreground, backgroundColor: colors.background, borderColor: invalid ? colors.destructive : focused ? colors.ring : colors.input }]}
+        style={[
+          styles.control,
+          styles.input,
+          multiline && styles.multiline,
+          { color: colors.foreground, backgroundColor: colors.background, borderColor: error ? colors.destructive : focused ? colors.ring : colors.input },
+        ]}
       />
-      <View accessibilityLiveRegion="polite">
-        {error ? (
-          <Txt size="xs" color={colors.destructive}>
-            {error}
+    </Field>
+  );
+}
+
+// ---- Select ---------------------------------------------------------------------------------
+
+// options: [{ value, label }] or, for groups, [{ group, items: [...] }]. onChange gets the value.
+export function Select({ label, hint, error, value, onChange, options, placeholder = 'Choose', disabled = false, accessibilityLabel }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const flat = options.flatMap((o) => o.items || o);
+  const current = flat.find((o) => String(o.value) === String(value ?? ''));
+  const name = label || accessibilityLabel;
+
+  const row = (o) => {
+    const on = o === current;
+    return (
+      <Pressable
+        key={String(o.value)}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: on }}
+        onPress={() => {
+          setOpen(false);
+          onChange?.(o.value);
+        }}
+        style={({ pressed }) => [styles.option, pressed && { backgroundColor: colors.accent }]}
+      >
+        <Txt medium={on} style={styles.flex}>
+          {o.label}
+        </Txt>
+        {on && <Check size={18} color={colors.foreground} />}
+      </Pressable>
+    );
+  };
+
+  return (
+    <Field label={label} hint={hint} error={error}>
+      <Pressable
+        accessibilityRole="combobox"
+        accessibilityLabel={name}
+        accessibilityValue={{ text: current?.label || placeholder }}
+        accessibilityState={{ disabled, expanded: open }}
+        disabled={disabled}
+        onPress={() => setOpen(true)}
+        style={[styles.control, styles.trigger, { backgroundColor: colors.background, borderColor: error ? colors.destructive : colors.input, opacity: disabled ? 0.5 : 1 }]}
+      >
+        <Txt muted={!current} style={styles.flex}>
+          {current?.label || placeholder}
+        </Txt>
+        <ChevronDown size={18} color={colors.mutedForeground} />
+      </Pressable>
+      <Sheet open={open} title={name} onClose={() => setOpen(false)}>
+        <View accessibilityRole="radiogroup">
+          {options.map((o) =>
+            o.items ? (
+              <View key={o.group}>
+                <Txt size="xs" muted style={styles.group}>
+                  {o.group}
+                </Txt>
+                {o.items.map(row)}
+              </View>
+            ) : (
+              row(o)
+            ),
+          )}
+        </View>
+      </Sheet>
+    </Field>
+  );
+}
+
+// ---- Date -----------------------------------------------------------------------------------
+
+// Dates are plain YYYY-MM-DD text in the student's own day, never shifted through UTC.
+export const toLocalDate = (s) => {
+  const [y, m, d] = String(s).slice(0, 10).split('-').map(Number);
+  return y && m && d ? new Date(y, m - 1, d) : null;
+};
+export const fromLocalDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export function DateInput({ label, hint, error, value, onChange, maximumDate, clearable = true }) {
+  const { colors } = useTheme();
+  const current = value ? toLocalDate(value) : null;
+  const shown = current ? formatDate(current) : 'Choose a date';
+  const open = () =>
+    DateTimePickerAndroid.open({
+      value: current || new Date(),
+      mode: 'date',
+      maximumDate,
+      onValueChange: (_e, d) => onChange?.(fromLocalDate(d)),
+    });
+  return (
+    <Field label={label} hint={hint} error={error}>
+      <View style={[styles.control, styles.trigger, styles.dateRow, { backgroundColor: colors.background, borderColor: error ? colors.destructive : colors.input }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityValue={{ text: shown }} onPress={open} style={styles.dateButton}>
+          <CalendarDays size={18} color={colors.mutedForeground} />
+          <Txt muted={!current} num style={styles.flex}>
+            {shown}
           </Txt>
-        ) : (
-          Boolean(hint) && (
-            <Txt size="xs" muted>
-              {hint}
-            </Txt>
-          )
+        </Pressable>
+        {clearable && current && (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Clear ${label}`} onPress={() => onChange?.('')} style={styles.square}>
+            <X size={18} color={colors.mutedForeground} />
+          </Pressable>
         )}
       </View>
+    </Field>
+  );
+}
+
+// ---- Choices --------------------------------------------------------------------------------
+
+export function Checkbox({ label, checked = false, onChange, disabled = false }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled} onPress={() => onChange?.(!checked)} style={[styles.choice, { opacity: disabled ? 0.5 : 1 }]}>
+      <View style={[styles.box, { borderColor: checked ? colors.primary : colors.mutedForeground, backgroundColor: checked ? colors.primary : colors.background }]}>{checked && <Check size={14} color={colors.primaryForeground} />}</View>
+      <Txt size="sm" style={styles.flex}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+export function RadioGroup({ label, options, value, onChange, disabled = false }) {
+  const { colors } = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityLabel={o.label} accessibilityState={{ checked: on, disabled }} disabled={disabled} onPress={() => onChange?.(o.value)} style={[styles.choice, { opacity: disabled ? 0.5 : 1 }]}>
+            <View style={[styles.box, styles.round, { borderColor: on ? colors.primary : colors.mutedForeground, backgroundColor: colors.background }]}>{on && <View style={[styles.dot, { backgroundColor: colors.primary }]} />}</View>
+            <View style={styles.flex}>
+              <Txt size="sm">{o.label}</Txt>
+              {o.hint && (
+                <Txt size="xs" muted>
+                  {o.hint}
+                </Txt>
+              )}
+            </View>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
+
+export function Switch({ label, hint, checked = false, onChange, disabled = false }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.choice}>
+      <View style={styles.flex} importantForAccessibility="no-hide-descendants">
+        <Txt size="sm" medium>
+          {label}
+        </Txt>
+        {hint && (
+          <Txt size="xs" muted>
+            {hint}
+          </Txt>
+        )}
+      </View>
+      <NativeSwitch accessibilityLabel={label} accessibilityHint={hint} value={checked} onValueChange={onChange} disabled={disabled} trackColor={{ false: colors.chart3, true: colors.primary }} thumbColor={colors.background} />
+    </View>
+  );
+}
+
+// A row of choices that swaps the panel below it. The caller renders the panel for `value`.
+export function Tabs({ tabs, value, onChange, label }) {
+  const { colors } = useTheme();
+  return (
+    <View accessibilityRole="tablist" accessibilityLabel={label} style={[styles.tabs, { backgroundColor: colors.accent }]}>
+      {tabs.map((t) => {
+        const on = t.value === value;
+        return (
+          <Pressable key={t.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(t.value)} style={[styles.tab, on && { backgroundColor: colors.background, borderColor: colors.border }]}>
+            <Txt size="sm" medium muted={!on}>
+              {t.label}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+// ---- react-hook-form ------------------------------------------------------------------------
 
 export function TextField({ control, name, ...props }) {
   return (
@@ -53,10 +252,15 @@ export function TextField({ control, name, ...props }) {
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <Input inputRef={field.ref} value={field.value ?? ''} onChangeText={field.onChange} onBlur={field.onBlur} {...props} error={fieldState.error?.message || props.error} />
+        <Input inputRef={field.ref} value={field.value == null ? '' : String(field.value)} onChangeText={field.onChange} onBlur={field.onBlur} {...props} error={fieldState.error?.message || props.error} />
       )}
     />
   );
+}
+
+// For Select and DateInput: <FormField control={c} name="recorded_on" as={DateInput} label="Date" />
+export function FormField({ control, name, as: Component, ...props }) {
+  return <Controller control={control} name={name} render={({ field, fieldState }) => <Component value={field.value} onChange={field.onChange} {...props} error={fieldState.error?.message || props.error} />} />;
 }
 
 // Copies server field errors ({ fields: { email: '...' } }) onto the form.
@@ -69,5 +273,20 @@ export const PASSWORD_INPUT = { secureTextEntry: true, autoCapitalize: 'none', a
 
 const styles = StyleSheet.create({
   item: { gap: 6 },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, fontFamily: 'Inter_400Regular' },
+  flex: { flex: 1 },
+  control: { minHeight: 48, borderWidth: 1, borderRadius: 6 },
+  input: { paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, fontFamily: 'Inter_400Regular' },
+  multiline: { minHeight: 96, textAlignVertical: 'top' },
+  trigger: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  dateRow: { paddingHorizontal: 0, paddingVertical: 0 },
+  dateButton: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
+  square: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 10, borderRadius: 6 },
+  group: { paddingHorizontal: 8, paddingTop: 12, paddingBottom: 4 },
+  choice: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
+  box: { width: 20, height: 20, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  round: { borderRadius: 10 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', borderRadius: 8, padding: 4, gap: 4 },
+  tab: { flexGrow: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: 'transparent', borderRadius: 6 },
 });
