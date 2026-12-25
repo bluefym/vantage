@@ -111,6 +111,19 @@ describe('imports', () => {
     expect((await b.get(`/imports/${job.id}`)).status).toBe(404);
   });
 
+  test('file names from the Android app are stored readable; others are left alone', async () => {
+    const c = await student();
+    const send = (headers, name) => {
+      const fd = new FormData();
+      fd.append('file', new Blob([csv], { type: 'text/csv' }), name);
+      return fetch(`${ctx.baseUrl}/api/imports`, { method: 'POST', headers: { authorization: `Bearer ${c.token}`, ...headers }, body: fd }).then((r) => r.json());
+    };
+    const app = { 'x-vantage-client': 'android' };
+    expect((await send(app, 'marks%20sem%205.csv')).import.original_name).toBe('marks sem 5.csv');
+    expect((await send(app, '100%.csv')).import.original_name).toBe('100%.csv');
+    expect((await send({}, 'a%20b.csv')).import.original_name).toBe('a%20b.csv');
+  });
+
   test('upload without a file is refused', async () => {
     const c = await student();
     expect((await c.post('/imports', new FormData())).status).toBe(400);

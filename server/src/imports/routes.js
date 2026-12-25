@@ -18,6 +18,17 @@ const { toCsv } = require('../lib/util');
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
 
+// The Android app's upload code percent-encodes file names; browsers send them as they are.
+function fileName(req) {
+  const name = req.file.originalname;
+  if (req.get('X-Vantage-Client') !== 'android') return name;
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
+
 const ERROR_LIST_CAP = 500;
 
 async function ownedJob(studentId, id) {
@@ -76,7 +87,7 @@ router.post('/', upload.single('file'), async (req, res) => {
   const mapping = { columns: suggestMapping(parsed.headers), default_record_type: null };
   const r = await query(
     'INSERT INTO import_jobs (student_id, original_name, file_type, status, column_mapping, preview_rows, row_count) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [req.student.id, req.file.originalname.slice(0, 255), parsed.type, 'uploaded', JSON.stringify(mapping), JSON.stringify({ headers: parsed.headers, rows: parsed.rows }), parsed.rows.length],
+    [req.student.id, fileName(req).slice(0, 255), parsed.type, 'uploaded', JSON.stringify(mapping), JSON.stringify({ headers: parsed.headers, rows: parsed.rows }), parsed.rows.length],
   );
   const job = await ownedJob(req.student.id, r.insertId);
   res.status(201).json({ import: publicJob(job, { suggested_mapping: mapping, fields: Object.keys(FIELDS), record_types: RECORD_TYPES }) });
