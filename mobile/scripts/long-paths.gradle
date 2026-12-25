@@ -1,0 +1,7 @@
+// Used by scripts/android.mjs. Some native libraries build into paths longer than Windows' old
+// 260-character limit. The ninja in this CMake accepts them; the one in Gradle's default CMake does not.
+allprojects {
+    ['com.android.library', 'com.android.application'].each { id ->
+        plugins.withId(id) { android.externalNativeBuild.cmake.version = '3.31.6' }
+    }
+}

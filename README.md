@@ -83,6 +83,12 @@ Migrations live in `db/migrations/` and are applied in filename order. Never edi
 - On devices with 4 GB of memory or less, 4 processor cores or fewer, or data saver on, the app switches to a lighter look by itself: solid surfaces instead of frosted glass, a still ribbon and the normal cursor. Every feature stays available.
 - Supported browsers: Chrome and Edge 111, Safari 16.4, Firefox 128 or newer (the Tailwind CSS 4 baseline).
 
+## Android app
+
+The Android app has the same features as the web app and uses the same accounts. It talks to a Vantage server on the same Wi-Fi. [RUNNING_LOCALLY.md](RUNNING_LOCALLY.md) explains how to let a phone reach the server, run the app while developing, and build and sign the APK.
+
+`APP_VARIANT` chooses the build: `lan` (the default) allows plain HTTP and has a Server address field; `store` is HTTPS only and needs `VANTAGE_API_URL`.
+
 ## Synthetic data and models
 
 ```sh
@@ -134,6 +140,7 @@ See [db/seeds/README.md](db/seeds/README.md) for the columns and the review step
 ```sh
 cd server && npm test        # set TEST_DATABASE_URL to a MySQL where the app user can create vantage_test_* databases
 cd client && npm test
+cd mobile && npx jest
 cd ml && pip install -r requirements-dev.txt && python -m pytest
 ```
 

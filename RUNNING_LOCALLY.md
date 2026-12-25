@@ -171,6 +171,52 @@ To check the controls and charts on your phone, open **More**, then **Component 
 
 If Expo Go says the project needs a different SDK version, install the matching Expo Go from https://expo.dev/go.
 
+### Build the Android app (APK)
+
+The APK runs without Expo Go. The phone still needs this PC running Vantage on the same Wi-Fi, set up as in "Use the API from an Android phone".
+
+**Tools, once.** The build needs JDK 17 (not a newer one) and the Android SDK with platform 37.0, build tools 37.0.0, NDK 27.1.12297006 and CMake 3.31.6. The scripts look in `Android\jdk-17` and `Android\sdk` in your user folder. To use other folders, set `VANTAGE_JDK` and `ANDROID_HOME`.
+
+Windows must allow long file paths, or the native code fails to build with "No such file or directory". This should print `1`:
+
+```powershell
+(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem').LongPathsEnabled
+```
+
+If it prints `0`, run this once in PowerShell as administrator, then restart the PC:
+
+```powershell
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 1
+```
+
+Run these from `mobile/`:
+
+1. Create the signing key, once. It asks you to choose a password, and nothing appears while you type:
+
+   ```powershell
+   npm run apk:key
+   ```
+
+   The key is saved as `vantage-keys\vantage-release.p12` in your user folder, outside the project. Back it up together with its password, somewhere other than this PC. Without both, installed copies of the app can never be updated. Never commit it.
+
+2. Build the APK. It takes 15 minutes or more, and the first build also downloads its tools and libraries:
+
+   ```powershell
+   npm run apk:build
+   ```
+
+3. Sign it. It asks for the key's password, which is not stored:
+
+   ```powershell
+   npm run apk:sign
+   ```
+
+The signed app is `mobile\dist\vantage-<version>-lan.apk`. Copy it to the phone, for example over USB, and open it there. Android asks you to allow installs from the app you opened it with. On the sign-in page, set **Server address** to `http://<that address>:4000`.
+
+For an update, raise `version` in `mobile/package.json` and `versionCode` in `mobile/app.config.js`, then repeat steps 2 and 3 with the same key.
+
+To change the icon, edit and run `mobile/scripts/make-icons.py`.
+
 ## B. Run without Docker
 
 You need a MySQL 8 server that `DATABASE_URL` points to. Use either your own server, or only the container: `docker compose up -d mysql`.
