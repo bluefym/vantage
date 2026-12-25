@@ -121,6 +121,28 @@ Then open **http://localhost:4000** and create an account.
 
 To also delete every account and record, run `docker compose down -v`. This removes the MySQL volume and cannot be undone.
 
+### Use the API from an Android phone
+
+The phone and this PC must be on the same Wi-Fi, and that network must be set to Private in Windows. The connection is plain HTTP, so use a home network you trust, not campus or public Wi-Fi.
+
+1. Find the PC's Wi-Fi address:
+
+   ```powershell
+   (Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias "Wi-Fi").IPAddress
+   ```
+
+2. In `.env`, set `API_BIND=0.0.0.0` and `COMPOSE_APP_URL=http://<that address>:4000`, so password-reset links open on the phone.
+3. Allow the port through Windows Firewall. Run this once, in PowerShell as administrator:
+
+   ```powershell
+   New-NetFirewallRule -DisplayName "Vantage API (Wi-Fi)" -Direction Inbound -Protocol TCP -LocalPort 4000 -Profile Private -Action Allow
+   ```
+
+4. Apply the settings with `docker compose up -d --no-deps api`.
+5. On the phone, open `http://<that address>:4000/api/health` in Chrome. It should show `{"ok":true}`.
+
+Only the API is published. MySQL, the ML service and Ollama stay on this PC. To undo it, set `API_BIND=127.0.0.1`, repeat step 4 and remove the firewall rule.
+
 ## B. Run without Docker
 
 You need a MySQL 8 server that `DATABASE_URL` points to. Use either your own server, or only the container: `docker compose up -d mysql`.
