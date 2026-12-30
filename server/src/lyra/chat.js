@@ -6,17 +6,18 @@ const T = require('../config/thresholds').lyra;
 const ollama = require('./ollama');
 const style = require('./style');
 const fallback = require('./fallback');
+const { plain } = require('./plain');
 const ctx = require('./context');
 const { courseProblems } = require('./course-guard');
 const abuse = require('./abuse');
 const warnings = require('./warnings');
 
 const STARTERS = [
-  'Why is my risk status what it is?',
+  'How are my grades and attendance doing?',
   'What should I work on this week?',
-  'Which skill gap matters most for my target role?',
+  'Which skill should I build first?',
   'How has my attendance changed this month?',
-  'What would raise my readiness score fastest?',
+  'What would raise my job readiness fastest?',
 ];
 
 const MAX_LEN = 1000;
@@ -119,7 +120,7 @@ async function send(student, message) {
       ...(verdict.level === 'mild' ? [{ role: 'system', content: 'The student used mild language. Reply normally and do not repeat it.' }] : []),
       { role: 'user', content: text },
     ];
-    reply = await ollama.chat(messages, { maxTokens: Math.round(words * 2.2), priority: 'high', temperature: 0.4 });
+    reply = plain(await ollama.chat(messages, { maxTokens: Math.round(words * 2.2), priority: 'high', temperature: 0.4 }));
     const allowed = { context, summaries: summaries.map((s) => s.summary_text), history: prior.map((m) => m.content), text };
     const problems = [...style.checkText(reply, allowed, { words: words * 2 }), ...(await courseProblems(reply, context))];
     if (problems.length) throw new ollama.LyraUnavailable(problems.join(';'));

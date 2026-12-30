@@ -139,8 +139,8 @@ describe('Lyra', () => {
     for (const s of starters) replies.push(await ask(s));
     for (const r of replies) expect(r.generated_offline).toBe(true);
     expect(new Set(replies.map((r) => r.content)).size).toBeGreaterThanOrEqual(4);
-    expect((await ask('How has my attendance changed this month?')).content).toMatch(/^Attendance is 72%/);
-    expect((await ask('Which skill gap matters most?')).content).toMatch(/required skills/);
+    expect((await ask('How has my attendance changed this month?')).content).toMatch(/^Attendance this semester: 72%/);
+    expect((await ask('Which skill gap matters most?')).content).toMatch(/skills you need/);
     expect((await ask('Tell me a joke')).content).toMatch(/^I can answer questions about/);
   });
 

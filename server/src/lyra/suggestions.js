@@ -14,6 +14,7 @@ const T = require('../config/thresholds').lyra;
 const ollama = require('./ollama');
 const style = require('./style');
 const fallback = require('./fallback');
+const { plain } = require('./plain');
 const ctx = require('./context');
 const { courseProblems } = require('./course-guard');
 
@@ -54,7 +55,7 @@ async function generateText(student, facts, signal) {
     { role: 'system', content: style.systemPrompt({ mode: 'card', words }) },
     { role: 'user', content: `Facts (JSON):\n${JSON.stringify(facts)}\n\nThe next step to recommend is: "${facts.next_step?.label}". Write the card.` },
   ];
-  const raw = await ollama.chat(messages, { maxTokens: Math.round(words * 2), priority: 'low', signal });
+  const raw = plain(await ollama.chat(messages, { maxTokens: Math.round(words * 2), priority: 'low', signal }));
   const [body, step] = raw.split(/\n*\s*Next step:\s*/i);
   const text = style.fitWords(body.replace(/\s+/g, ' ').trim(), words - 12) + (step ? ` Next step: ${step.replace(/\s+/g, ' ').trim()}` : '');
   const problems = [...style.checkText(text, facts, { words }), ...(await courseProblems(text, facts))];
@@ -117,7 +118,7 @@ async function regenerate(studentId, section, signal) {
   const row = await one('SELECT input_hash, generated_offline FROM lyra_suggestions WHERE student_id = ? AND section = ?', [studentId, section]);
   if (row && row.input_hash === hash && !row.generated_offline) return;
 
-  // Missing data and "choose a career" are fixed messages: no model call.
+  // Missing data and "pick a job goal" are fixed messages: no model call.
   if (facts.missing || facts.needs_role) return store(studentId, section, hash, fallback.card(facts), facts, false);
 
   try {

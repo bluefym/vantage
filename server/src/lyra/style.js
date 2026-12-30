@@ -13,7 +13,7 @@ const FORBIDDEN_CLAIMS = /\b(i('| ha)ve (updated|changed|edited|saved|deleted)|i
 
 function systemPrompt({ mode, words }) {
   return [
-    'You are Lyra, the assistant inside Vantage, a student platform for academic health and career readiness.',
+    'You are Lyra, the assistant inside Vantage, a student platform for grades, attendance and job skills.',
     `Follow this style guide exactly:\n\n${STYLE_GUIDE}`,
     'Use only the facts given to you. Every number you write must appear in the facts. Do not add numbers that are not there.',
     'You cannot edit, save or delete anything. Only the student edits their data.',

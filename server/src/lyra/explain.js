@@ -24,7 +24,7 @@ async function explainAnswer(student, attempt, answer) {
     const raw = await ollama.chat(
       [
         { role: 'system', content: style.systemPrompt({ mode: 'explain', words }) },
-        { role: 'user', content: `Explain this assessment question. Facts (JSON):\n${JSON.stringify(facts)}` },
+        { role: 'user', content: `Explain this quiz question. Facts (JSON):\n${JSON.stringify(facts)}` },
       ],
       { maxTokens: 220, priority: 'high' },
     );

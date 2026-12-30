@@ -18,7 +18,7 @@ async function requireStudent(req, _res, next) {
     return next(unauthorized('Your session has expired.'));
   }
   const student = await one(
-    `SELECT s.*, u.name, u.username, u.email, u.created_at AS user_created_at, u.last_login_at
+    `SELECT s.*, u.name, u.username, u.email, u.design_style, u.created_at AS user_created_at, u.last_login_at
        FROM students s JOIN users u ON u.id = s.user_id
       WHERE s.id = ? AND s.user_id = ?`,
     [claims.studentId, claims.userId],

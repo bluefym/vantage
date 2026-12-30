@@ -104,7 +104,7 @@ const EVIDENCE = {
     schema: z
       .object({
         organisation: z.string().trim().min(1, 'Enter the organisation.').max(160),
-        role_title: z.string().trim().min(1, 'Enter your role.').max(160),
+        role_title: z.string().trim().min(1, 'Enter your job title.').max(160),
         description: optText(4000),
         start_date: z.preprocess((v) => (v === '' || v == null ? undefined : new Date(v)), z.date({ error: 'Enter a start date.' })),
         end_date: optDate,
@@ -118,7 +118,7 @@ const EVIDENCE = {
 async function checkSkillIds(ids) {
   if (!ids?.length) return;
   const rows = await query('SELECT id FROM skill_catalogue WHERE id IN (?)', [ids]);
-  if (rows.length !== new Set(ids).size) throw badRequest('Check the highlighted fields.', { fields: { skill_ids: 'Choose skills from the catalogue.' } });
+  if (rows.length !== new Set(ids).size) throw badRequest('Check the highlighted fields.', { fields: { skill_ids: 'Choose skills from the list.' } });
 }
 
 for (const [table, def] of Object.entries(EVIDENCE)) {

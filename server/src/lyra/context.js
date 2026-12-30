@@ -20,7 +20,7 @@ const FORM = {
   lab_performance: { label: 'Add lab scores', path: '/academic?form=lab' },
   semester_results: { label: 'Add semester results', path: '/academic?form=semester_result' },
 };
-const CHOOSE_ROLE = { label: 'Choose a career', path: '/onboarding/career' };
+const CHOOSE_ROLE = { label: 'Pick a job goal', path: '/onboarding/career' };
 
 async function loadData(student) {
   const ov = await academic.overview(student);
@@ -133,10 +133,10 @@ function skillGapFacts({ readiness, role, practice }) {
     required_skills: req.length,
     skills_meeting_target: req.filter((r) => r.met).length,
     skills_not_assessed: req.filter((r) => !r.assessed).length,
-    strongest_skill: strongest ? { skill: strongest.name, proficiency: strongest.proficiency } : null,
-    largest_gaps: gaps.slice(0, 3).map((g) => ({ skill: g.name, proficiency: g.proficiency, target: g.target_proficiency, assessed: g.assessed })),
+    strongest_skill: strongest ? { skill: strongest.name, level: strongest.proficiency } : null,
+    largest_gaps: gaps.slice(0, 3).map((g) => ({ skill: g.name, level: g.proficiency, target: g.target_proficiency, assessed: g.assessed })),
     practice_options: practice && (practice.free || practice.paid || practice.projects) ? practice : null,
-    next_step: top ? { label: `${top.assessed ? 'Retake' : 'Take'} the ${top.name} assessment`, path: `/assessments?skill=${top.skill_id}` } : { label: 'Review skill gaps', path: '/career' },
+    next_step: top ? { label: `${top.assessed ? 'Retake' : 'Take'} the ${top.name} skill quiz`, path: `/assessments?skill=${top.skill_id}` } : { label: 'See your skills', path: '/career' },
   };
 }
 
@@ -146,20 +146,20 @@ function assessmentsFacts({ readiness, recent, pending }) {
   const next = unassessed[0] || readiness.required.find((r) => r.gap > 0);
   return {
     section: 'assessments',
-    completed_recently: recent.slice(0, 3).map((r) => ({ skill: r.name, score: r.score, proficiency: r.estimated_level })),
+    completed_recently: recent.slice(0, 3).map((r) => ({ skill: r.name, score: r.score, level: r.estimated_level })),
     required_not_assessed: unassessed.length,
     pending_retakes: pending.length,
     next_step: pending[0]
       ? { label: `Retake ${pending[0].name}`, path: `/assessments?skill=${pending[0].skill_id}` }
       : next
-        ? { label: `${next.assessed ? 'Retake' : 'Take'} the ${next.name} assessment`, path: `/assessments?skill=${next.skill_id}` }
-        : { label: 'View assessments', path: '/assessments' },
+        ? { label: `${next.assessed ? 'Retake' : 'Take'} the ${next.name} skill quiz`, path: `/assessments?skill=${next.skill_id}` }
+        : { label: 'See skill quizzes', path: '/assessments' },
   };
 }
 
 const COMPONENT_LINKS = {
-  coverage: { label: 'Close a skill gap', path: '/career' },
-  assessments: { label: 'Take an assessment', path: '/assessments' },
+  coverage: { label: 'See skills to build', path: '/career' },
+  assessments: { label: 'Take a skill quiz', path: '/assessments' },
   projects: { label: 'Add a project', path: '/career#projects' },
   certifications: { label: 'Add a certification', path: '/career#certifications' },
   internships: { label: 'Log an internship', path: '/career#internships' },

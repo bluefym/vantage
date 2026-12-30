@@ -10,6 +10,7 @@ const T = require('../config/thresholds');
 const ollama = require('./ollama');
 const style = require('./style');
 const fallback = require('./fallback');
+const { plain } = require('./plain');
 const { SECTIONS } = require('./context');
 const { courseProblems } = require('./course-guard');
 
@@ -17,14 +18,14 @@ const BACKFILL_WEEKS = 8;
 const RECORD_TYPE = { attendance: 'attendance', internal_marks: 'internal_mark', assignments: 'assignment', lab_performance: 'lab', semester_results: 'semester_result' };
 const FEATURE = { attendance: 'attendance_pct', internal_marks: 'avg_internal_pct', assignments: 'assignment_completion_pct', lab_performance: 'lab_avg_pct', semester_results: 'sgpa' };
 const FOCUS = {
-  attendance: 'attending every scheduled class',
-  internal_marks: 'reviewing the subject with the lowest internals',
-  assignments: 'submitting each assignment by its due date',
+  attendance: 'attending every class',
+  internal_marks: 'reviewing your lowest subject',
+  assignments: 'submitting each assignment on time',
   lab_performance: 'preparing for the next lab session',
   semester_results: 'steady review in your lowest subject',
-  skill_gap: 'the required skill with the largest gap',
-  assessments: 'one assessment for a skill without a recent result',
-  career_readiness: 'the readiness area with the most room to grow',
+  skill_gap: 'the skill with the most room to grow',
+  assessments: 'one skill quiz you have not taken lately',
+  career_readiness: 'the area with the most room to grow',
 };
 
 const parse = (v) => (typeof v === 'string' ? JSON.parse(v) : v);
@@ -104,7 +105,7 @@ async function weekChange(student, section, from, to) {
   const cb = b ? round(b.components?.coverage ?? 0) : null;
   const ca = round(a.components?.coverage ?? 0);
   if (cb === ca) return null;
-  return { section, before: cb, after: ca, target: 100, unit: '% of required skills at target', direction: direction(cb, ca, 100), focus: FOCUS[section], snapshot_ids: [b?.id, a.id].filter(Boolean) };
+  return { section, before: cb, after: ca, target: 100, unit: '% of needed skills at target', direction: direction(cb, ca, 100), focus: FOCUS[section], snapshot_ids: [b?.id, a.id].filter(Boolean) };
 }
 
 async function write(student, section, from, change) {
@@ -121,7 +122,7 @@ async function write(student, section, from, change) {
         ],
         { maxTokens: 160, priority: 'low' },
       );
-      const candidate = style.fitWords(raw.replace(/\s+/g, ' ').trim(), words);
+      const candidate = style.fitWords(plain(raw).replace(/\s+/g, ' ').trim(), words);
       if (!style.checkText(candidate, facts, { words }).length && !(await courseProblems(candidate, facts)).length) {
         text = candidate;
         offline = false;

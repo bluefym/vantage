@@ -10,7 +10,7 @@ const { config } = require('./evidence');
 
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 const FOCUS_LIMIT = 3;
-const OUTSIDE = 'This skill is not part of your target role or extra skills.';
+const OUTSIDE = 'This skill is not part of your job goal or the skills you added.';
 
 // Target skills, largest gap first. Empty until the student has chosen a career.
 async function targets(student) {
@@ -97,7 +97,7 @@ async function requireProject(student, id) {
   if (!project) throw notFound('That project was not found.');
   const skills = await query('SELECT skill_id, weight FROM project_catalogue_skills WHERE project_id = ?', [id]);
   const allowed = new Set((await targets(student)).map((s) => s.skill_id));
-  if (!skills.some((s) => allowed.has(s.skill_id))) throw forbidden('This project does not practise a skill in your target role or extra skills.');
+  if (!skills.some((s) => allowed.has(s.skill_id))) throw forbidden('This project does not practise a skill in your job goal or the skills you added.');
   if (!project.is_active) throw notFound('That project is no longer available.');
   return { ...project, skills };
 }
@@ -186,7 +186,7 @@ async function update(student, id, body) {
   const row = await owned(student, id);
   const { custom_title: title, skill_ids: skillIds, evidence_weight: weight } = body;
   const details = title !== undefined || skillIds !== undefined || weight !== undefined;
-  if (details && !row.custom) throw badRequest('Only the status and evidence link of this project can be changed.');
+  if (details && !row.custom) throw badRequest('Only the status and link of this project can be changed.');
   if (weight !== undefined) checkWeight(weight);
   const current = row.skills.map((s) => s.skill_id);
   const ids = skillIds ? [...new Set(skillIds)] : current;

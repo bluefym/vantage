@@ -61,7 +61,7 @@ async function listSkills(student) {
 
 async function requireAssessable(student, skillId) {
   const skill = (await assessableSkills(student)).find((s) => s.skill_id === Number(skillId));
-  if (!skill) throw badRequest('This skill is not part of your target role or extra skills.');
+  if (!skill) throw badRequest('This skill is not part of your job goal or the skills you added.');
   return skill;
 }
 
@@ -105,7 +105,7 @@ async function nextQuestion(studentId, skillId, attemptId, difficulty) {
 
 async function getAttempt(studentId, attemptId) {
   const a = await one('SELECT * FROM assessment_attempts WHERE id = ? AND student_id = ?', [Number(attemptId), studentId]);
-  if (!a) throw notFound('Assessment attempt not found.');
+  if (!a) throw notFound('That quiz was not found.');
   return a;
 }
 
@@ -142,7 +142,7 @@ async function start(student, skillId, { decision } = {}) {
 
   const last = await lastCompleted(student.id, skillId);
   if (last && decision !== 'now') {
-    throw conflict('This is a retake. Choose to take it now or later.', {
+    throw conflict('This is a retake. Start now, or do it later?', {
       requires_decision: true,
       last_score: Number(last.score),
       last_finished_at: last.finished_at,
@@ -185,7 +185,7 @@ async function takeLater(student, skillId) {
 
 async function cancelPending(student, attemptId) {
   const r = await query("DELETE FROM assessment_attempts WHERE id = ? AND student_id = ? AND status = 'pending'", [Number(attemptId), student.id]);
-  if (!r.affectedRows) throw notFound('Pending assessment not found.');
+  if (!r.affectedRows) throw notFound('That saved quiz was not found.');
 }
 
 async function finishAttempt(student, attempt, reason) {
@@ -209,7 +209,7 @@ async function finishAttempt(student, attempt, reason) {
 
 async function answer(student, attemptId, { question_id, response }) {
   const attempt = await getAttempt(student.id, attemptId);
-  if (attempt.status !== 'in_progress') throw conflict('This assessment is no longer in progress.');
+  if (attempt.status !== 'in_progress') throw conflict('This quiz is no longer in progress.');
   if (Number(question_id) !== attempt.current_question_id) throw conflict('That question is not the current one. Reload to continue.');
   const q = await one('SELECT * FROM assessments WHERE id = ?', [attempt.current_question_id]);
   const question = { ...q, answer_key: json(q.answer_key), options: json(q.options) };
@@ -271,9 +271,9 @@ async function startEstimateFor(studentId, attempt) {
 
 async function finish(student, attemptId) {
   const attempt = await getAttempt(student.id, attemptId);
-  if (attempt.status !== 'in_progress') throw conflict('This assessment is no longer in progress.');
+  if (attempt.status !== 'in_progress') throw conflict('This quiz is no longer in progress.');
   if (attempt.question_count < T.assessments.minQuestions) {
-    throw badRequest(`Answer at least ${T.assessments.minQuestions} questions to finish, or leave the assessment instead.`);
+    throw badRequest(`Answer at least ${T.assessments.minQuestions} questions to finish, or leave the quiz instead.`);
   }
   const result = await finishAttempt(student, attempt, 'student_finished');
   return { result: { ...result, stop_reason: 'student_finished', question_count: attempt.question_count }, ...(await attemptState(student.id, await getAttempt(student.id, attempt.id))) };
@@ -282,7 +282,7 @@ async function finish(student, attemptId) {
 // Abandoned attempts are kept for history and never change scores.
 async function abandon(student, attemptId) {
   const attempt = await getAttempt(student.id, attemptId);
-  if (attempt.status !== 'in_progress') throw conflict('This assessment is no longer in progress.');
+  if (attempt.status !== 'in_progress') throw conflict('This quiz is no longer in progress.');
   await query("UPDATE assessment_attempts SET status = 'abandoned', finished_at = NOW(), current_question_id = NULL, stop_reason = 'abandoned' WHERE id = ?", [attempt.id]);
 }
 
@@ -297,7 +297,7 @@ async function history(student, skillId) {
 
 async function review(student, attemptId) {
   const attempt = await getAttempt(student.id, attemptId);
-  if (attempt.status === 'pending') throw notFound('This assessment has not been taken yet.');
+  if (attempt.status === 'pending') throw notFound('This quiz has not been taken yet.');
   const answers = await query(
     `SELECT aa.id, aa.sequence_no, aa.difficulty, aa.response, aa.correct, aa.score_fraction, aa.grading_detail, aa.estimate_after, aa.answered_at,
             q.id AS question_id, q.type, q.question, q.options, q.answer_key, q.explanation

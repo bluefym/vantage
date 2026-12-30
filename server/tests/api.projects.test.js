@@ -245,7 +245,7 @@ describe('Lyra', () => {
       expect(answer.generated_offline).toBe(true);
       await expectNoProjects(answer.content);
     }
-    reply = 'You can find hands-on projects for SQL on the Project recommendations page.';
+    reply = 'You can find hands-on projects for SQL on the Projects to build page.';
     expect((await c.post('/lyra/chat', { message: 'Where are projects for SQL?' })).body.messages[1]).toMatchObject({ content: reply, generated_offline: false });
   });
 
@@ -263,8 +263,8 @@ describe('Lyra', () => {
       await expectNoProjects(row.suggestion_text);
       return row.suggestion_text;
     };
-    expect(await card('skill_gap')).toMatch(/You can find hands-on projects for .+ on the Project recommendations page\./);
-    expect(await card('career_readiness')).toMatch(/One completed project adds evidence to your .+ skill\./);
+    expect(await card('skill_gap')).toMatch(/You can find hands-on projects for .+ on the Projects to build page\./);
+    expect(await card('career_readiness')).toMatch(/One completed project counts toward your .+ skill\./);
   });
 });
 

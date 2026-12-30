@@ -1,6 +1,6 @@
 'use strict';
 
-// Tripwire alerts, priority actions and milestones, recomputed from the student's own
+// Alerts, next steps and milestones, recomputed from the student's own
 // data after every change. Rows are upserted by dedupe_key so history and "done" state survive.
 
 const { query, one } = require('../db/pool');
@@ -10,6 +10,7 @@ const academic = require('../academic/service');
 const { composite } = require('../academic/features');
 const career = require('../career/service');
 const ml = require('../ml/client');
+const { STATUS, factorName } = require('../config/labels');
 
 const SECTION_FORMS = {
   attendance: '/academic?form=attendance',
@@ -59,8 +60,8 @@ function buildAlerts({ ov, readiness, cTrend, student }) {
       side: 'academic',
       status_tone: 'watch',
       dedupe_key: 'early_warning:academic',
-      title: 'Academic trend is heading down',
-      message: change != null ? `Your academic composite moved ${change} points since last semester. Small fixes now are easier than later ones.` : 'Your recent academic results are trending down.',
+      title: 'Your recent results are moving down',
+      message: change != null ? `Your study score changed by ${change} points since last semester. A small step this week helps.` : 'Your recent results are lower than before. A small step this week helps.',
       payload: { trend: aTrend, change },
     });
   }
@@ -70,8 +71,8 @@ function buildAlerts({ ov, readiness, cTrend, student }) {
       side: 'academic',
       status_tone: 'watch',
       dedupe_key: 'early_warning:attendance_drop',
-      title: 'Attendance dropped this semester',
-      message: `Attendance is ${f.attendance_pct}%, down ${Math.abs(f.attendance_delta)} points from last semester.`,
+      title: 'Your attendance is lower this semester',
+      message: `Attendance this semester: ${f.attendance_pct}%. That is ${Math.abs(f.attendance_delta)} points lower than last semester.`,
       payload: { attendance_pct: f.attendance_pct, delta: f.attendance_delta },
     });
   }
@@ -81,8 +82,8 @@ function buildAlerts({ ov, readiness, cTrend, student }) {
       side: 'career',
       status_tone: 'watch',
       dedupe_key: 'early_warning:career',
-      title: 'Career readiness is slipping',
-      message: readiness ? `Readiness is ${readiness.score} and has been moving down across recent updates.` : 'Readiness has been moving down across recent updates.',
+      title: 'Your job readiness is moving down',
+      message: readiness ? `Job readiness: ${readiness.score} of 100. It has moved down in recent updates.` : 'It has moved down in recent updates.',
       payload: { trend: cTrend.label },
     });
   }
@@ -92,8 +93,8 @@ function buildAlerts({ ov, readiness, cTrend, student }) {
       side: 'academic',
       status_tone: 'risk',
       dedupe_key: 'attention:risk',
-      title: 'Academic status needs attention',
-      message: `Your academic status is risk. The biggest factor is ${(risk.top_features?.[0]?.feature || 'recent results').replace(/_/g, ' ')}.`,
+      title: 'Your grades and attendance need attention',
+      message: `${STATUS.risk}: the biggest factor is ${factorName(risk.top_features?.[0]?.feature)}.`,
       payload: { top_features: risk.top_features },
     });
   }
@@ -104,7 +105,7 @@ function buildAlerts({ ov, readiness, cTrend, student }) {
       status_tone: f.attendance_pct < 75 ? 'risk' : 'watch',
       dedupe_key: 'attention:attendance',
       title: 'Attendance is below your target',
-      message: `Attendance is ${f.attendance_pct}% against your ${target}% target.`,
+      message: `Attendance this semester: ${f.attendance_pct}%. Your target is ${target}%. Attending each class this week moves you closer.`,
       payload: { attendance_pct: f.attendance_pct, target },
     });
   }
@@ -113,16 +114,17 @@ function buildAlerts({ ov, readiness, cTrend, student }) {
     const opposite = (aTrend === 'improving' && cTrend?.label === 'declining') || (aTrend === 'declining' && cTrend?.label === 'improving');
     const gap = comp != null ? round(comp - readiness.score) : null;
     if (opposite || (gap != null && Math.abs(gap) >= T.signals.divergenceGap)) {
-      const ahead = gap != null && gap > 0 ? 'academic' : 'career';
       out.push({
         type: 'divergence',
         side: 'both',
         status_tone: 'divergence',
         dedupe_key: 'divergence',
-        title: ahead === 'academic' ? 'Academics are ahead of career progress' : 'Career progress is ahead of academics',
+        title: 'Your study and skills are moving at different speeds',
         message: opposite
-          ? `Academic results are ${aTrend} while career readiness is ${cTrend.label}.`
-          : `Academic composite is ${comp} and career readiness is ${readiness.score}, a ${Math.abs(gap)}-point gap.`,
+          ? aTrend === 'improving'
+            ? 'Your grades and attendance are going up. Your job readiness is going down.'
+            : 'Your job readiness is going up. Your grades and attendance are going down.'
+          : `Study score: ${comp}. Job readiness: ${readiness.score}. That is a ${Math.abs(gap)}-point difference.`,
         payload: { academic_composite: comp, readiness: readiness.score, academic_trend: aTrend, career_trend: cTrend?.label ?? null },
       });
     }
@@ -134,7 +136,7 @@ function buildAlerts({ ov, readiness, cTrend, student }) {
       status_tone: ov.lowest_subject.pct < 50 ? 'risk' : 'watch',
       dedupe_key: 'lowest_subject',
       title: `${ov.lowest_subject.subject} is your lowest subject`,
-      message: `${ov.lowest_subject.subject} internals average ${ov.lowest_subject.pct}%, the lowest this semester.`,
+      message: `Internal marks: ${ov.lowest_subject.pct}%. A little review time here helps most.`,
       payload: ov.lowest_subject,
     });
   }
@@ -163,8 +165,8 @@ function buildActions({ ov, required, pending, counts, student }) {
         source: 'assessment',
         dedupe_key: `assess:${r.skill_id}`,
         skill_id: r.skill_id,
-        title: `Take the ${r.name} assessment`,
-        detail: `Required at ${r.required_level} level. An assessment sets your starting point.`,
+        title: `Take the ${r.name} skill quiz`,
+        detail: `Your job goal needs ${r.required_level} level. A quiz sets your starting point.`,
         link_path: `/assessments?skill=${r.skill_id}`,
         impact_score: 40 + r.target_proficiency / 5,
       });
@@ -173,8 +175,8 @@ function buildActions({ ov, required, pending, counts, student }) {
         source: 'skill_gap',
         dedupe_key: `gap:${r.skill_id}:${r.required_level}`,
         skill_id: r.skill_id,
-        title: `Close your ${r.name} gap`,
-        detail: `${r.proficiency} of ${r.target_proficiency} needed for ${r.required_level}.`,
+        title: `Build your ${r.name} skill`,
+        detail: `${r.proficiency} of ${r.target_proficiency} needed for ${r.required_level} level.`,
         link_path: `/assessments?skill=${r.skill_id}`,
         impact_score: r.gap,
       });
@@ -187,7 +189,7 @@ function buildActions({ ov, required, pending, counts, student }) {
       source: 'academic',
       dedupe_key: `attendance:${target}`,
       title: `Bring attendance up to ${target}%`,
-      detail: `Currently ${f.attendance_pct}%.`,
+      detail: `Attendance this semester: ${f.attendance_pct}%.`,
       link_path: '/academic#attendance',
       impact_score: (target - f.attendance_pct) * 1.5 + 10,
     });
@@ -197,7 +199,7 @@ function buildActions({ ov, required, pending, counts, student }) {
       source: 'academic',
       dedupe_key: `subject:${ov.lowest_subject.subject.toLowerCase()}`,
       title: `Plan review time for ${ov.lowest_subject.subject}`,
-      detail: `Internals average ${ov.lowest_subject.pct}%.`,
+      detail: `Internal marks: ${ov.lowest_subject.pct}%.`,
       link_path: '/academic#internal-marks',
       impact_score: T.signals.lowestSubjectBelow - ov.lowest_subject.pct + 10,
     });
@@ -207,7 +209,7 @@ function buildActions({ ov, required, pending, counts, student }) {
       source: 'academic',
       dedupe_key: `missing:${m}`,
       title: `Add your ${SECTION_NAMES[m]} records`,
-      detail: 'Vantage needs this to track your academic health.',
+      detail: 'This keeps your grades and attendance up to date.',
       link_path: SECTION_FORMS[m],
       impact_score: 20,
     });
@@ -217,7 +219,7 @@ function buildActions({ ov, required, pending, counts, student }) {
       source: 'assessment',
       dedupe_key: `pending:${p.id}`,
       skill_id: p.skill_id,
-      title: `Retake the ${p.name} assessment`,
+      title: `Retake the ${p.name} skill quiz`,
       detail: 'Saved for later.',
       link_path: `/assessments?skill=${p.skill_id}`,
       impact_score: 25,
@@ -225,11 +227,11 @@ function buildActions({ ov, required, pending, counts, student }) {
   }
   if (student.target_role_id && counts) {
     if (counts.projects === 0)
-      out.push({ source: 'career_evidence', dedupe_key: 'evidence:project', title: 'Add a project', detail: 'Projects count toward readiness.', link_path: '/career#projects', impact_score: 15 });
+      out.push({ source: 'career_evidence', dedupe_key: 'evidence:project', title: 'Add a project', detail: 'Projects count toward your job readiness.', link_path: '/career#projects', impact_score: 15 });
     if (counts.internships === 0)
-      out.push({ source: 'career_evidence', dedupe_key: 'evidence:internship', title: 'Log an internship', detail: 'Internships count toward readiness.', link_path: '/career#internships', impact_score: 12 });
+      out.push({ source: 'career_evidence', dedupe_key: 'evidence:internship', title: 'Log an internship', detail: 'Internships count toward your job readiness.', link_path: '/career#internships', impact_score: 12 });
     if (counts.certifications === 0)
-      out.push({ source: 'career_evidence', dedupe_key: 'evidence:certification', title: 'Add a certification', detail: 'Certifications count toward readiness.', link_path: '/career#certifications', impact_score: 8 });
+      out.push({ source: 'career_evidence', dedupe_key: 'evidence:certification', title: 'Add a certification', detail: 'Certifications count toward your job readiness.', link_path: '/career#certifications', impact_score: 8 });
   }
   return out;
 }
@@ -251,7 +253,7 @@ async function syncMilestones(student, required, ov) {
   const items = required.map((r) => ({
     kind: 'skill_gap',
     dedupe_key: `skill:${student.target_role_id}:${r.skill_id}`,
-    title: `Close your ${r.name} gap`,
+    title: `Build your ${r.name} skill`,
     skill_id: r.skill_id,
     target_value: r.target_proficiency,
     current_value: r.proficiency,

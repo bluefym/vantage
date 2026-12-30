@@ -16,6 +16,7 @@ function settingsView(s) {
   return {
     account: { name: s.name, username: s.username, email: s.email },
     theme: s.theme,
+    design_style: s.design_style,
     attendance_target: Number(s.attendance_target),
     lyra: { response_length: s.lyra_response_length, cards_expanded: Boolean(s.lyra_cards_expanded) },
     recommendations_paid_first: Boolean(s.recommendations_paid_first),
@@ -25,7 +26,7 @@ function settingsView(s) {
 
 async function reload(studentId) {
   return one(
-    `SELECT s.*, u.name, u.username, u.email FROM students s JOIN users u ON u.id = s.user_id WHERE s.id = ?`,
+    `SELECT s.*, u.name, u.username, u.email, u.design_style FROM students s JOIN users u ON u.id = s.user_id WHERE s.id = ?`,
     [studentId],
   );
 }
@@ -63,6 +64,7 @@ router.patch(
     z
       .object({
         theme: z.enum(['light', 'dark']).optional(),
+        design_style: z.enum(['x', 'y', 'z']).optional(),
         attendance_target: z.coerce.number().min(50, 'Target must be between 50 and 100.').max(100, 'Target must be between 50 and 100.').optional(),
         lyra_response_length: z.enum(['short', 'detailed']).optional(),
         lyra_cards_expanded: z.boolean().optional(),
@@ -71,13 +73,16 @@ router.patch(
       .refine((d) => Object.keys(d).length, 'Nothing to update.'),
   ),
   async (req, res) => {
+    // The visual style belongs to the user account; every other preference is on the student profile.
+    const { design_style: designStyle, ...prefs } = req.body;
+    if (designStyle) await query('UPDATE users SET design_style = ? WHERE id = ?', [designStyle, req.auth.userId]);
     const sets = [];
     const params = [];
-    for (const [k, v] of Object.entries(req.body)) {
+    for (const [k, v] of Object.entries(prefs)) {
       sets.push(`${k} = ?`);
       params.push(typeof v === 'boolean' ? (v ? 1 : 0) : v);
     }
-    await query(`UPDATE students SET ${sets.join(', ')} WHERE id = ?`, [...params, req.student.id]);
+    if (sets.length) await query(`UPDATE students SET ${sets.join(', ')} WHERE id = ?`, [...params, req.student.id]);
     if (req.body.attendance_target != null) await refreshStudent(req.student.id, { academic: true, sections: ['attendance'] });
     if (req.body.lyra_response_length) {
       // Longer or shorter cards: regenerate every section in the background.

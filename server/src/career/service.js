@@ -130,10 +130,10 @@ async function extraSkills(student) {
 
 async function addExtraSkill(student, skillId, level) {
   const skill = await one('SELECT id, name FROM skill_catalogue WHERE id = ?', [skillId]);
-  if (!skill) throw badRequest('Choose a skill from the catalogue.');
+  if (!skill) throw badRequest('Choose a skill from the list.');
   if (student.target_role_id) {
     const req = await one('SELECT id FROM role_requirements WHERE role_id = ? AND skill_id = ?', [student.target_role_id, skillId]);
-    if (req) throw conflict(`${skill.name} is already a required skill for your target role.`);
+    if (req) throw conflict(`${skill.name} is already one of the skills your job goal needs.`);
   }
   await query(
     `INSERT INTO student_target_skills (student_id, skill_id, source, target_level) VALUES (?, ?, 'student_added', ?) AS new
@@ -148,7 +148,7 @@ async function updateExtraSkill(student, skillId, level) {
     "UPDATE student_target_skills SET target_level = ? WHERE student_id = ? AND skill_id = ? AND source = 'student_added' AND removed_at IS NULL",
     [level, student.id, skillId],
   );
-  if (!r.affectedRows) throw notFound('That skill is not in your extra skills.');
+  if (!r.affectedRows) throw notFound('That skill is not in the skills you added.');
 }
 
 // Soft removal: the row and every assessment attempt stay for history.
@@ -157,7 +157,7 @@ async function removeExtraSkill(student, skillId) {
     "UPDATE student_target_skills SET removed_at = NOW() WHERE student_id = ? AND skill_id = ? AND source = 'student_added' AND removed_at IS NULL",
     [student.id, skillId],
   );
-  if (!r.affectedRows) throw notFound('That skill is not in your extra skills.');
+  if (!r.affectedRows) throw notFound('That skill is not in the skills you added.');
 }
 
 async function evidenceCounts(studentId) {

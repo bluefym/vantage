@@ -19,7 +19,7 @@ async function targetSkills(student) {
 
 async function requireTarget(student, skillId) {
   const skill = (await targetSkills(student)).find((s) => s.skill_id === skillId);
-  if (!skill) throw forbidden('This skill is not part of your target role or extra skills.');
+  if (!skill) throw forbidden('This skill is not part of your job goal or the skills you added.');
   return skill;
 }
 

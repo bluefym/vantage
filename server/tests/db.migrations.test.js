@@ -153,6 +153,45 @@ describe('catalogue seed', () => {
   });
 });
 
+describe('plain wording', () => {
+  test('text stored in the old wording is rewritten', async () => {
+    const [u] = await conn.query("INSERT INTO users (name, username, email, password_hash) VALUES ('C', 'carol', 'carol@example.com', 'x')");
+    const [s] = await conn.query('INSERT INTO students (user_id) VALUES (?)', [u.insertId]);
+    const id = s.insertId;
+    const [[sql]] = await conn.query("SELECT id FROM skill_catalogue WHERE name = 'SQL'");
+    const alert = (type, key, message, payload) =>
+      conn.query("INSERT INTO alerts (student_id, type, side, status_tone, title, message, payload, dedupe_key, updated_at) VALUES (?, ?, 'both', 'watch', 'Old', ?, ?, ?, '2026-01-02 00:00:00')", [id, type, message, JSON.stringify(payload), key]);
+    await alert('early_warning', 'early_warning:attendance_drop', 'Attendance is 71.5%, down 6.5 points from last semester.', { attendance_pct: 71.5, delta: -6.5 });
+    await alert('attention_warning', 'attention:risk', 'Your academic status is risk. The biggest factor is avg internal pct.', { top_features: [{ feature: 'avg_internal_pct' }] });
+    await alert('divergence', 'divergence', 'Academic composite is 80.2 and career readiness is 41.5, a 38.7-point gap.', { readiness: 41.5 });
+    await conn.query("INSERT INTO actions (student_id, source, title, detail, skill_id, dedupe_key) VALUES (?, 'assessment', 'Take the SQL assessment', 'Required at advanced level. An assessment sets your starting point.', ?, 'assess:1')", [id, sql.id]);
+    await conn.query("INSERT INTO milestones (student_id, kind, title, skill_id, dedupe_key) VALUES (?, 'skill_gap', 'Close your SQL gap', ?, 'skill:1:1')", [id, sql.id]);
+    const summary = (section, text) => conn.query("INSERT INTO lyra_summaries (student_id, section, week_start, summary_text) VALUES (?, ?, '2026-01-05', ?)", [id, section, text]);
+    await summary('career_readiness', 'Career readiness moved from 40 to 48 this week, toward your target of 70. Focus for next week: the readiness area with the most room to grow.');
+    await summary('assessments', 'Assessments was updated this week. Focus for next week: one assessment for a skill without a recent result.');
+
+    await conn.query(fs.readFileSync(path.join(MIGRATIONS_DIR, '014_plain_language_copy.sql'), 'utf8'));
+
+    const [alerts] = await conn.query("SELECT message, updated_at FROM alerts WHERE student_id = ? ORDER BY id", [id]);
+    expect(alerts.map((a) => a.message)).toEqual([
+      'Attendance this semester: 71.5%. That is 6.5 points lower than last semester.',
+      'Needs attention now: the biggest factor is internal marks.',
+      'Study score: 80.2. Job readiness: 41.5. That is a 38.7-point difference.',
+    ]);
+    expect(new Set(alerts.map((a) => new Date(a.updated_at).getFullYear()))).toEqual(new Set([2026]));
+    const [[action]] = await conn.query('SELECT title, detail FROM actions WHERE student_id = ?', [id]);
+    expect(action).toEqual({ title: 'Take the SQL skill quiz', detail: 'Your job goal needs advanced level. A quiz sets your starting point.' });
+    const [[milestone]] = await conn.query('SELECT title FROM milestones WHERE student_id = ?', [id]);
+    expect(milestone.title).toBe('Build your SQL skill');
+    const [summaries] = await conn.query('SELECT summary_text AS t FROM lyra_summaries WHERE student_id = ? ORDER BY id', [id]);
+    expect(summaries.map((x) => x.t)).toEqual([
+      'Job readiness moved from 40 to 48 this week, toward your target of 70. Focus for next week: the area with the most room to grow.',
+      'Skill quizzes was updated this week. Focus for next week: one skill quiz you have not taken lately.',
+    ]);
+    await conn.query('DELETE FROM users WHERE id = ?', [u.insertId]);
+  });
+});
+
 describe('constraints', () => {
   const insertUser = (username, email) =>
     conn.query('INSERT INTO users (name, username, email, password_hash) VALUES (?, ?, ?, ?)', [
