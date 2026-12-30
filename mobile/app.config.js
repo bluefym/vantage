@@ -19,7 +19,7 @@ export default {
   userInterfaceStyle: 'automatic',
   android: {
     // Raise this by one, and the version in package.json, for every APK that goes on a phone.
-    versionCode: 1,
+    versionCode: 2,
     package: variant === 'lan' ? 'app.vantage.student.lan' : 'app.vantage.student',
     // The app needs only the network. These come from Expo's template.
     blockedPermissions: ['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'SYSTEM_ALERT_WINDOW', 'VIBRATE'].map((p) => `android.permission.${p}`),

@@ -13,7 +13,7 @@ import { api } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 import { toast } from '@/lib/toast';
 
-const STEPS = ['Upload', 'Map columns', 'Review and save'];
+const STEPS = ['Upload', 'Match columns', 'Review and save'];
 const TYPES = [{ value: '', label: 'None' }, ...Object.entries(RECORD_TYPES).map(([value, label]) => ({ value, label }))];
 
 function Steps({ step }) {
@@ -44,7 +44,7 @@ function Columns({ job }) {
         render={(h, i) => (
           <View>
             <Txt size="sm">{h}</Txt>
-            <Txt size="xs" muted num numberOfLines={2}>
+            <Txt size="sm" muted num numberOfLines={2}>
               {(job.sample_rows || [])
                 .slice(0, 3)
                 .map((row) => (row[i] == null || row[i] === '' ? '–' : String(row[i])))
@@ -138,7 +138,7 @@ export function ImportScreen() {
   return (
     <Screen scrollRef={scroll}>
       <PageIntro
-        description="Upload a CSV or Excel file, match its columns to Vantage fields, check the rows, then save. Rows with problems are listed so you can fix them before saving."
+        description="Upload a CSV or Excel file, match its columns, check the rows, then save. You can fix any problem rows first."
         actions={
           <Button variant="secondary" icon={Share2} onPress={template} loading={busy === 'template'}>
             Get template
@@ -166,7 +166,7 @@ export function ImportScreen() {
           <Button icon={FileSpreadsheet} onPress={upload} loading={busy === 'upload'}>
             {busy === 'upload' ? 'Reading file…' : 'Choose a file'}
           </Button>
-          <Txt size="xs" muted>
+          <Txt size="sm" muted>
             Columns like semester, subject, marks, out of, SGPA and date are recognised automatically.
           </Txt>
         </Card>
@@ -174,7 +174,7 @@ export function ImportScreen() {
 
       {step === 1 && (
         <Card
-          title={`Map columns · ${job.original_name}`}
+          title={`Match columns · ${job.original_name}`}
           subtitle={`${num(job.row_count)} rows found. Semester and record type are required; pick a default type if the file has no type column.`}
           action={startOverButton}
         >
@@ -194,7 +194,7 @@ export function ImportScreen() {
           {job.errors?.length > 0 && (
             <>
               <AlertBox tone="watch" title={`${num(job.error_count)} rows need fixing before you can save`}>
-                Correct these rows in your file and upload it again, or adjust the column mapping.
+                Correct these rows in your file and upload it again, or adjust the column matching.
               </AlertBox>
               <Rows
                 items={job.errors}
@@ -205,7 +205,7 @@ export function ImportScreen() {
                       Row {e.row} · {IMPORT_FIELDS[e.field] || humanise(e.field)}
                     </Txt>
                     <Txt size="sm">{e.message}</Txt>
-                    <Txt size="xs" muted numberOfLines={2}>
+                    <Txt size="sm" muted numberOfLines={2}>
                       Value in file: {e.value != null && e.value !== '' ? String(e.value) : '–'}
                     </Txt>
                   </View>
@@ -227,7 +227,7 @@ export function ImportScreen() {
                       <Txt size="sm" medium>
                         {recordTitle(record) || RECORD_TYPES[record.record_type]}
                       </Txt>
-                      <Txt size="xs" muted num>
+                      <Txt size="sm" muted num>
                         Row {row} · {RECORD_TYPES[record.record_type]} · Sem {record.semester}
                       </Txt>
                     </View>
@@ -238,7 +238,7 @@ export function ImportScreen() {
                 )}
               />
               {job.valid_count > job.preview.length && (
-                <Txt size="xs" muted num>
+                <Txt size="sm" muted num>
                   Showing the first {job.preview.length} of {num(job.valid_count)} rows.
                 </Txt>
               )}
@@ -248,7 +248,7 @@ export function ImportScreen() {
             {`Save ${num(job.valid_count)} records`}
           </Button>
           <Button variant="secondary" disabled={Boolean(busy)} onPress={() => setJob((j) => ({ ...j, status: 'mapped' }))}>
-            Adjust mapping
+            Change column matching
           </Button>
         </Card>
       )}
@@ -260,7 +260,7 @@ export function ImportScreen() {
             render={(j) => (
               <View>
                 <Txt size="sm">{j.original_name}</Txt>
-                <Txt size="xs" muted num>
+                <Txt size="sm" muted num>
                   {humanise(j.status)} · {num(j.valid_count)} of {num(j.row_count)} rows · {date(j.confirmed_at || j.created_at)}
                 </Txt>
               </View>

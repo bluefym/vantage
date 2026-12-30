@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Lock, Send } from 'lucide-react';
 import { api } from '@/lib/api/client';
 import { useApi, useApiMutation } from '@/lib/api/queries';
-import { date, humanise, relative } from '@/lib/format';
+import { date, relative } from '@/lib/format';
+import { SECTION_LABELS } from '@shared/labels';
 import { LYRA_SECTIONS, weeksOf } from '@shared/lyra';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -18,10 +19,10 @@ function Message({ m }) {
   const mine = m.role === 'student';
   return (
     <li className={cx('flex', mine ? 'justify-end' : 'justify-start')}>
-      <div className={cx('max-w-[85%] rounded-lg px-4 py-2.5 text-sm', mine ? 'bg-primary text-primary-foreground' : 'border bg-card')}>
+      <div className={cx('max-w-[85%] rounded-lg px-4 py-2.5 text-sm', mine ? 'bg-foreground text-background' : 'border bg-card')}>
         <p className="sr-only">{mine ? 'You said:' : 'Lyra said:'}</p>
         <p className="whitespace-pre-line">{m.content}</p>
-        <p className={cx('mt-1 text-[11px]', mine ? 'opacity-80' : 'text-muted-foreground')}>
+        <p className={cx('mt-1 text-xs', mine ? 'opacity-80' : 'text-muted-foreground')}>
           {relative(m.created_at)}
           {m.generated_offline ? ' · generated offline' : ''}
         </p>
@@ -93,7 +94,7 @@ function Chat() {
           <LyraCardView state="locked" title="Lyra chat" restoreLabel={restore} />
         </div>
       )}
-      {!locked && level > 0 && <p className="mb-3 text-xs text-muted-foreground">Reminder {level} of 3 is active. Keep messages respectful to keep chat available.</p>}
+      {!locked && level > 0 && <p className="mb-3 text-sm text-muted-foreground">Reminder {level} of 3 is active. Keep messages respectful to keep chat available.</p>}
 
       <ScrollArea className="h-[min(52svh,28rem)] pr-3">
         {messages.length ? (
@@ -144,13 +145,13 @@ function Chat() {
           placeholder={locked ? `Chat is paused until ${restore}` : 'Ask about your progress'}
           aria-describedby={locked ? 'lyra-locked' : undefined}
         />
-        <Button type="submit" disabled={!text.trim() || locked} loading={sending} aria-label="Send message">
+        <Button type="submit" disabled={!text.trim() || locked} loading={sending} aria-label="Send message" className="min-w-11">
           {locked ? <Lock aria-hidden="true" /> : <Send aria-hidden="true" />}
           <span className="hidden sm:inline">Send</span>
         </Button>
       </form>
       {locked && (
-        <p id="lyra-locked" className="mt-2 text-xs text-muted-foreground">
+        <p id="lyra-locked" className="mt-2 text-sm text-muted-foreground">
           Chat reopens on {restore}.
         </p>
       )}
@@ -175,7 +176,7 @@ function Summaries() {
             <option value="">All sections</option>
             {LYRA_SECTIONS.map((x) => (
               <option key={x} value={x}>
-                {humanise(x)}
+                {SECTION_LABELS[x]}
               </option>
             ))}
           </Select>
@@ -207,7 +208,7 @@ function Summaries() {
                       {items.map((x) => (
                         <TableRow key={x.id}>
                           <TableCell className="w-28 align-top whitespace-normal text-muted-foreground sm:w-40">
-                            {humanise(x.section)}
+                            {SECTION_LABELS[x.section]}
                             {x.generated_offline && <span className="block text-xs">Generated offline</span>}
                           </TableCell>
                           <TableCell className="whitespace-normal">{x.summary_text}</TableCell>
@@ -244,7 +245,7 @@ export default function LyraPage() {
   const [tab, setTab] = useState('chat');
   return (
     <>
-      <PageHeader title="Lyra" description="Your assistant for reading the numbers. Lyra names what is going well, then the next step that helps most." />
+      <PageHeader title="Lyra" description="Lyra reads your numbers with you. It starts with what is going well, then the next step." />
       <Tabs
         label="Lyra"
         value={tab}
@@ -260,7 +261,7 @@ export default function LyraPage() {
       {tab === 'cards' && (
         <div className="grid gap-4 md:grid-cols-2">
           {LYRA_SECTIONS.map((s) => (
-            <LyraCard key={s} section={s} title={humanise(s)} />
+            <LyraCard key={s} section={s} title={SECTION_LABELS[s]} />
           ))}
         </div>
       )}

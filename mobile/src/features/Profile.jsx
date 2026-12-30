@@ -60,15 +60,15 @@ export function ProfileScreen() {
       <Card title="At a glance">
         <Grid>
           <Stat label="Academic records" value={num(counts.academic_records)} />
-          <Stat label="Assessments" value={num(counts.completed_assessments)} />
+          <Stat label="Skill quizzes" value={num(counts.completed_assessments)} />
           <Stat label="Projects" value={num(counts.projects)} />
         </Grid>
       </Card>
       <Card
-        title="Target role"
+        title="Job goal"
         action={
           <Button variant="secondary" onPress={() => router.navigate('/career')}>
-            Open career
+            Open Job skills
           </Button>
         }
       >

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { api } from '@/lib/api/client';
 import { useApi } from '@/lib/api/queries';
 import { useRouter } from '@/routes/hooks';
-import { date, humanise, num, statusOf } from '@/lib/format';
+import { date, humanise, num, statusLine, statusOf } from '@/lib/format';
+import { MILESTONE_LABELS } from '@shared/labels';
 import { AlertBox, Badge, Button, Card, Empty, ErrorNote, Loading, Meter, PageHeader, Tabs, useToast } from '@/components/app/kit';
 import ActionList from '@/features/dashboard/ActionList';
 import { RetakeModal } from '@/features/assessments/AssessmentsPage';
@@ -10,7 +11,7 @@ import { LearningCard } from '@/features/recommendations/LearningCard';
 import { TopFactors } from '@/features/dashboard/DashboardPage';
 
 function Milestones({ items }) {
-  if (!items.length) return <Empty title="No milestones yet">Milestones appear as you set a role, add records and take assessments.</Empty>;
+  if (!items.length) return <Empty title="No milestones yet">Milestones appear as you pick a job goal, add records and take skill quizzes.</Empty>;
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {items.map((m) => {
@@ -20,7 +21,7 @@ function Milestones({ items }) {
           <li key={m.id} className="rounded-md border border-border p-4">
             <div className="flex items-start justify-between gap-2">
               <p className="text-sm font-medium">{m.title}</p>
-              {done ? <Badge tone="ok" label="Reached" /> : <Badge tone="neutral" label={humanise(m.kind)} />}
+              {done ? <Badge tone="ok" label="Reached" /> : <Badge tone="neutral" label={MILESTONE_LABELS[m.kind] || humanise(m.kind)} />}
             </div>
             {m.target_value != null && (
               <>
@@ -31,7 +32,7 @@ function Milestones({ items }) {
                 <Meter value={share} tone={done ? 'ok' : 'neutral'} label={m.title} />
               </>
             )}
-            {done && m.completed_at && <p className="mt-2 text-xs text-muted-foreground">Reached {date(m.completed_at)}</p>}
+            {done && m.completed_at && <p className="mt-2 text-sm text-muted-foreground">Reached {date(m.completed_at)}</p>}
           </li>
         );
       })}
@@ -47,7 +48,7 @@ export default function Progress() {
   const [tab, setTab] = useState('open');
   const [retake, setRetake] = useState(null);
 
-  if (p.loading && !p.data) return <Loading label="Loading progress" />;
+  if (p.loading && !p.data) return <Loading label="Loading your next steps" />;
   if (p.error && !p.data) return <ErrorNote error={p.error} onRetry={p.reload} />;
 
   const { milestones, pending_assessments: pending, signals } = p.data;
@@ -68,20 +69,21 @@ export default function Progress() {
 
   return (
     <>
-      <PageHeader title="Progress" description="Milestones, the assessments you saved for later, and every next step in one list." />
+      <PageHeader title="My next steps" description="What to do next, the quizzes you saved for later, and your milestones." />
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Academic signal" action={<Badge status={signals.academic.status} />}>
-          <p className="text-sm text-muted-foreground">Trend: {statusOf(signals.academic.trend).label}</p>
+        <Card title="Grades and attendance" action={<Badge status={signals.academic.status} />}>
+          {signals.academic.status && <p className="text-sm">{statusLine(signals.academic.status, signals.academic.top_features)}</p>}
+          <p className="mt-1 text-sm text-muted-foreground">Trend: {statusOf(signals.academic.trend).label}</p>
           <TopFactors items={signals.academic.top_features} />
         </Card>
-        <Card title="Career signal" action={signals.career.needs_role ? null : <Badge status={signals.career.status} />}>
+        <Card title="Job skills" action={signals.career.needs_role ? null : <Badge status={signals.career.status} />}>
           {signals.career.needs_role ? (
-            <p className="text-sm text-muted-foreground">Choose a target role to track readiness.</p>
+            <p className="text-sm text-muted-foreground">Pick a job goal to track your job readiness.</p>
           ) : (
             <>
               <p className="num text-sm">
-                Readiness {num(signals.career.readiness_score)} · {signals.career.required - signals.career.gaps_open} of {signals.career.required} required skills met
+                Job readiness: {num(signals.career.readiness_score)} of 100. {signals.career.required - signals.career.gaps_open} of {signals.career.required} needed skills are at target.
               </p>
               <p className="mt-1 text-sm text-muted-foreground">Trend: {statusOf(signals.career.trend).label}</p>
             </>
@@ -99,14 +101,14 @@ export default function Progress() {
         </div>
       )}
 
-      <Card title="Pending assessments" subtitle="Retakes you chose to take later." className="mt-4" id="pending">
+      <Card title="Saved skill quizzes" subtitle="Quizzes you chose to do later." className="mt-4" id="pending">
         {pending.length ? (
           <ul className="divide-y divide-border">
             {pending.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
                   <p className="text-sm font-medium">{x.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Saved {date(x.created_at)}
                     {x.last_score != null && ` · last score ${num(x.last_score)}`}
                   </p>
@@ -123,7 +125,7 @@ export default function Progress() {
             ))}
           </ul>
         ) : (
-          <Empty title="Nothing saved for later">When you choose “Take it later” on a retake, it waits here.</Empty>
+          <Empty title="Nothing saved for later">When you choose “Do it later” on a quiz, it waits here.</Empty>
         )}
       </Card>
 
@@ -133,7 +135,7 @@ export default function Progress() {
         <Milestones items={milestones} />
       </Card>
 
-      <Card title="Next steps" className="mt-4">
+      <Card title="Do these next" className="mt-4">
         <Tabs
           value={tab}
           onChange={setTab}

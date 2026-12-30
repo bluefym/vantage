@@ -41,11 +41,11 @@ export default function Profile() {
         <Card title="At a glance">
           <div className="grid grid-cols-3 gap-4">
             <Stat label="Academic records" value={num(counts.academic_records)} />
-            <Stat label="Assessments" value={num(counts.completed_assessments)} />
+            <Stat label="Skill quizzes" value={num(counts.completed_assessments)} />
             <Stat label="Projects" value={num(counts.projects)} />
           </div>
         </Card>
-        <Card title="Target role" action={<LinkButton to="/career" size="sm" variant="secondary">Open career</LinkButton>}>
+        <Card title="Job goal" action={<LinkButton to="/career" size="sm" variant="secondary">Open Job skills</LinkButton>}>
           <p className="font-medium">{student.target_role?.name || 'Not chosen yet'}</p>
           {roles.data?.history?.length > 1 && (
             <ul className="mt-3 space-y-1 text-sm text-muted-foreground">

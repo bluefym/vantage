@@ -41,8 +41,8 @@ function SkillOptions({ group, onSeeAll, ...actions }) {
           <Txt medium accessibilityRole="header">
             {skill.name}
           </Txt>
-          <Txt size="xs" muted num>
-            {skill.assessed ? `Now ${skill.current_level || 'beginner'}` : 'Not assessed yet'} · {num(skill.gap)} points to target
+          <Txt size="sm" muted num>
+            {skill.assessed ? `Now ${skill.current_level || 'beginner'}` : 'No quiz yet'} · {num(skill.gap)} points to go
           </Txt>
         </View>
         {reviewed > 0 && (
@@ -53,7 +53,7 @@ function SkillOptions({ group, onSeeAll, ...actions }) {
       </View>
       {recommendations.length ? <OptionList items={recommendations} {...actions} /> : <NoOptions reviewedCount={reviewed} />}
       {note && (
-        <Txt size="xs" muted>
+        <Txt size="sm" muted>
           {note}
         </Txt>
       )}
@@ -70,10 +70,10 @@ function BuildSkills({ gaps }) {
     <>
       <View>
         <Txt medium accessibilityRole="header">
-          Build these skills
+          Skills to build
         </Txt>
         <Txt size="sm" muted>
-          Ways to practise the skills below their target, largest gap first. Explore them whenever it suits you.
+          Ways to practise the skills below their target. The ones with the most room to grow come first.
         </Txt>
       </View>
       {!skills ? (
@@ -90,7 +90,7 @@ function BuildSkills({ gaps }) {
           <ReviewNote />
         </>
       ) : (
-        <EmptyState title="Every skill meets its target">Options appear here when a skill in your role or extra skills is below its target.</EmptyState>
+        <EmptyState title="Every skill meets its target">Options appear here when a skill in your job goal or the skills you added is below its target.</EmptyState>
       )}
       {all.skill && <AllOptions key={all.skill.skill_id} skill={all.skill} open={all.open} onClose={() => setAll((a) => ({ ...a, open: false }))} onEvent={onEvent} busyId={busyId} />}
       {dialog}

@@ -75,7 +75,9 @@ Migrations live in `db/migrations/` and are applied in filename order. Never edi
 
 - Add a shadcn component with `npx shadcn@latest add <name>` from `client/`. Generated files land in `client/src/components/ui`; do not edit them. Put wrappers in `client/src/components/app`.
 - `npm run dev:mock` runs the client against in-memory data shaped like the API (no backend needed); `npm run build:mock` builds it to `dist-mock/`.
-- Theme on first paint: a `vantage_theme` cookie lets `index.html` apply dark mode before React loads; the saved preference comes from `/settings/preferences`.
+- Theme on first paint: the `vantage_theme` and `vantage_style` cookies let `index.html` apply dark mode and the visual style before React loads; the saved preferences come from `/settings/preferences`.
+- Visual styles: Minimal (`z`, the default), Modern (`y`) and Classic (`x`), chosen in Settings > Appearance and stored in `users.design_style`. Each is a block of CSS variables in `client/src/index.css`, with the Android copy in `shared/tokens.js`. After pulling this change, run `npm run db:migrate` in `server/` (the Docker API does it on start).
+- Screen names live in `shared/labels.js` and `server/src/config/labels.js`. A client test fails if an internal name reaches the screen.
 
 ### Speed on older devices
 
@@ -109,7 +111,7 @@ Review `synthetic/question_bank/review/bank.json`, set `"reviewed": true`, then 
 
 ## Course and certification options
 
-The Courses page in the sidebar shows free and paid courses for the skills a student is building, with a list of what they are learning. Assessment results and Progress show them too. Every option comes from `db/seeds/certification_catalogue.csv`, and the link in each row was checked on its `last_verified_at` date. Nothing is generated at run time, and Lyra never names a course, provider or price.
+The Courses page in the sidebar shows free and paid courses for the skills a student is building, with a list of what they are learning. Skill quiz results and My next steps show them too. Every option comes from `db/seeds/certification_catalogue.csv`, and the link in each row was checked on its `last_verified_at` date. Nothing is generated at run time, and Lyra never names a course, provider or price.
 
 A person on the Vantage team reviews the file, then records it in `db/seeds/certification_catalogue.review.json`. The API loads the catalogue on start once it is reviewed; until then it starts without it and skills show an empty state.
 
@@ -118,9 +120,9 @@ A person on the Vantage team reviews the file, then records it in `db/seeds/cert
 
 The columns, link rules and open review points are in [`db/seeds/README.md`](db/seeds/README.md).
 
-## Project recommendations
+## Projects to build
 
-The Project recommendations page in the sidebar shows hands-on projects for the skills in a student's target set, largest gap first, and keeps a list of the projects they plan, work on or have completed. Every recommended project comes from `db/seeds/project_catalogue.csv`. Students can also add their own.
+The Projects to build page in the sidebar shows hands-on projects for the skills in a student's target set, largest gap first, and keeps a list of the projects they plan, work on or have completed. Every recommended project comes from `db/seeds/project_catalogue.csv`. Students can also add their own.
 
 A person on the Vantage team reviews the file, including the licence terms of every brief, then records it in `db/seeds/project_catalogue.review.json`. The API loads the catalogue on start once it is reviewed; until then skills show an empty state.
 

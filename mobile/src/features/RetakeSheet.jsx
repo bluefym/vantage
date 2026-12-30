@@ -1,19 +1,19 @@
 import { StyleSheet } from 'react-native';
-import { date, num } from '@shared/format';
+import { num } from '@shared/format';
 import { Sheet } from '@/components/Sheet';
 import { Button, Txt } from '@/components/ui';
 import { useApiMutation } from '@/lib/queries';
 import { api } from '@/lib/session';
 import { toast } from '@/lib/toast';
 
-// Shown on retakes only: take it now, or save it to Progress for later.
+// Shown on retakes only: start now, or save it to My next steps for later.
 export function RetakeSheet({ skill, open, onClose, onStarted }) {
   const decide = useApiMutation((decision) => api.post(`/assessments/skills/${skill.skill_id}/decision`, { decision }), {
     invalidate: ['/assessments/skills', '/progress'],
     onSuccess: (r, decision) => {
       onClose();
       if (decision === 'now') onStarted(r.attempt.id);
-      else toast('Added to Progress. Start it whenever you are ready.', { tone: 'ok' });
+      else toast('Added to My next steps. Start it whenever you are ready.', { tone: 'ok' });
     },
     onError: (err) => toast(err.message, { tone: 'risk' }),
   });
@@ -30,17 +30,17 @@ export function RetakeSheet({ skill, open, onClose, onStarted }) {
       title={`Retake ${skill.name}?`}
       footer={
         <>
-          {option('now', 'Take it now')}
-          {option('later', 'Take it later', 'secondary')}
+          {option('now', 'Start now')}
+          {option('later', 'Do it later', 'secondary')}
         </>
       }
     >
       <Txt size="sm" muted num>
-        Your last result was{' '}
+        You scored{' '}
         <Txt size="sm" medium num>
-          {num(skill.last_score)}
-        </Txt>
-        {skill.last_finished_at ? ` on ${date(skill.last_finished_at)}` : ''}. A retake adds a new result and keeps every earlier one in your history. It takes 5 to 10 questions.
+          {num(skill.last_score)}%
+        </Txt>{' '}
+        last time. Start now, or do it later? Your score updates when you finish.
       </Txt>
     </Sheet>
   );

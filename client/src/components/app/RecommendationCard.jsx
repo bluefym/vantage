@@ -29,18 +29,18 @@ export function RecommendationCard({ item, onEvent, busy }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium">{item.title}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{item.provider}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{item.provider}</p>
         </div>
         <PricingBadge pricing={item.pricing} />
       </div>
-      <div className="text-xs text-muted-foreground">
+      <div className="text-sm text-muted-foreground">
         <p className="tabular-nums">{optionFacts(item)}</p>
         {price && <p className="mt-1 tabular-nums">{price}</p>}
       </div>
       <ProviderLink item={item} onView={(i) => onEvent?.(i, 'viewed')} />
       <div className="mt-auto flex flex-wrap items-center gap-2">
         {item.status === 'completed' ? (
-          <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
             <Check className="size-3.5" aria-hidden="true" /> Completed
           </p>
         ) : item.status === 'enrolled' ? (

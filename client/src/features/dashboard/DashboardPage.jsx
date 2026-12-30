@@ -1,7 +1,7 @@
 import { useApi } from '@/lib/api/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Link } from 'react-router-dom';
-import { date, MISSING_SECTIONS, featureLabel, num, pct, relative, signed, statusOf } from '@/lib/format';
+import { attendanceLine, date, MISSING_SECTIONS, featureLabel, num, pct, relative, signed, statusLine, statusOf } from '@/lib/format';
 import { StatusBadge } from '@/components/app/StatusBadge';
 import { AlertBox, Badge, LinkButton, Card, Empty, ErrorNote, Loading, Meter, PageHeader, Stat } from '@/components/app/kit';
 import ActionList from '@/features/dashboard/ActionList';
@@ -12,7 +12,7 @@ export function TopFactors({ items, limit = 3 }) {
   if (!list.length) return null;
   return (
     <div className="mt-4">
-      <p className="text-xs text-muted-foreground">Main factors</p>
+      <p className="text-sm text-muted-foreground">Main factors</p>
       <ul className="mt-1.5 flex flex-wrap gap-1.5">
         {list.map((f) => (
           <li key={f.feature} className="rounded-full border border-border px-2.5 py-0.5 text-xs">
@@ -43,13 +43,13 @@ export default function Dashboard() {
     <>
       <PageHeader
         title={first ? `Hello, ${first}` : 'Dashboard'}
-        description="Your academic health and career readiness side by side, with the next steps that move them most."
+        description="Your grades, attendance and job skills side by side, with what to do next."
         actions={
           <>
             <LinkButton to="/academic?form=attendance" variant="secondary">
               Add record
             </LinkButton>
-            <LinkButton to="/assessments">Take an assessment</LinkButton>
+            <LinkButton to="/assessments">Take a skill quiz</LinkButton>
           </>
         }
       />
@@ -63,56 +63,59 @@ export default function Dashboard() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Academic health" action={<Badge status={a.status} />} subtitle={a.updated_at ? `Updated ${relative(a.updated_at)}` : 'Add records to see your status'}>
+        <Card title="Grades and attendance" action={<Badge status={a.status} />} subtitle={a.updated_at ? `Updated ${relative(a.updated_at)}` : 'Add records to see your status'}>
           {a.status ? (
             <>
-              <div className="grid grid-cols-3 gap-4">
+              <p className="mb-4 text-sm">{statusLine(a.status, a.top_features)}</p>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <Stat label="Attendance" value={pct(a.attendance_pct)} hint={`Target ${pct(a.attendance_target)}`} />
-                <Stat label="CGPA" value={num(a.cgpa, 2)} />
-                <Stat label="Trend" value={statusOf(a.trend).label} />
+                <Stat label="CGPA" value={num(a.cgpa, 2)} hint="All semesters, out of 10" />
+                <Stat label="Trend" value={statusOf(a.trend).label} hint="Your recent results" />
               </div>
+              {a.attendance_pct != null && <p className="mt-3 text-sm text-muted-foreground">{attendanceLine(a.attendance_pct, a.attendance_target)}</p>}
               <TopFactors items={a.top_features} />
             </>
           ) : (
-            <Empty title="No academic records yet" action={<Link to="/academic?form=attendance" className="text-sm font-medium underline-offset-4 hover:underline">Add your first record</Link>}>
+            <Empty title="No records yet" action={<Link to="/academic?form=attendance" className="text-sm font-medium underline-offset-4 hover:underline">Add your first record</Link>}>
               Attendance, internal marks and semester results give the clearest picture.
             </Empty>
           )}
           {a.status && a.missing?.length > 0 && (
-            <p className="mt-4 text-xs text-muted-foreground">
-              Adding {a.missing.map((m) => MISSING_SECTIONS[m] || m).join(', ')} will sharpen this status.
+            <p className="mt-4 text-sm text-muted-foreground">
+              Adding {a.missing.map((m) => MISSING_SECTIONS[m] || m).join(', ')} will make this status more accurate.
             </p>
           )}
           <Link to="/academic" className="mt-4 inline-block text-sm font-medium underline-offset-4 hover:underline">
-            Open Academic Health →
+            Open Grades and attendance →
           </Link>
         </Card>
 
-        <Card title="Career readiness" action={c.role ? <Badge status={c.status} /> : null} subtitle={c.role ? `Target role: ${c.role.name}` : 'No target role yet'}>
+        <Card title="Job skills" action={c.role ? <Badge status={c.status} /> : null} subtitle={c.role ? `Job goal: ${c.role.name}` : 'No job goal yet'}>
           {c.role ? (
             <>
               <div className="flex items-end gap-3">
                 <p className="num text-4xl font-medium">{num(c.readiness_score)}</p>
                 <p className="pb-1 text-sm text-muted-foreground">of 100</p>
               </div>
+              <p className="mt-1 text-sm text-muted-foreground">Job readiness: how ready you are for this job today.</p>
               <div className="mt-3">
-                <Meter value={c.readiness_score} tone={cStatus.tone === 'neutral' ? 'neutral' : cStatus.tone} label="Readiness score" />
+                <Meter value={c.readiness_score} tone={cStatus.tone === 'neutral' ? 'neutral' : cStatus.tone} label="Job readiness" />
               </div>
               {w.readiness.change != null && <p className="num mt-3 text-sm text-muted-foreground">{signed(w.readiness.change)} points this week</p>}
             </>
           ) : (
-            <Empty title="Choose a target role" action={<Link to="/career" className="text-sm font-medium underline-offset-4 hover:underline">Choose a role</Link>}>
-              Readiness is measured against the skills your role needs.
+            <Empty title="Pick a job goal" action={<Link to="/career" className="text-sm font-medium underline-offset-4 hover:underline">Pick a job goal</Link>}>
+              Pick a job goal to see the skills it needs.
             </Empty>
           )}
           <Link to="/career" className="mt-4 inline-block text-sm font-medium underline-offset-4 hover:underline">
-            Open Career Readiness →
+            Open Job skills →
           </Link>
         </Card>
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title="Priority actions" subtitle="Ordered by expected impact" className="lg:col-span-2">
+        <Card title="Do these next" subtitle="The step that helps most comes first" className="lg:col-span-2">
           <ActionList actions={actions} />
         </Card>
         <div className="flex flex-col gap-4">
@@ -127,11 +130,11 @@ export default function Dashboard() {
                 <dd className="num mt-0.5 text-lg font-medium">{w.actions_done}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Assessments</dt>
+                <dt className="text-muted-foreground">Skill quizzes</dt>
                 <dd className="num mt-0.5 text-lg font-medium">{w.assessments_completed.length}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">Academic composite</dt>
+                <dt className="text-muted-foreground">Study score</dt>
                 <dd className="num mt-0.5 text-lg font-medium">{signed(w.academic_composite.change)}</dd>
               </div>
             </dl>
@@ -151,8 +154,8 @@ export default function Dashboard() {
       </div>
 
       {otherAlerts.length > 0 && (
-        <section className="mt-6" aria-label="Alerts">
-          <h2 className="mb-3 text-base font-medium">Alerts</h2>
+        <section className="mt-6" aria-label="Things to check">
+          <h2 className="mb-3 text-base font-medium">Things to check</h2>
           <div className="grid gap-3 md:grid-cols-2">
             {otherAlerts.map((x) => (
               <AlertBox key={x.id} tone={x.status_tone} title={x.title} action={<Badge tone={x.status_tone} label={x.status_label} />}>

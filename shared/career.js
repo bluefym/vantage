@@ -1,10 +1,10 @@
-// Career Readiness data used by both apps.
+// Job skills data used by both apps.
 import { date, isoDate } from './format';
 
 // Key, label and weight in percent.
 export const READINESS_PARTS = [
-  ['coverage', 'Required skills covered', 30],
-  ['assessments', 'Assessment average', 30],
+  ['coverage', 'Skills you need, at target', 30],
+  ['assessments', 'Quiz average', 30],
   ['projects', 'Projects', 15],
   ['certifications', 'Certifications', 10],
   ['internships', 'Internships', 15],
@@ -44,7 +44,7 @@ export const EVIDENCE = {
     blank: { organisation: '', role_title: '', start_date: '', end_date: '', description: '' },
     fields: [
       ['organisation', 'Organisation'],
-      ['role_title', 'Role'],
+      ['role_title', 'Job title'],
       ['start_date', 'Start', 'date'],
       ['end_date', 'End', 'date', 'Leave blank if ongoing'],
       ['description', 'What you worked on', 'textarea'],

@@ -34,7 +34,7 @@ export function LyraSettings({ settings }) {
           Response length
         </Txt>
         <RadioGroup label="Response length" value={settings.lyra.response_length} onChange={(v) => v !== settings.lyra.response_length && patch({ lyra_response_length: v })} options={LENGTHS} disabled={save.saving} />
-        <Txt size="xs" muted>
+        <Txt size="sm" muted>
           Applies to suggestion cards, chat and weekly summaries.
         </Txt>
       </View>

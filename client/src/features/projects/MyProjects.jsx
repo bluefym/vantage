@@ -19,15 +19,15 @@ function ProjectRow({ item, onStatus, onEdit, onRemove, busy }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium">{item.title}</p>
-          <p className="text-xs text-muted-foreground">
-            {item.custom ? 'Your own project' : 'From the catalogue'}
+          <p className="text-sm text-muted-foreground">
+            {item.custom ? 'Your own project' : 'Recommended project'}
             {item.completed_at ? ` · completed ${date(item.completed_at)}` : ''}
           </p>
         </div>
         <ProjectStatusBadge status={item.status} />
       </div>
       <SkillTags skills={item.skills} />
-      {!item.custom && (item.is_active ? <BriefLink project={item} /> : <p className="text-xs text-muted-foreground">{item.source} · no longer listed</p>)}
+      {!item.custom && (item.is_active ? <BriefLink project={item} /> : <p className="text-sm text-muted-foreground">{item.source} · no longer listed</p>)}
       {item.evidence_url && (
         <p className="text-sm">
           <a href={item.evidence_url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 rounded-sm font-medium break-all underline underline-offset-4">
@@ -46,10 +46,10 @@ function ProjectRow({ item, onStatus, onEdit, onRemove, busy }) {
           ))}
         </Select>
         <Button size="sm" variant="ghost" onClick={() => onEdit(item)}>
-          {item.custom ? 'Edit' : item.evidence_url ? 'Edit evidence link' : 'Add evidence link'}
+          {item.custom ? 'Edit' : item.evidence_url ? 'Edit project link' : 'Add project link'}
           <span className="sr-only"> for {item.title}</span>
         </Button>
-        <HoldConfirm doneLabel="Deleted" busy={busy} hint="Press and hold to delete this project. Its evidence is removed and nothing else changes." onHold={() => onRemove(item)}>
+        <HoldConfirm doneLabel="Deleted" busy={busy} hint="Press and hold to delete this project. It will no longer count toward your job readiness." onHold={() => onRemove(item)}>
           Delete
         </HoldConfirm>
       </div>
@@ -67,7 +67,7 @@ export function MyProjects({ skills, actions, onBrowse }) {
   return (
     <Card
       title="My projects"
-      subtitle="Projects you plan, work on or have completed. Completed ones add evidence to your readiness, less than an assessment does."
+      subtitle="Projects you plan, work on or have completed. Completed ones count toward your job readiness, less than a quiz does."
       id="my-projects"
       action={
         <Button size="sm" variant="secondary" onClick={() => setEdit({ item: null })} disabled={!skills.length || !items}>

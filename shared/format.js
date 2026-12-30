@@ -1,17 +1,18 @@
 // Display helpers and the status vocabulary shared by every page.
+import { STATUS_LABELS } from './labels.js';
 
 export const STATUS = {
-  risk: { label: 'At risk', tone: 'risk' },
-  watch: { label: 'Watch', tone: 'watch' },
-  clear: { label: 'On track', tone: 'ok' },
-  on_track: { label: 'On track', tone: 'ok' },
-  divergence: { label: 'Divergence', tone: 'divergence' },
+  risk: { label: STATUS_LABELS.risk, tone: 'risk' },
+  watch: { label: STATUS_LABELS.watch, tone: 'watch' },
+  clear: { label: STATUS_LABELS.onTrack, tone: 'ok' },
+  on_track: { label: STATUS_LABELS.onTrack, tone: 'ok' },
+  divergence: { label: STATUS_LABELS.divergence, tone: 'divergence' },
   improving: { label: 'Improving', tone: 'ok' },
   stable: { label: 'Steady', tone: 'neutral' },
   declining: { label: 'Slipping', tone: 'watch' },
 };
 
-export const statusOf = (key) => STATUS[key] || { label: key ? humanise(key) : 'No data yet', tone: 'neutral' };
+export const statusOf = (key) => STATUS[key] || { label: key ? humanise(key) : STATUS_LABELS.none, tone: 'neutral' };
 
 // Server vocabulary (risk, watch, clear, on_track, improving, declining, ...) onto badge statuses.
 const FROM_SERVER = {
@@ -77,35 +78,57 @@ export const FEATURE_LABELS = {
   attendance_pct: 'Attendance',
   avg_internal_pct: 'Internal marks',
   assignment_completion_pct: 'Assignment completion',
-  lab_avg_pct: 'Lab performance',
+  lab_avg_pct: 'Lab work',
   sgpa: 'SGPA',
   cgpa: 'CGPA',
   engagement: 'Engagement',
   attendance_delta: 'Attendance change',
   internal_delta: 'Internal marks change',
   sgpa_delta: 'SGPA change',
-  composite: 'Academic composite',
+  composite: 'Study score',
   trend_label: 'Trend',
   trend_score: 'Trend strength',
-  coverage: 'Required skills covered',
-  assessment_mean: 'Assessment average',
-  assessments: 'Assessment average',
+  coverage: 'Skills you need, at target',
+  assessment_mean: 'Quiz average',
+  assessments: 'Quiz average',
   projects: 'Projects',
   projects_n: 'Projects',
   certifications: 'Certifications',
   certifications_n: 'Certifications',
   internships: 'Internships',
   internships_n: 'Internships',
-  extra_component: 'Extra skills',
-  mean_gap: 'Average skill gap',
-  max_gap: 'Largest skill gap',
-  assessed_fraction: 'Skills assessed',
+  extra_component: 'Skills you added',
+  mean_gap: 'Average distance to target',
+  max_gap: 'Skill furthest from target',
+  assessed_fraction: 'Skills with a quiz result',
   slope: 'Direction',
   last_change: 'Latest change',
   points: 'Data points',
 };
 
 export const featureLabel = (k) => FEATURE_LABELS[k] || humanise(k);
+
+// A label inside a sentence: "Lab work" becomes "lab work", "CGPA" stays as it is.
+export const midSentence = (label) => (/^[A-Z]{2}/.test(label) ? label : label[0].toLowerCase() + label.slice(1));
+
+// The one line under a status badge. Says what the status means, with its biggest factor.
+export function statusLine(status, factors) {
+  if (!status) return null;
+  const { label } = statusOf(status);
+  const top = (factors || []).find((f) => !['points', 'trend_label', 'trend_score', 'slope', 'last_change'].includes(f.feature));
+  if (toStatus(status) === 'on-track') return `${label}: your recent numbers look steady.`;
+  return top ? `${label}: the biggest factor is ${midSentence(featureLabel(top.feature))}.` : `${label}: a small step this week helps.`;
+}
+
+// The number first, then the target, then one next step.
+export function attendanceLine(value, target) {
+  if (value == null) return null;
+  const start = `Attendance this semester: ${pct(value)}.`;
+  if (target == null) return start;
+  return Number(value) >= Number(target) ? `${start} That meets your ${pct(target)} target.` : `${start} Your target is ${pct(target)}. Attending each class this week moves you closer.`;
+}
+
+export const STUDY_SCORE_HINT = 'Your marks, attendance and results in one number out of 100.';
 
 export const RECORD_TYPES = {
   attendance: 'Attendance',

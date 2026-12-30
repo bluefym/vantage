@@ -1,5 +1,5 @@
 // Wording and choices for recommended projects and the student's own.
-export const PROJECT_MESSAGE = { planned: 'Moved to planned.', in_progress: 'Started. You can find it in My projects.', completed: 'Marked as completed. It now counts as project evidence.' };
+export const PROJECT_MESSAGE = { planned: 'Moved to planned.', in_progress: 'Started. You can find it in My projects.', completed: 'Marked as completed. It now counts toward your job readiness.' };
 
 export const projectHours = (n) => `About ${n} hour${n === 1 ? '' : 's'}`;
 

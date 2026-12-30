@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/app/EmptyState';
 const REFRESH = ['/dashboard', '/actions', '/progress'];
 
 // Prioritised next steps. Marking one done can be undone from the toast.
-export default function ActionList({ actions, emptyText = 'Nothing waiting. Add records or take an assessment to get fresh next steps.' }) {
+export default function ActionList({ actions, emptyText = 'Nothing is waiting. Add records or take a skill quiz to get new steps.' }) {
   const toast = useToast();
   const undo = useApiMutation((a) => api.post(`/actions/${a.id}/undo`), { invalidate: REFRESH });
   const done = useApiMutation((a) => api.post(`/actions/${a.id}/done`), {

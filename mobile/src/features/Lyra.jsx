@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { date, humanise } from '@shared/format';
+import { date } from '@shared/format';
+import { SECTION_LABELS } from '@shared/labels';
 import { LYRA_SECTIONS, weeksOf } from '@shared/lyra';
 import { Select, Tabs } from '@/components/form';
 import { HoldConfirm } from '@/components/HoldConfirm';
@@ -19,7 +20,7 @@ const TABS = [
   { value: 'summaries', label: 'Weekly summaries' },
   { value: 'settings', label: 'Settings' },
 ];
-const SECTION_OPTIONS = [{ value: '', label: 'All sections' }, ...LYRA_SECTIONS.map((value) => ({ value, label: humanise(value) }))];
+const SECTION_OPTIONS = [{ value: '', label: 'All sections' }, ...LYRA_SECTIONS.map((value) => ({ value, label: SECTION_LABELS[value] }))];
 
 function Week({ week, items }) {
   return (
@@ -29,8 +30,8 @@ function Week({ week, items }) {
       </Txt>
       {items.map((x) => (
         <View key={x.id}>
-          <Txt size="xs" muted>
-            {humanise(x.section)}
+          <Txt size="sm" muted>
+            {SECTION_LABELS[x.section]}
             {x.generated_offline ? ' · generated offline' : ''}
           </Txt>
           <Txt size="sm">{x.summary_text}</Txt>
@@ -85,8 +86,8 @@ export function LyraScreen() {
         <LyraChat />
       ) : (
         <ScrollView key={tab} style={styles.flex} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-          <PageIntro description="Your assistant for reading the numbers. Lyra names what is going well, then the next step that helps most." />
-          {tab === 'cards' && LYRA_SECTIONS.map((s) => <LyraCard key={s} section={s} title={humanise(s)} />)}
+          <PageIntro description="Lyra reads your numbers with you. It starts with what is going well, then the next step." />
+          {tab === 'cards' && LYRA_SECTIONS.map((s) => <LyraCard key={s} section={s} title={SECTION_LABELS[s]} />)}
           {tab === 'summaries' && <Summaries />}
           {tab === 'settings' && <Settings />}
         </ScrollView>

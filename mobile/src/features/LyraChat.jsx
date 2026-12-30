@@ -13,15 +13,15 @@ import { toast } from '@/lib/toast';
 const longDate = (d) => date(d, { day: 'numeric', month: 'long', year: 'numeric' });
 
 function Message({ m }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const mine = m.role === 'student';
-  const color = mine ? colors.primaryForeground : colors.foreground;
+  const color = mine ? colors.background : colors.foreground;
   const when = `${relative(m.created_at)}${m.generated_offline ? ' · generated offline' : ''}`;
   return (
     <View
       accessible
       accessibilityLabel={`${mine ? 'You said:' : 'Lyra said:'} ${m.content}. ${when}`}
-      style={[styles.message, mine ? { alignSelf: 'flex-end', backgroundColor: colors.primary, borderColor: colors.primary } : { alignSelf: 'flex-start', backgroundColor: colors.card, borderColor: colors.border }]}
+      style={[styles.message, { borderRadius: radius.box }, mine ? { alignSelf: 'flex-end', backgroundColor: colors.foreground, borderColor: colors.foreground } : { alignSelf: 'flex-start', backgroundColor: colors.card, borderColor: colors.border }]}
     >
       <Txt size="sm" color={color}>
         {m.content}
@@ -140,7 +140,7 @@ export function LyraChat() {
         )}
         {locked && <LockNotice restore={restore} />}
         {!locked && level > 0 && (
-          <Txt size="xs" muted>
+          <Txt size="sm" muted>
             Reminder {level} of 3 is active. Keep messages respectful to keep chat available.
           </Txt>
         )}
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   waiting: { padding: 16 },
   conversation: { ...width, flexGrow: 1, padding: 16, gap: 16 },
   messages: { gap: 12 },
-  message: { maxWidth: '85%', borderWidth: 1, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, gap: 4 },
+  message: { maxWidth: '85%', borderWidth: 1, paddingHorizontal: 14, paddingVertical: 10, gap: 4 },
   faint: { opacity: 0.8 },
   start: { alignSelf: 'flex-start' },
   lock: { flexDirection: 'row', gap: 8 },

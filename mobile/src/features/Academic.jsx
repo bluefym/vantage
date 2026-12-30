@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Pencil, Trash2 } from 'lucide-react-native';
-import { RECORD_TYPES, date, num, pct, statusOf } from '@shared/format';
+import { RECORD_TYPES, date, num, pct, statusLine, statusOf } from '@shared/format';
 import { describeRecord, recordName, recordTitle } from '@shared/records';
 import { HBarChart, TrendChart } from '@/components/charts';
 import { Select } from '@/components/form';
@@ -35,7 +35,7 @@ function RecordRow({ r, showType, onEdit, onDelete }) {
         <Txt size="sm" num>
           {describeRecord(r)}
         </Txt>
-        <Txt size="xs" muted num>
+        <Txt size="sm" muted num>
           {showType && title ? `${type} · ` : ''}Sem {r.semester} · {date(r.recorded_on || r.created_at)}
         </Txt>
       </View>
@@ -112,18 +112,19 @@ export function AcademicScreen() {
         />
 
         <Card title="Overall status" action={<Badge status={o.risk?.label} />}>
+          {o.risk && <Txt size="sm">{statusLine(o.risk.label, o.risk.top_features)}</Txt>}
           <Grid>
             <Stat label="Attendance" value={pct(f.attendance_pct, 1)} hint={`Target ${pct(target)}`} />
-            <Stat label="Internal marks" value={pct(f.avg_internal_pct, 1)} />
+            <Stat label="Internal marks" value={pct(f.avg_internal_pct, 1)} hint="Average so far" />
             <Stat label="Assignments" value={pct(f.assignment_completion_pct)} hint="Submitted" />
-            <Stat label="Lab" value={pct(f.lab_avg_pct, 1)} />
-            <Stat label="CGPA" value={num(f.cgpa, 2)} />
-            <Stat label="Engagement" value={pct(f.engagement, 0)} />
+            <Stat label="Lab work" value={pct(f.lab_avg_pct, 1)} hint="Average so far" />
+            <Stat label="CGPA" value={num(f.cgpa, 2)} hint="All semesters, out of 10" />
+            <Stat label="Engagement" value={pct(f.engagement, 0)} hint="Classes, clubs and events" />
           </Grid>
           {o.risk && (
             <>
               <TopFactors items={o.risk.top_features} limit={4} />
-              <Txt size="xs" muted>
+              <Txt size="sm" muted>
                 Trend: {statusOf(o.risk.trend_label).label}
               </Txt>
             </>
@@ -188,7 +189,7 @@ export function AcademicScreen() {
         </View>
 
         <View style={styles.section} onLayout={placeOf('lab-performance')}>
-          <Card title="Lab performance" action={addButton('lab')}>
+          <Card title="Lab work" action={addButton('lab')}>
             <Stat label="Lab average" value={pct(f.lab_avg_pct, 1)} />
             {section('lab', 'lab results')}
           </Card>

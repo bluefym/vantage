@@ -7,12 +7,14 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useTheme } from '@/lib/theme/ThemeProvider';
 import { useRouter } from '@/routes/hooks';
 import { humanise, num } from '@/lib/format';
+import { DATASET_LABELS } from '@shared/labels';
+import { DESIGN_STYLES } from '@shared/tokens';
 import { accountSchema, attendanceTargetSchema, deleteAccountSchema, passwordChangeSchema } from '@/lib/validation/schemas';
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Button, Card, ErrorNote, Input, Loading, Modal, PageHeader } from '@/components/app/kit';
+import { Button, Card, ErrorNote, Input, Loading, Modal, PageHeader, cx } from '@/components/app/kit';
 import { HoldConfirm } from '@/components/app/HoldConfirm';
 import { EmptyState } from '@/components/app/EmptyState';
 import { SaveStatus, useSaveState } from '@/components/app/SaveStatus';
@@ -93,7 +95,7 @@ function TargetCareer() {
   const role = me?.student?.target_role;
   return (
     <Card
-      title="Target career"
+      title="Job goal"
       id="career"
       action={
         <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
@@ -102,14 +104,14 @@ function TargetCareer() {
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm">{role ? role.name : 'No target career yet.'}</p>
+        <p className="text-sm">{role ? role.name : 'No job goal yet.'}</p>
         <SaveStatus state={save.state} error={save.error} />
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">Assessment scores carry over for shared skills. Readiness history for each role is kept.</p>
-      <Modal open={open} onClose={() => setOpen(false)} title="Change target career" size="lg">
+      <p className="mt-1 text-sm text-muted-foreground">Your quiz scores carry over for shared skills. Your history for each job goal is kept.</p>
+      <Modal open={open} onClose={() => setOpen(false)} title="Change job goal" size="lg">
         <RolePicker
           currentId={role?.id}
-          submitLabel="Switch career"
+          submitLabel="Switch job goal"
           onDone={() =>
             save.run(async () => {
               setOpen(false);
@@ -130,9 +132,9 @@ function ExtraSkills() {
   const skills = list.data?.extra_skills || list.data?.skills || [];
   return (
     <Card
-      title="Extra skills"
+      title="Skills you added"
       id="extra-skills"
-      subtitle="Skills beyond your career, from the catalogue. They form a smaller, separate part of readiness."
+      subtitle="Skills beyond your job goal. They add a smaller part to your job readiness."
       action={
         <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
           Add skill
@@ -146,13 +148,13 @@ function ExtraSkills() {
           {skills.map((s) => (
             <li key={s.skill_id} className="flex items-center justify-between gap-3 py-2.5">
               <div className="min-w-0">
-                <p className="truncate text-sm">{s.name}</p>
-                <p className="text-xs text-muted-foreground">Target {humanise(s.target_level)}</p>
+                <p className="text-sm break-words">{s.name}</p>
+                <p className="text-sm text-muted-foreground">Target {humanise(s.target_level)}</p>
               </div>
               <HoldConfirm
                 doneLabel="Removed"
                 busy={remove.isPending}
-                hint="Press and hold to remove this skill. Past assessment results stay in your history."
+                hint="Press and hold to remove this skill. Past quiz results stay in your history."
                 onHold={() => save.run(() => remove.mutateAsync(s)).catch(() => {})}
               >
                 Remove
@@ -161,7 +163,7 @@ function ExtraSkills() {
           ))}
         </ul>
       ) : (
-        <EmptyState title="No extra skills" body="Add skills you are building beyond your career." />
+        <EmptyState title="No skills added yet" body="Add skills you are building beyond your job goal." />
       )}
       <div className="mt-3 flex justify-end">
         <SaveStatus state={save.state} error={save.error} />
@@ -171,24 +173,50 @@ function ExtraSkills() {
   );
 }
 
-function Appearance({ s }) {
-  const { setTheme } = useTheme();
+// The visual style and light or dark are two separate choices. Both apply at once and save on their own.
+// Shows the look in use rather than the settings query, because the header button changes the theme too.
+function Appearance() {
+  const { theme, setTheme, designStyle, setDesignStyle } = useTheme();
   const { reloadMe } = useAuth();
   const save = useSaveState();
   const id = useId();
-  const choose = (v) =>
+  const change = (apply, what) => (v) =>
     save
       .run(async () => {
-        const ok = await setTheme(v);
-        if (!ok) throw new Error('Could not save your theme. Try again.');
+        const ok = await apply(v);
         await reloadMe();
+        if (!ok) throw new Error(`Could not save your ${what}. Try again.`);
       })
       .catch(() => {});
   return (
-    <Card title="Theme" id="theme">
+    <Card title="Appearance" id="appearance" subtitle="Choose how Vantage looks. Your choice is saved to your account.">
+      <span id="theme" className="block scroll-mt-20" aria-hidden="true" />
       <fieldset>
-        <legend className="sr-only">Theme</legend>
-        <RadioGroup value={s.theme} onValueChange={choose} className="flex flex-wrap gap-6">
+        <legend className="mb-2 text-sm font-medium">Style</legend>
+        <RadioGroup value={designStyle} onValueChange={change(setDesignStyle, 'style')} className="grid gap-3">
+          {DESIGN_STYLES.map((d) => (
+            <Label
+              key={d.value}
+              htmlFor={`${id}-${d.value}`}
+              className={cx(
+                'flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-4 leading-normal font-normal',
+                designStyle === d.value ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
+              )}
+            >
+              <RadioGroupItem value={d.value} id={`${id}-${d.value}`} className="mt-1" aria-describedby={`${id}-${d.value}-hint`} />
+              <span className="min-w-0">
+                <span className="block font-medium">{d.label}</span>
+                <span id={`${id}-${d.value}-hint`} className="mt-1 block text-sm text-muted-foreground">
+                  {d.hint}
+                </span>
+              </span>
+            </Label>
+          ))}
+        </RadioGroup>
+      </fieldset>
+      <fieldset className="mt-6">
+        <legend className="mb-2 text-sm font-medium">Light or dark</legend>
+        <RadioGroup value={theme} onValueChange={change(setTheme, 'theme')} className="flex flex-wrap gap-6">
           {[
             ['light', 'Light'],
             ['dark', 'Dark'],
@@ -264,14 +292,14 @@ function Export() {
     }
   };
   return (
-    <Card title="Data export" id="export" subtitle="Download any part of your data as CSV.">
+    <Card title="Download your data" id="export" subtitle="Save any part of your data as a CSV file.">
       {ds.loading && !ds.data ? (
         <Loading />
       ) : (
         <div className="flex flex-wrap gap-2">
           {(ds.data?.datasets || []).map((d) => (
             <Button key={d} size="sm" variant="secondary" loading={busy === d} onClick={() => download(d)}>
-              {humanise(d)}
+              {DATASET_LABELS[d] || humanise(d)}
             </Button>
           ))}
         </div>
@@ -304,7 +332,7 @@ function DeleteAccount() {
     }
   });
   return (
-    <Card title="Delete account" id="delete" subtitle="Permanently removes your account and every record, assessment and conversation.">
+    <Card title="Delete account" id="delete" subtitle="Permanently removes your account and every record, quiz and conversation.">
       <form onSubmit={(e) => e.preventDefault()} className="flex max-w-md flex-col gap-4" noValidate>
         <p className="text-sm text-muted-foreground">This cannot be undone. Export anything you want to keep first.</p>
         <ErrorNote error={error} />

@@ -22,7 +22,7 @@ const subscribeHosts = (fn) => {
 };
 
 export function Toaster({ offset = 72 }) {
-  const { colors } = useTheme();
+  const { colors, radius, designStyle } = useTheme();
   const insets = useSafeAreaInsets();
   const id = useId();
   const item = useSyncExternalStore(subscribeToast, getToast);
@@ -36,7 +36,7 @@ export function Toaster({ offset = 72 }) {
   return (
     <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={[styles.host, { bottom: insets.bottom + offset }]}>
       {item && onTop && (
-        <View key={item.id} style={[styles.toast, { backgroundColor: colors.glassSolid, borderColor: colors.border }]}>
+        <View key={item.id} style={[styles.toast, { borderRadius: radius.box, elevation: designStyle === 'x' ? 0 : 3, backgroundColor: colors.glassSolid, borderColor: colors.border }]}>
           <Icon size={16} color={colors[color]} />
           <Txt size="sm" style={styles.message}>
             {item.message}
@@ -59,6 +59,6 @@ export function Toaster({ offset = 72 }) {
 
 const styles = StyleSheet.create({
   host: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
-  toast: { width: '100%', maxWidth: 400, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 8, padding: 16, elevation: 3 },
+  toast: { width: '100%', maxWidth: 400, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, padding: 16 },
   message: { flex: 1 },
 });

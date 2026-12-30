@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHttp } from '@shared/api/http';
-import * as tokens from '@shared/tokens';
+import { COLORS, DEFAULT_STYLE, DESIGN_STYLES, toStyle } from '@shared/tokens';
 import { changePassword, setToken } from './api/client';
 
 describe('shared colour tokens', () => {
@@ -13,10 +13,52 @@ describe('shared colour tokens', () => {
     return Object.fromEntries(found.map(([, k, v]) => [k.replace(/-(\w)/g, (_, c) => c.toUpperCase()), v]));
   };
 
-  it('match the web theme', () => {
-    expect(Object.keys(tokens.light).length).toBeGreaterThan(20);
-    expect(tokens.light).toEqual(colours(':root'));
-    expect(tokens.dark).toEqual(colours('.dark'));
+  const styles = DESIGN_STYLES.map((s) => s.value);
+
+  it('match the web theme in every style', () => {
+    const base = { light: colours(':root'), dark: colours('.dark') };
+    expect(Object.keys(base.light).length).toBeGreaterThan(20);
+    expect(COLORS.z).toEqual(base);
+    for (const s of ['x', 'y']) {
+      expect(COLORS[s].light).toEqual({ ...base.light, ...colours(`[data-style="${s}"]`) });
+      expect(COLORS[s].dark).toEqual({ ...base.dark, ...colours(`[data-style="${s}"].dark`) });
+    }
+  });
+
+  it('keep the same status colours in every style', () => {
+    const keys = ['statusRisk', 'statusWatch', 'statusOnTrack', 'statusDivergence', 'destructive'];
+    for (const s of styles) for (const mode of ['light', 'dark']) for (const k of keys) expect(COLORS[s][mode][k]).toBe(COLORS.z[mode][k]);
+  });
+
+  it('fall back to the default style', () => {
+    expect(DEFAULT_STYLE).toBe('z');
+    expect(toStyle('y')).toBe('y');
+    expect(toStyle('w')).toBe('z');
+    expect(toStyle(undefined)).toBe('z');
+  });
+
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it.each(styles.flatMap((s) => [[s, 'light'], [s, 'dark']]))('are readable in style %s, %s', (s, mode) => {
+    const c = COLORS[s][mode];
+    for (const surface of ['background', 'card', 'muted', 'popover']) {
+      expect(contrast(c.foreground, c[surface])).toBeGreaterThanOrEqual(7);
+      expect(contrast(c.mutedForeground, c[surface])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c.ring, c[surface])).toBeGreaterThanOrEqual(3);
+    }
+    for (const [text, fill] of [['primaryForeground', 'primary'], ['selectedForeground', 'selected'], ['accentForeground', 'accent'], ['mutedForeground', 'accent'], ['secondaryForeground', 'secondary'], ['background', 'foreground']]) {
+      expect(contrast(c[text], c[fill])).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(c.destructive, c.card)).toBeGreaterThanOrEqual(4.5);
+    // Icons and borders, never text.
+    for (const k of ['statusRisk', 'statusWatch', 'statusOnTrack', 'statusDivergence']) expect(contrast(c[k], c.card)).toBeGreaterThanOrEqual(3);
   });
 });
 

@@ -148,7 +148,7 @@ test('projects: start one, add your own, and delete it', async () => {
 
   await press('combobox', 'Status of Library app');
   await press('radio', 'Completed');
-  await screen.findByText('Marked as completed. It now counts as project evidence.');
+  await screen.findByText('Marked as completed. It now counts toward your job readiness.');
   expect(calls.at(-1)).toEqual(['PATCH', '/student-projects/7', { status: 'completed' }]);
   await hold('Delete Library app');
   await screen.findByText('No projects yet');
@@ -157,20 +157,20 @@ test('projects: start one, add your own, and delete it', async () => {
 test('projects wait for a career without blocking the page', async () => {
   needsCareer = true;
   await open('/project-recommendations');
-  await screen.findByText('Choose a career to begin');
-  await press('button', 'Choose a career');
+  await screen.findByText('Pick a job goal to begin');
+  await press('button', 'Pick a job goal');
   await waitFor(() => expect(screen).toHavePathname('/onboarding/career'));
 });
 
 test('progress: signals, saved retakes and next steps', async () => {
   await open('/progress');
   await screen.findByText('Attendance is slipping');
-  expect(screen.getByText(/5 of 8 required skills met/)).toBeTruthy();
+  expect(screen.getByText(/5 of 8 needed skills are at target/)).toBeTruthy();
   expect(screen.getByText('Reach intermediate SQL')).toBeTruthy();
   await press('tab', 'Done');
   await screen.findByText('Add marks');
   await press('button', 'Start SQL now');
-  await press('button', 'Take it now');
+  await press('button', 'Start now');
   await waitFor(() => expect(screen).toHavePathname('/assessments/session/9'));
   expect(calls.at(-1)).toEqual(['POST', '/assessments/skills/4/decision', { decision: 'now' }]);
 });

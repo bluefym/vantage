@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-// Title, body and at most one action. Used for "Choose a career to begin", "No changes", "Data missing".
+// Title, body and at most one action. Used for "Pick a job goal to begin", "No changes", "Data missing".
 export function EmptyState({ title, children, body, action, className }) {
   const text = body ?? children;
   return (

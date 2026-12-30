@@ -65,7 +65,7 @@ export function Evidence({ kind, onKind, onChange }) {
   return (
     <Card
       title="Experience"
-      subtitle="Projects, certifications and internships count toward readiness."
+      subtitle="Projects, certifications and internships count toward your job readiness."
       action={
         <Button variant="secondary" onPress={() => openForm(null)}>
           {`Add ${def.item}`}
@@ -91,18 +91,18 @@ export function Evidence({ kind, onKind, onChange }) {
                   <Txt size="sm" medium>
                     {main}
                   </Txt>
-                  <Txt size="xs" muted>
+                  <Txt size="sm" muted>
                     {sub}
                   </Txt>
                 </View>
                 <IconButton icon={Pencil} label={`Edit ${main}`} onPress={() => openForm(it)} />
-                <HoldConfirm icon={Trash2} accessibilityLabel={`Delete ${main}`} hint={`Press and hold to delete this ${def.item}. It will no longer count toward your readiness.`} onHold={() => remove.mutate(it)} style={styles.delete} />
+                <HoldConfirm icon={Trash2} accessibilityLabel={`Delete ${main}`} hint={`Press and hold to delete this ${def.item}. It will no longer count toward your job readiness.`} onHold={() => remove.mutate(it)} style={styles.delete} />
               </View>
             );
           }}
         />
       ) : (
-        <EmptyState title={`No ${def.label.toLowerCase()} yet`}>{`Add your first ${def.item} to strengthen your readiness score.`}</EmptyState>
+        <EmptyState title={`No ${def.label.toLowerCase()} yet`}>{`Add your first ${def.item} to raise your job readiness.`}</EmptyState>
       )}
       <EvidenceForm key={edit.key} kind={kind} item={edit.item} open={edit.open} onClose={() => setEdit((e) => ({ ...e, open: false }))} onSaved={onChange} />
     </Card>

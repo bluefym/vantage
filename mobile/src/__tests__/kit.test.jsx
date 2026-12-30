@@ -122,11 +122,11 @@ describe('charts', () => {
 test('every kit piece renders in the gallery', async () => {
   await show(<Gallery />);
   await fireEvent.press(screen.getByRole('button', { name: 'Open sheet' }));
-  expect(screen.getByText('Take it now or later?')).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'Take it later' }));
+  expect(screen.getByText('Start now, or do it later?')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Do it later' }));
   expect(screen.getAllByText('Added to your list')).toHaveLength(1);
   await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
-  for (const [tab, text] of [['Status', 'Career readiness'], ['Charts', 'Skill gaps']]) {
+  for (const [tab, text] of [['Status', 'Job skills'], ['Charts', 'Skills to build']]) {
     await fireEvent.press(screen.getByRole('tab', { name: tab }));
     expect(screen.getByText(text)).toBeTruthy();
   }

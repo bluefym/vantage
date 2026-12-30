@@ -34,14 +34,14 @@ function Legend({ items }) {
 
 // Lines over time. Touching the chart shows the values at the nearest point.
 export function TrendChart({ data, xKey, series, height = 240, domain, unit = '', reference, labelFormat = String, ariaLabel, summary }) {
-  const { colors } = useTheme();
+  const { colors, type } = useTheme();
   const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState(null);
   const palette = [colors.chart1, colors.chart2, colors.chart3];
   const lines = series.map((s, i) => ({ ...s, color: s.color || palette[i % 3], dash: DASH[i % 3] }));
 
   // SVG text ignores the phone's font size, so it is applied here, within what the axis can hold.
-  const font = 11 * Math.min(PixelRatio.getFontScale(), 1.5);
+  const font = (type.xs - 2) * Math.min(PixelRatio.getFontScale(), 1.5);
   const box = { left: font * 3.2, right: width - 12, top: font, bottom: height - font * 2 };
   const [lo, hi] = domainOf(data, series.map((s) => s.key), domain, reference?.value);
   const x = (i) => (data.length === 1 ? (box.left + box.right) / 2 : box.left + 8 + (i / (data.length - 1)) * (box.right - box.left - 16));

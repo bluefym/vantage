@@ -17,12 +17,12 @@ import { toast } from '@/lib/toast';
 import { AssessmentReview } from './AssessmentReview';
 import { PracticePanel } from './CourseOptions';
 
-const LEAVE_HINT = 'Press and hold to leave. Your answers are saved, and a session you leave is never scored.';
+const LEAVE_HINT = 'Press and hold to leave. Your answers are saved. A quiz you leave is never scored.';
 
 function QuestionHead({ q, answered }) {
   return (
     <View style={styles.stack}>
-      <Txt size="xs" muted num>
+      <Txt size="sm" muted num>
         Question {q.sequence_no} · {DIFFICULTY[q.difficulty]}
         {answered ? ' · answered' : ''}
       </Txt>
@@ -35,7 +35,7 @@ function QuestionHead({ q, answered }) {
 
 // Give it `key={q.id}` so each question starts empty.
 function Question({ q, onSubmit, busy }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const [choice, setChoice] = useState(null);
   const [text, setText] = useState('');
   const mcq = q.type === 'mcq';
@@ -54,7 +54,7 @@ function Question({ q, onSubmit, busy }) {
                 accessibilityState={{ checked: on, disabled: busy }}
                 disabled={busy}
                 onPress={() => setChoice(o.id)}
-                style={[styles.option, { borderColor: on ? colors.foreground : colors.border }]}
+                style={[styles.option, { borderRadius: radius.control, borderColor: on ? colors.primary : colors.border }]}
               >
                 <View style={[styles.radio, { borderColor: on ? colors.primary : colors.mutedForeground }]}>{on && <View style={[styles.dot, { backgroundColor: colors.primary }]} />}</View>
                 <Txt size="sm" style={styles.flex}>
@@ -104,32 +104,32 @@ function Result({ attempt, onReview, reviewing }) {
           {num(attempt.score)}
         </Txt>
         <Txt size="sm" muted style={styles.flex}>
-          of 100 · your new estimate
+          of 100 · your new score
         </Txt>
       </View>
       <Txt size="sm" muted num>
-        {STOP_REASON[attempt.stop_reason] || 'Session complete.'} {attempt.question_count} questions answered. Your skill gap and readiness are updating.
+        {STOP_REASON[attempt.stop_reason] || 'Quiz complete.'} {attempt.question_count} questions answered. Your skills and job readiness are updating.
       </Txt>
       {estimates.length > 1 && (
         <TrendChart
           data={estimates.map((estimate, i) => ({ q: i + 1, estimate }))}
           xKey="q"
           labelFormat={(n) => `Q${n}`}
-          series={[{ key: 'estimate', name: 'Estimate' }]}
+          series={[{ key: 'estimate', name: 'Score' }]}
           domain={[0, 100]}
           height={160}
-          ariaLabel="How the estimate moved with each answer"
-          summary={`The estimate settled at ${num(attempt.score)} after ${estimates.length} answers.`}
+          ariaLabel="How your score moved with each answer"
+          summary={`Your score settled at ${num(attempt.score)} after ${estimates.length} answers.`}
         />
       )}
       <Button onPress={onReview} loading={reviewing}>
         Review answers
       </Button>
       <Button variant="secondary" onPress={() => router.navigate('/career')}>
-        See skill gaps
+        See skills to build
       </Button>
       <Button variant="ghost" onPress={() => router.dismissTo('/assessments')}>
-        All assessments
+        All skill quizzes
       </Button>
     </Card>
   );
@@ -140,7 +140,7 @@ function LeaveGuard({ active, onLeave, busy }) {
   const [open, setOpen] = useState(false);
   usePreventRemove(active, () => setOpen(true));
   return (
-    <Sheet open={open && active} onClose={() => setOpen(false)} title="Leave this assessment?" description="Your answers are saved, and a session you leave is never scored.">
+    <Sheet open={open && active} onClose={() => setOpen(false)} title="Leave this quiz?" description="Your answers are saved. A quiz you leave is never scored.">
       <Button onPress={() => setOpen(false)}>Keep going</Button>
       <HoldConfirm tone="neutral" doneLabel="Saved" hint={LEAVE_HINT} onHold={onLeave} busy={busy}>
         Hold to leave
@@ -193,7 +193,7 @@ function Session({ attemptId }) {
   };
   const scoreChanged = () => changed(['/assessments', '/career', '/dashboard', '/progress', '/recommendations', '/project-recommendations'], CAREER_SECTIONS);
 
-  if (!state) return <Screen>{loaded.error && !loaded.loading ? <ErrorNote error={loaded.error} onRetry={loaded.reload} /> : <Loading label="Loading assessment" />}</Screen>;
+  if (!state) return <Screen>{loaded.error && !loaded.loading ? <ErrorNote error={loaded.error} onRetry={loaded.reload} /> : <Loading label="Loading quiz" />}</Screen>;
   if (state.answers) {
     return (
       <Screen scrollRef={scroll}>
@@ -224,7 +224,7 @@ function Session({ attemptId }) {
     run('leave', async () => {
       await api.post(`/assessments/attempts/${attempt.id}/abandon`);
       changed(['/assessments/skills', '/progress']);
-      toast('Session saved. It will not affect your scores.');
+      toast('Quiz saved. It will not affect your scores.');
       setLeft(true);
     });
 
@@ -241,14 +241,14 @@ function Session({ attemptId }) {
       {inProgress && (
         <View style={styles.stack}>
           <View style={styles.between}>
-            <Txt size="xs" muted num accessibilityLiveRegion="polite">
+            <Txt size="sm" muted num accessibilityLiveRegion="polite">
               {count} answered
             </Txt>
-            <Txt size="xs" muted num>
+            <Txt size="sm" muted num>
               {attempt.min_questions} to {attempt.max_questions} questions
             </Txt>
           </View>
-          <Meter value={count} max={attempt.max_questions} label="Session progress" />
+          <Meter value={count} max={attempt.max_questions} label="Quiz progress" />
         </View>
       )}
 
@@ -285,7 +285,7 @@ function Session({ attemptId }) {
               <Button variant="secondary" onPress={() => setViewIndex((viewIndex ?? earlier) - 1)} disabled={(viewIndex ?? earlier) <= 0}>
                 Previous
               </Button>
-              <Txt size="xs" muted style={styles.where}>
+              <Txt size="sm" muted style={styles.where}>
                 {viewing ? 'Viewing an earlier answer' : 'Current question'}
               </Txt>
               <Button variant="secondary" onPress={() => setViewIndex(viewIndex + 1 >= earlier ? null : viewIndex + 1)} disabled={!viewing}>
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   where: { flex: 1, textAlign: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 12 },
+  option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 12 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 10, height: 10, borderRadius: 5 },
   hidden: { display: 'none' },

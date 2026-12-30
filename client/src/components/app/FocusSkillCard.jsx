@@ -9,7 +9,7 @@ export function FocusSkillCard({ skill, onSee }) {
       <dl className="grid grid-cols-2 gap-2 text-xs">
         <div>
           <dt className="text-muted-foreground">Current level</dt>
-          <dd className="mt-0.5 tabular-nums">{skill.assessed ? `${humanise(skill.current_level || 'beginner')} (${num(skill.proficiency)})` : 'Not assessed yet'}</dd>
+          <dd className="mt-0.5 tabular-nums">{skill.assessed ? `${humanise(skill.current_level || 'beginner')} (${num(skill.proficiency)})` : 'No quiz yet'}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">Target level</dt>
@@ -18,7 +18,7 @@ export function FocusSkillCard({ skill, onSee }) {
           </dd>
         </div>
       </dl>
-      <p className="text-xs tabular-nums">{num(skill.gap)} points to target</p>
+      <p className="text-sm tabular-nums">{num(skill.gap)} points to go</p>
       <Button size="sm" variant="secondary" className="mt-auto self-start" onClick={() => onSee(skill)}>
         See projects<span className="sr-only"> for {skill.name}</span>
       </Button>

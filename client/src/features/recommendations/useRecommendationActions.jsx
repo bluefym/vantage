@@ -67,7 +67,7 @@ export function useRecommendationActions() {
             <span className="font-medium">{offer.title}</span> from {offer.provider} is marked as completed.
           </p>
           {offer.certificate_type === 'none' && <p className="text-muted-foreground">This option does not issue a certificate.</p>}
-          <p className="text-muted-foreground">If you add it, you can fill in the issue date and credential link on Career Readiness.</p>
+          <p className="text-muted-foreground">If you add it, you can fill in the issue date and credential link on the Job skills page.</p>
         </div>
       )}
     </Modal>

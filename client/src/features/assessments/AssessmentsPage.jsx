@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Circle } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -27,7 +27,7 @@ export function RetakeModal({ skill, open, onClose, onStarted, onLater }) {
       const r = await api.post(`/assessments/skills/${skill.skill_id}/decision`, { decision });
       if (decision === 'now') onStarted(r.attempt.id);
       else {
-        toast('Added to Progress. Start it whenever you are ready.', { tone: 'ok' });
+        toast('Added to My next steps. Start it whenever you are ready.', { tone: 'ok' });
         onLater?.();
         onClose();
       }
@@ -46,17 +46,16 @@ export function RetakeModal({ skill, open, onClose, onStarted, onLater }) {
       footer={
         <>
           <Button variant="secondary" onClick={() => decide('later')} loading={busy === 'later'}>
-            Take it later
+            Do it later
           </Button>
           <Button onClick={() => decide('now')} loading={busy === 'now'}>
-            Take it now
+            Start now
           </Button>
         </>
       }
     >
       <p className="text-sm text-muted-foreground">
-        Your last result was <span className="num font-medium text-foreground">{num(skill.last_score)}</span>
-        {skill.last_finished_at ? ` on ${date(skill.last_finished_at)}` : ''}. A retake adds a new result and keeps every earlier one in your history. It takes 5 to 10 questions.
+        You scored <span className="num font-medium text-foreground">{num(skill.last_score)}%</span> last time. Start now, or do it later? Your score updates when you finish.
       </p>
     </Modal>
   );
@@ -70,9 +69,9 @@ function SkillCard({ s, onStart }) {
     <li className="flex flex-col rounded-lg border border-border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1 basis-32">
-          <p className="truncate font-medium">{s.name}</p>
-          <p className="text-xs text-muted-foreground">
-            {s.source === 'student_added' ? 'Extra skill' : 'Required'} · target {humanise(s.target_level)} ({s.target_proficiency})
+          <p className="font-medium break-words">{s.name}</p>
+          <p className="text-sm text-muted-foreground">
+            {s.source === 'student_added' ? 'Added by you' : 'For your job goal'} · target {humanise(s.target_level)} ({s.target_proficiency})
           </p>
         </div>
         {s.has_completed ? <Badge tone={tone} label={tone === 'ok' ? 'Target met' : 'Below target'} /> : <Badge tone="neutral" label="Not taken" />}
@@ -85,14 +84,14 @@ function SkillCard({ s, onStart }) {
               <span className="num">{num(s.last_score)}</span>
             </div>
             <Meter value={s.last_score} tone={tone} label={`${s.name} last score`} />
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground">
               {relative(s.last_finished_at)} · {s.attempts} {s.attempts === 1 ? 'attempt' : 'attempts'}
             </p>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">{s.bank_size ? 'Adaptive, 5 to 10 questions.' : 'Questions for this skill are being prepared.'}</p>
+          <p className="text-sm text-muted-foreground">{s.bank_size ? '5 to 10 questions that adjust to your answers.' : 'Questions for this skill are being prepared.'}</p>
         )}
-        {s.pending && <p className="mt-2 text-xs text-muted-foreground">Saved for later on {date(s.pending.created_at)}.</p>}
+        {s.pending && <p className="mt-2 text-sm text-muted-foreground">Saved for later on {date(s.pending.created_at)}.</p>}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {s.in_progress_attempt_id ? (
@@ -209,7 +208,7 @@ export default function Assessments() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q.skill, skills.length]);
 
-  if (list.loading && !list.data) return <Loading label="Loading assessments" />;
+  if (list.loading && !list.data) return <Loading label="Loading skill quizzes" />;
   if (list.error && !list.data) return <ErrorNote error={list.error} onRetry={list.reload} />;
 
   const required = skills.filter((s) => s.source === 'role_required');
@@ -217,11 +216,11 @@ export default function Assessments() {
 
   return (
     <>
-      <PageHeader title="Assessments" description="Short adaptive sessions that adjust to your answers and stop once your level is clear. Retakes add to your history and never overwrite it." />
+      <PageHeader title="Skill quizzes" description="Short quizzes that adjust to your answers. Every result stays in your history." />
       {list.data.needs_role && (
         <div className="mb-4">
-          <AlertBox tone="neutral" title="Choose a target role" action={<LinkButton to="/career" size="sm" variant="secondary">Choose role</LinkButton>}>
-            Your role decides which skills to assess.
+          <AlertBox tone="neutral" title="Pick a job goal" action={<LinkButton to="/career" size="sm" variant="secondary">Pick job goal</LinkButton>}>
+            Your job goal decides which skill quizzes you see.
           </AlertBox>
         </div>
       )}
@@ -234,7 +233,7 @@ export default function Assessments() {
         <div className="lg:col-span-2">
           {required.length > 0 && (
             <>
-              <h2 className="mb-3 text-base">Required for your role</h2>
+              <h2 className="mb-3 text-base">Skills you need</h2>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {required.map((s) => (
                   <SkillCard key={s.skill_id} s={s} onStart={start} />
@@ -242,7 +241,7 @@ export default function Assessments() {
               </ul>
             </>
           )}
-          <h2 className="mb-3 mt-8 text-base">Extra skills</h2>
+          <h2 className="mb-3 mt-8 text-base">Skills you added</h2>
           {extra.length ? (
             <ul className="grid gap-3 sm:grid-cols-2">
               {extra.map((s) => (
@@ -250,8 +249,8 @@ export default function Assessments() {
               ))}
             </ul>
           ) : (
-            <Empty title="No extra skills" action={<LinkButton to="/career" size="sm" variant="secondary">Add extra skills</LinkButton>}>
-              Add skills from the catalogue on the Career page to assess them here.
+            <Empty title="No skills added yet" action={<LinkButton to="/career" size="sm" variant="secondary">Add skills</LinkButton>}>
+              Add skills on the Job skills page to take quizzes for them here.
             </Empty>
           )}
         </div>
@@ -282,7 +281,7 @@ function Question({ q, onSubmit, busy }) {
         if (ready) onSubmit(q.type === 'mcq' ? choice : text);
       }}
     >
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Question {q.sequence_no} · {DIFFICULTY[q.difficulty]}
       </p>
       <h2 className="mt-2 text-lg leading-snug">{q.question}</h2>
@@ -291,7 +290,7 @@ function Question({ q, onSubmit, busy }) {
           <legend className="sr-only">Options</legend>
           <RadioGroup value={choice == null ? '' : String(choice)} onValueChange={(v) => setChoice(q.options.find((o) => String(o.id) === v)?.id ?? null)} className="grid gap-2">
             {q.options.map((o) => (
-              <div key={o.id} className={cx('flex items-start gap-3 rounded-md border px-4 py-3 text-sm', choice === o.id ? 'border-foreground' : 'border-border')}>
+              <div key={o.id} className={cx('flex items-start gap-3 rounded-md border px-4 py-3 text-sm', choice === o.id ? 'border-primary' : 'border-border')}>
                 <RadioGroupItem value={String(o.id)} id={`opt-${q.id}-${o.id}`} className="mt-0.5" />
                 <Label htmlFor={`opt-${q.id}-${o.id}`} className="flex-1 cursor-pointer leading-normal font-normal">
                   {o.text}
@@ -345,23 +344,23 @@ function Result({ attempt, onReview }) {
       <p className="text-sm text-muted-foreground">{attempt.skill_name}</p>
       <div className="mt-2 flex items-end gap-3">
         <p className="num text-5xl font-medium">{num(attempt.score)}</p>
-        <p className="pb-1.5 text-sm text-muted-foreground">of 100 · your new estimate</p>
+        <p className="pb-1.5 text-sm text-muted-foreground">of 100</p>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
-        {STOP_REASON[attempt.stop_reason] || 'Session complete.'} {attempt.question_count} questions answered. Your skill gap and readiness are updating.
+        {STOP_REASON[attempt.stop_reason] || 'Quiz complete.'} {attempt.question_count} questions answered. Your skills and job readiness are updating.
       </p>
       {attempt.estimates?.length > 1 && (
         <div className="mt-4">
-          <TrendChart data={attempt.estimates.map((v, i) => ({ q: i + 1, estimate: v }))} xKey="q" labelFormat={(n) => `Q${n}`} series={[{ key: 'estimate', name: 'Estimate' }]} domain={[0, 100]} height={160} ariaLabel="How the estimate moved with each answer" summary={`The estimate settled at ${num(attempt.score)} after ${attempt.estimates.length} answers.`} />
+          <TrendChart data={attempt.estimates.map((v, i) => ({ q: i + 1, estimate: v }))} xKey="q" labelFormat={(n) => `Q${n}`} series={[{ key: 'estimate', name: 'Score' }]} domain={[0, 100]} height={160} ariaLabel="How your score moved with each answer" summary={`Your score settled at ${num(attempt.score)} after ${attempt.estimates.length} answers.`} />
         </div>
       )}
       <div className="mt-5 flex flex-wrap gap-2">
         <Button onClick={onReview}>Review answers</Button>
         <LinkButton to="/career" variant="secondary">
-          See skill gaps
+          See skills to build
         </LinkButton>
         <LinkButton to="/assessments" variant="ghost">
-          All assessments
+          All skill quizzes
         </LinkButton>
       </div>
     </Card>
@@ -393,9 +392,18 @@ function Explain({ attemptId, answerId }) {
   if (state.error) return <p className="text-sm text-muted-foreground">{state.error.message}</p>;
   return (
     <div className="rounded-md border border-border bg-accent p-3 text-sm">
-      <p className="mb-1 text-xs text-muted-foreground">Lyra{state.data.generated_offline ? ' · generated offline' : ''}</p>
+      <p className="mb-1 text-sm text-muted-foreground">Lyra{state.data.generated_offline ? ' · generated offline' : ''}</p>
       <p className="whitespace-pre-line">{state.data.text || state.data.explanation}</p>
     </div>
+  );
+}
+
+// Marks an option in words and an icon; only the icon takes the status colour.
+function Mark({ icon: Icon, cls, label }) {
+  return (
+    <span className="mt-1 flex items-center gap-1.5 text-xs font-medium">
+      <Icon className={cx('size-3.5 shrink-0', cls)} aria-hidden="true" /> {label}
+    </span>
   );
 }
 
@@ -408,7 +416,7 @@ function Review({ data }) {
         description={`${date(attempt.finished_at)} · ${attempt.question_count} questions${attempt.status === 'completed' ? ` · score ${num(attempt.score)}` : ' · left early, not scored'}`}
         actions={
           <LinkButton to="/assessments" variant="secondary">
-            All assessments
+            All skill quizzes
           </LinkButton>
         }
       />
@@ -417,7 +425,7 @@ function Review({ data }) {
           <li key={a.id}>
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Question {a.sequence_no} · {DIFFICULTY[a.difficulty]}
                 </p>
                 <Badge tone={a.correct ? 'ok' : 'watch'} label={a.correct ? 'Correct' : a.score_fraction > 0 ? 'Partly correct' : 'Not correct'} />
@@ -428,8 +436,8 @@ function Review({ data }) {
                   {a.options.map((o) => (
                     <li key={o.id} className={cx('rounded-md border px-3 py-2', o.id === a.expected.option_id ? 'border-status-on-track' : o.id === a.response ? 'border-status-watch' : 'border-border')}>
                       {o.text}
-                      {o.id === a.expected.option_id && <span className="ml-2 text-xs text-status-on-track">✓ answer</span>}
-                      {o.id === a.response && o.id !== a.expected.option_id && <span className="ml-2 text-xs text-status-watch">your choice</span>}
+                      {o.id === a.expected.option_id && <Mark icon={Check} cls="text-status-on-track" label="Correct answer" />}
+                      {o.id === a.response && o.id !== a.expected.option_id && <Mark icon={Circle} cls="text-status-watch" label="Your choice" />}
                     </li>
                   ))}
                 </ul>
@@ -483,7 +491,7 @@ export function SessionPage() {
   };
 
   if (loaded.error && !state) return <ErrorNote error={loaded.error} onRetry={load} />;
-  if (!state) return <Loading label="Loading assessment" />;
+  if (!state) return <Loading label="Loading quiz" />;
   if ((reviewMode ?? Boolean(state.answers)) && state.answers) return <Review data={state} />;
 
   const { attempt, question } = state;
@@ -521,7 +529,7 @@ export function SessionPage() {
   const abandon = async () => {
     await api.post(`/assessments/attempts/${attempt.id}/abandon`);
     changed(['/assessments', '/progress']);
-    toast('Session saved. It will not affect your scores.', { tone: 'neutral' });
+    toast('Quiz saved. It will not affect your scores.', { tone: 'neutral' });
     navigate('/assessments');
   };
 
@@ -540,7 +548,7 @@ export function SessionPage() {
     <div className="mx-auto max-w-2xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-muted-foreground">Assessment</p>
+          <p className="text-sm text-muted-foreground">Skill quiz</p>
           <h1 className="text-xl">{attempt.skill_name}</h1>
         </div>
         {inProgress && (
@@ -550,7 +558,7 @@ export function SessionPage() {
                 Finish now
               </Button>
             )}
-            <HoldConfirm tone="neutral" doneLabel="Saved" hint="Press and hold to leave. Your answers are saved, and a session you leave is never scored." onHold={abandon}>
+            <HoldConfirm tone="neutral" doneLabel="Saved" hint="Press and hold to leave. Your answers are saved. A quiz you leave is never scored." onHold={abandon}>
               Leave
             </HoldConfirm>
           </div>
@@ -564,14 +572,14 @@ export function SessionPage() {
               {attempt.min_questions} to {attempt.max_questions} questions
             </span>
           </div>
-          <Meter value={progress} label="Session progress" />
+          <Meter value={progress} label="Quiz progress" />
           <p className="sr-only" aria-live="polite">{attempt.question_count} questions answered</p>
         </div>
       )}
 
       {viewing ? (
         <Card>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Question {viewing.question.sequence_no} · {DIFFICULTY[viewing.question.difficulty]} · answered
           </p>
           <h2 className="mt-2 text-lg leading-snug">{viewing.question.question}</h2>
@@ -604,8 +612,8 @@ export function SessionPage() {
           </div>
         </>
       ) : (
-        <AlertBox tone="neutral" title="You left this session early" action={<LinkButton to="/assessments" size="sm" variant="secondary">All assessments</LinkButton>}>
-          Your answers are saved in your history. A session you leave is never scored and does not change your skill levels.
+        <AlertBox tone="neutral" title="You left this quiz early" action={<LinkButton to="/assessments" size="sm" variant="secondary">All skill quizzes</LinkButton>}>
+          Your answers are saved in your history. A quiz you leave is not scored.
         </AlertBox>
       )}
 

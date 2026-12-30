@@ -40,7 +40,7 @@ export const routes = [
         children: [
           {
             element: <OnboardingGate />,
-            children: [{ path: '/onboarding/career', lazy: page('/onboarding/career'), handle: { title: 'Choose your career' } }],
+            children: [{ path: '/onboarding/career', lazy: page('/onboarding/career'), handle: { title: 'Pick your job goal' } }],
           },
           { path: '/onboarding', element: <Moved to="/onboarding/career" /> },
           {
@@ -51,16 +51,16 @@ export const routes = [
                 children: [
                   { path: '/', element: <Navigate to="/dashboard" replace /> },
                   { path: '/dashboard', lazy: page('/dashboard'), handle: { title: 'Dashboard' } },
-                  { path: '/academic', lazy: page('/academic'), handle: { title: 'Academic Health' } },
+                  { path: '/academic', lazy: page('/academic'), handle: { title: 'Grades and attendance' } },
                   { path: '/academic/import', lazy: page('/academic/import'), handle: { title: 'Import records' } },
-                  { path: '/career', lazy: page('/career'), handle: { title: 'Career Readiness' } },
-                  { path: '/assessments', lazy: page('/assessments'), handle: { title: 'Assessments' } },
-                  { path: '/assessments/session/:attemptId', lazy: page('/assessments', 'SessionPage'), handle: { title: 'Assessment' } },
-                  { path: '/assessments/attempts/:attemptId', lazy: page('/assessments', 'SessionPage'), handle: { title: 'Assessment' } },
+                  { path: '/career', lazy: page('/career'), handle: { title: 'Job skills' } },
+                  { path: '/assessments', lazy: page('/assessments'), handle: { title: 'Skill quizzes' } },
+                  { path: '/assessments/session/:attemptId', lazy: page('/assessments', 'SessionPage'), handle: { title: 'Skill quiz' } },
+                  { path: '/assessments/attempts/:attemptId', lazy: page('/assessments', 'SessionPage'), handle: { title: 'Skill quiz' } },
                   { path: '/courses', lazy: page('/courses'), handle: { title: 'Courses' } },
-                  { path: '/progress', lazy: page('/progress'), handle: { title: 'Progress' } },
+                  { path: '/progress', lazy: page('/progress'), handle: { title: 'My next steps' } },
                   { path: '/lyra', lazy: page('/lyra'), handle: { title: 'Lyra' } },
-                  { path: '/project-recommendations', lazy: page('/project-recommendations'), handle: { title: 'Project recommendations' } },
+                  { path: '/project-recommendations', lazy: page('/project-recommendations'), handle: { title: 'Projects to build' } },
                   { path: '/profile', lazy: page('/profile'), handle: { title: 'Profile' } },
                   { path: '/settings', lazy: page('/settings'), handle: { title: 'Settings' } },
                   { path: '*', element: <NotFound />, handle: { title: 'Page not found' } },

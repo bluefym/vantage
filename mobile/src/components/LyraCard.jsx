@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ChevronDown, ChevronUp, CircleDashed, CloudOff, Sparkles } from 'lucide-react-native';
 import { format } from 'date-fns';
+import { LABELS } from '@shared/labels';
 import { lyraStateOf } from '@shared/lyra';
 import { useAuth } from '@/lib/auth';
 import { hrefOf } from '@/lib/navigation';
@@ -31,7 +32,7 @@ function State({ state, card }) {
 }
 
 // One section's suggestion. While it updates, the previous text stays on screen.
-export function LyraCard({ section, title = "Lyra's suggestion" }) {
+export function LyraCard({ section, title = LABELS.lyraCard }) {
   const router = useRouter();
   const { me } = useAuth();
   const { colors } = useTheme();

@@ -43,12 +43,12 @@ export function LyraSettings({ settings }) {
             </div>
           ))}
         </RadioGroup>
-        <p className="text-xs text-muted-foreground">Applies to suggestion cards, chat and weekly summaries.</p>
+        <p className="text-sm text-muted-foreground">Applies to suggestion cards, chat and weekly summaries.</p>
       </fieldset>
       <div className="flex items-center justify-between gap-4">
         <div>
           <Label htmlFor={`${id}-expanded`}>Show suggestion cards expanded</Label>
-          <p className="mt-1 text-xs text-muted-foreground">Cards can still be collapsed one at a time.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Cards can still be collapsed one at a time.</p>
         </div>
         <Switch id={`${id}-expanded`} checked={settings.lyra.cards_expanded} disabled={save.saving} onCheckedChange={(v) => patch({ lyra_cards_expanded: v })} />
       </div>

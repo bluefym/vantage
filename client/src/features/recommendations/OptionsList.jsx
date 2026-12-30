@@ -6,12 +6,12 @@ import { REVIEW_NOTE, groupOptions, singleKindNote } from '@shared/courses';
 export { singleKindNote };
 
 export function ReviewNote() {
-  return <p className="text-xs text-muted-foreground">{REVIEW_NOTE}</p>;
+  return <p className="text-sm text-muted-foreground">{REVIEW_NOTE}</p>;
 }
 
 // reviewedCount tells "nothing reviewed yet" apart from "you dismissed or finished everything".
 export function NoOptions({ reviewedCount = 0 }) {
-  return <EmptyState title={reviewedCount ? 'No more options to show for this skill.' : 'No reviewed options yet for this skill.'} body="You can still practise through the assessment." />;
+  return <EmptyState title={reviewedCount ? 'No more options to show for this skill.' : 'No reviewed options yet for this skill.'} body="You can still practise with the skill quiz." />;
 }
 
 export function OptionsSkeleton({ count = 2 }) {

@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
-    <meta name="description" content="Vantage tracks academic health and career readiness together." />
+    <meta name="description" content="Vantage tracks your grades and attendance together with your job skills." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Vantage</title>
     <script>
-      /* First-paint theme hint only. The saved choice lives on the server; see README, "Theme on first paint". */
+      /* First-paint hints only. The saved theme and style live on the server; see README, "Theme on first paint". */
       try {
         var m = /(?:^|; )vantage_theme=(light|dark)/.exec(document.cookie), t = m && m[1];
+        var s = /(?:^|; )vantage_style=([xyz])/.exec(document.cookie);
+        document.documentElement.dataset.style = s ? s[1] : 'z';
         if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add("dark");
       } catch (e) {}
     </script>

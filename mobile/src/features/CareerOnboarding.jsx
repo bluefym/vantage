@@ -9,16 +9,16 @@ import { CAREER_SECTIONS, useApi, useDataChanged } from '@/lib/queries';
 import { api } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 
-// Role picker. Used for onboarding and again from Career to change role.
+// Role picker. Used for onboarding and again to change the job goal.
 export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const { data, error, reload } = useApi('/career/roles');
   const changed = useDataChanged();
   const [selected, setSelected] = useState(currentId || null);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState(null);
   if (error) return <ErrorNote error={error} onRetry={reload} />;
-  if (!data) return <Loading label="Loading roles" />;
+  if (!data) return <Loading label="Loading job goals" />;
 
   const save = async () => {
     setBusy(true);
@@ -36,7 +36,7 @@ export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
 
   return (
     <View style={styles.list}>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Target career" style={styles.list}>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Job goal" style={styles.list}>
         {data.roles.map((r) => {
           const on = selected === r.id;
           return (
@@ -45,7 +45,7 @@ export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               onPress={() => setSelected(r.id)}
-              style={[styles.role, { backgroundColor: colors.card, borderColor: on ? colors.foreground : colors.border }]}
+              style={[styles.role, { borderRadius: radius.box, backgroundColor: colors.card, borderColor: on ? colors.primary : colors.border }]}
             >
               <Txt medium>{r.name}</Txt>
               {Boolean(r.description) && (
@@ -53,17 +53,17 @@ export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
                   {r.description}
                 </Txt>
               )}
-              <Txt size="xs" muted style={styles.skills}>
-                {r.requirements.length} required skills · {r.requirements.slice(0, 4).map((q) => q.name).join(', ')}
+              <Txt size="sm" muted style={styles.skills}>
+                {r.requirements.length} needed skills · {r.requirements.slice(0, 4).map((q) => q.name).join(', ')}
                 {r.requirements.length > 4 ? '…' : ''}
               </Txt>
               {on &&
                 r.requirements.map((q) => (
                   <View key={q.skill_id} style={styles.requirement}>
-                    <Txt size="xs" style={styles.name}>
+                    <Txt size="sm" style={styles.name}>
                       {q.name}
                     </Txt>
-                    <Txt size="xs" muted>
+                    <Txt size="sm" muted>
                       {humanise(q.required_level)}
                     </Txt>
                   </View>
@@ -90,9 +90,9 @@ export function CareerOnboarding() {
         <Txt size="sm" muted>
           Welcome{me?.user?.name ? `, ${me.user.name.split(' ')[0]}` : ''}
         </Txt>
-        <Title>Choose your target career</Title>
+        <Title>Pick your job goal</Title>
         <Txt size="sm" muted>
-          Your career sets the skills Vantage measures your readiness against. Select one to see its required skills and levels, then confirm. You can change it later in Settings, and your history is kept. Academic Health is open while you decide.
+          Pick a job goal to see the skills it needs. You can change it later in Settings, and your history is kept. You can use Grades and attendance while you decide.
         </Txt>
       </View>
       <RolePicker
@@ -100,7 +100,7 @@ export function CareerOnboarding() {
         onDone={reloadMe}
       />
       <Button variant="secondary" onPress={() => router.push('/academic')}>
-        Open Academic Health
+        Open Grades and attendance
       </Button>
     </Screen>
   );
@@ -109,7 +109,7 @@ export function CareerOnboarding() {
 const styles = StyleSheet.create({
   list: { gap: 12 },
   heading: { gap: 4 },
-  role: { borderWidth: 1, borderRadius: 8, padding: 16, gap: 4 },
+  role: { borderWidth: 1, padding: 16, gap: 4 },
   skills: { marginTop: 8 },
   requirement: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   name: { flexShrink: 1 },

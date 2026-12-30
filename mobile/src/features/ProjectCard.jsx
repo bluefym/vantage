@@ -10,7 +10,7 @@ import { useTheme } from '@/lib/theme';
 export function BriefLink({ project }) {
   return (
     <View>
-      <Txt size="xs" muted>
+      <Txt size="sm" muted>
         {project.source}
       </Txt>
       {project.url && (
@@ -28,7 +28,7 @@ export function SkillTags({ skills }) {
     <View accessible accessibilityLabel={`Skills practised: ${skills.map((s) => s.name).join(', ')}`} style={styles.row}>
       {skills.map((s) => (
         <View key={s.skill_id} style={[styles.tag, { borderColor: colors.border }]}>
-          <Txt size="xs" muted>
+          <Txt size="sm" muted>
             {s.name}
           </Txt>
         </View>
@@ -51,7 +51,7 @@ export function ProjectCard({ project, onStatus, onDismiss, busy }) {
       <Txt size="sm" muted>
         {project.summary}
       </Txt>
-      <Txt size="xs" muted num>
+      <Txt size="sm" muted num>
         {humanise(project.level)} · {projectHours(project.estimated_hours)}
       </Txt>
       <SkillTags skills={project.skills} />

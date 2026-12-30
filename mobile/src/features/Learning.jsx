@@ -25,10 +25,10 @@ export function LearningCard({ onBrowse }) {
                 <Txt size="sm" medium>
                   {x.title}
                 </Txt>
-                <Txt size="xs" muted>
+                <Txt size="sm" muted>
                   {x.skill_name} · {x.completed_at ? `completed ${date(x.completed_at)}` : `enrolled ${date(x.enrolled_at)}`}
                 </Txt>
-                <Txt size="xs" muted>
+                <Txt size="sm" muted>
                   {x.provider}
                   {x.is_active ? '' : ' · no longer listed'}
                 </Txt>

@@ -32,7 +32,7 @@ export function TrendChart({ data, xKey, series, height, domain, unit = '', refe
         )} />} />
         {series.length > 1 && <ChartLegend content={<ChartLegendContent />} />}
         {reference != null && (
-          <ReferenceLine y={reference.value} stroke="var(--muted-foreground)" strokeDasharray="4 4" label={{ value: reference.label, fill: 'var(--muted-foreground)', fontSize: 11, position: 'insideTopRight' }} />
+          <ReferenceLine y={reference.value} stroke="var(--muted-foreground)" strokeDasharray="4 4" label={{ value: reference.label, fill: 'var(--muted-foreground)', fontSize: 13, position: 'insideTopRight' }} />
         )}
         {series.map((s, i) => (
           <Line key={s.key} type="monotone" dataKey={s.key} name={s.key} stroke={`var(--color-${s.key})`} strokeDasharray={DASH[i % DASH.length]} strokeWidth={2} dot={{ r: 3, strokeWidth: 0, fill: `var(--color-${s.key})` }} connectNulls isAnimationActive={false} />

@@ -45,7 +45,7 @@ export function ProjectCard({ project, onStatus, onDismiss, busy }) {
         <ProjectStatusBadge status={project.status} />
       </div>
       <p className="text-sm text-muted-foreground">{project.summary}</p>
-      <p className="text-xs text-muted-foreground tabular-nums">
+      <p className="text-sm text-muted-foreground tabular-nums">
         {humanise(project.level)} · {projectHours(project.estimated_hours)}
       </p>
       <SkillTags skills={project.skills} />

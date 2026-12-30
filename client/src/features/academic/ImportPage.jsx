@@ -9,7 +9,7 @@ import { IMPORT_FIELDS, previewValue } from '@shared/records';
 import { AlertBox, Button, Card, Empty, ErrorNote, LinkButton, PageHeader, Select, useToast } from '@/components/app/kit';
 
 function Steps({ step }) {
-  const names = ['Upload', 'Map columns', 'Review and save'];
+  const names = ['Upload', 'Match columns', 'Review and save'];
   return (
     <ol className="mb-6 flex flex-wrap gap-2 text-sm">
       {names.map((n, i) => (
@@ -103,7 +103,7 @@ export default function Import() {
     <>
       <PageHeader
         title="Import academic records"
-        description="Upload a CSV or Excel file, match its columns to Vantage fields, check the rows, then save. Rows with problems are listed so you can fix them before saving."
+        description="Upload a CSV or Excel file, match its columns, check the rows, then save. You can fix any problem rows first."
         actions={
           <Button variant="secondary" onClick={() => api.download('/imports/template.csv', 'vantage-academic-template.csv')}>
             Download template
@@ -134,7 +134,7 @@ export default function Import() {
               disabled={busy === 'upload'}
               aria-describedby="import-file-hint"
             />
-            <p id="import-file-hint" className="text-xs text-muted-foreground">
+            <p id="import-file-hint" className="text-sm text-muted-foreground">
               {busy === 'upload' ? 'Reading file…' : 'Columns like semester, subject, marks, out of, SGPA and date are recognised automatically.'}
             </p>
           </div>
@@ -143,7 +143,7 @@ export default function Import() {
 
       {step >= 1 && job && (
         <Card
-          title={`Map columns · ${job.original_name}`}
+          title={`Match columns · ${job.original_name}`}
           subtitle={`${num(job.row_count)} rows found. Semester and record type are required; pick a default type if the file has no type column.`}
           action={
             <Button variant="ghost" size="sm" onClick={cancel}>
@@ -232,13 +232,13 @@ export default function Import() {
                   ))}
                 </TableBody>
               </Table>
-              {job.valid_count > preview.length && <p className="pt-2 text-xs text-muted-foreground">Showing the first {preview.length} of {num(job.valid_count)} rows.</p>}
+              {job.valid_count > preview.length && <p className="pt-2 text-sm text-muted-foreground">Showing the first {preview.length} of {num(job.valid_count)} rows.</p>}
             </div>
           )}
           {job.errors?.length > 0 && (
             <div className="mb-4">
               <AlertBox tone="watch" title={`${num(job.error_count)} rows need fixing before you can save`}>
-                Correct these rows in your file and upload it again, or adjust the column mapping.
+                Correct these rows in your file and upload it again, or adjust the column matching.
               </AlertBox>
               <div className="mt-3 max-h-72 overflow-auto rounded-md border">
                 <Table>
@@ -266,7 +266,7 @@ export default function Import() {
           )}
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="secondary" onClick={() => setJob((j) => ({ ...j, status: 'mapped' }))}>
-              Adjust mapping
+              Change column matching
             </Button>
             <Button onClick={confirm} loading={busy === 'confirm'} disabled={!job.valid_count || job.error_count > 0}>
               Save {num(job.valid_count)} records

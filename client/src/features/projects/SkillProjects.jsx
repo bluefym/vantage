@@ -19,8 +19,8 @@ export function SkillProjects({ group, onStatus, onDismiss, busyId }) {
         <h3 id={headingId} tabIndex={-1} className="rounded-sm text-sm font-medium">
           {skill.name}
         </h3>
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {skill.assessed ? `Now ${skill.current_level || 'beginner'}` : 'Not assessed yet'} · {skill.gap > 0 ? `${num(skill.gap)} points to target` : 'target met'}
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {skill.assessed ? `Now ${skill.current_level || 'beginner'}` : 'No quiz yet'} · {skill.gap > 0 ? `${num(skill.gap)} points to go` : 'target met'}
         </p>
       </div>
       {projects.length ? (

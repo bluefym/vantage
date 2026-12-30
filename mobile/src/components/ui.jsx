@@ -1,15 +1,14 @@
-// The basic pieces every screen uses. Colours come from the theme; weights are 400 and 500 only.
+// The basic pieces every screen uses. Colours, text sizes and corners come from the theme, which
+// follows the student's visual style; weights are 400 and 500 only.
 import { Children, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, ExternalLink as ExternalIcon, Eye, GitCompareArrows, Info } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 import { toast } from '@/lib/toast';
 
-const SIZES = { xs: 12, sm: 14, base: 16, lg: 18, title: 24, metric: 36 };
-
 export function Txt({ size = 'base', medium = false, muted = false, color, num = false, style, ...props }) {
-  const { colors } = useTheme();
-  const fontSize = SIZES[size];
+  const { colors, type } = useTheme();
+  const fontSize = type[size];
   return (
     <Text
       {...props}
@@ -43,15 +42,15 @@ export function PageIntro({ description, actions }) {
 }
 
 // ---- Buttons --------------------------------------------------------------------------------
-// primary: solid black or white. secondary: the solid glass fallback. ghost and link: text only.
+// primary: the style's one solid fill. secondary: solid with a border. ghost and link: text only.
 export function Button({ children, onPress, variant = 'primary', icon: Icon, loading = false, disabled = false, style, ...props }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const off = disabled || loading;
   const plain = { backgroundColor: 'transparent', borderColor: 'transparent' };
   const look =
     {
       primary: { backgroundColor: colors.primary, borderColor: colors.primary },
-      secondary: { backgroundColor: colors.glassSolid, borderColor: colors.border },
+      secondary: { backgroundColor: colors.card, borderColor: colors.border },
     }[variant] || plain;
   const text = variant === 'primary' ? colors.primaryForeground : variant === 'link' ? colors.mutedForeground : colors.foreground;
   return (
@@ -61,7 +60,7 @@ export function Button({ children, onPress, variant = 'primary', icon: Icon, loa
       {...props}
       disabled={off}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, look, { opacity: off ? 0.5 : pressed ? 0.8 : 1 }, style]}
+      style={({ pressed }) => [styles.button, look, { borderRadius: radius.control }, { opacity: off ? 0.5 : pressed ? 0.8 : 1 }, style]}
     >
       {loading ? <ActivityIndicator size="small" color={text} /> : Icon && <Icon size={16} color={text} />}
       <Txt size="sm" medium color={text} style={styles.center}>
@@ -73,9 +72,9 @@ export function Button({ children, onPress, variant = 'primary', icon: Icon, loa
 
 // Icon only. The label is what TalkBack reads.
 export function IconButton({ icon: Icon, label, onPress, style, ...props }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...props} style={({ pressed }) => [styles.iconButton, pressed && { backgroundColor: colors.accent }, style]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...props} style={({ pressed }) => [styles.iconButton, { borderRadius: radius.control }, pressed && { backgroundColor: colors.accent }, style]}>
       <Icon size={18} color={colors.foreground} />
     </Pressable>
   );
@@ -115,9 +114,9 @@ export function ExternalLink({ children, url, about, onOpen }) {
 
 // Solid card. A header action sits under the title, as it does on the web at phone width.
 export function Card({ title, subtitle, action, children, style, ...props }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   return (
-    <View {...props} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }, style]}>
+    <View {...props} style={[styles.card, { borderRadius: radius.card, backgroundColor: colors.card, borderColor: colors.border }, style]}>
       {(title || subtitle || action) && (
         <View style={styles.cardHeader}>
           {title && (
@@ -181,7 +180,7 @@ export function Stat({ label, value, hint, children }) {
         {value}
       </Txt>
       {hint && (
-        <Txt size="xs" muted num>
+        <Txt size="sm" muted num>
           {hint}
         </Txt>
       )}
@@ -194,9 +193,9 @@ export function Stat({ label, value, hint, children }) {
 
 // Title, body and at most one action.
 export function EmptyState({ title, children, action }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   return (
-    <View style={[styles.empty, { borderColor: colors.border }]}>
+    <View style={[styles.empty, { borderRadius: radius.box, borderColor: colors.border }]}>
       <Txt medium style={styles.center}>
         {title}
       </Txt>
@@ -230,7 +229,7 @@ export function QueryState({ query, label }) {
 // Holds the space of content that is loading. It stays still, so nothing animates while waiting.
 export function Skeleton({ height = 16, width = '100%', style }) {
   const { colors } = useTheme();
-  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ height, width, borderRadius: 6, backgroundColor: colors.accent }, style]} />;
+  return <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ height, width, borderRadius: 4, backgroundColor: colors.accent }, style]} />;
 }
 
 const ALERT = {
@@ -243,10 +242,10 @@ const ALERT = {
 
 // Alerts are solid; status colour appears only on the left border and the icon.
 export function AlertBox({ tone = 'neutral', title, children, action }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const { icon: Icon, color } = ALERT[tone] || ALERT.neutral;
   return (
-    <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.alert, { backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: tone === 'neutral' ? colors.border : colors[color] }]}>
+    <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.alert, { borderRadius: radius.box, backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: tone === 'neutral' ? colors.border : colors[color] }]}>
       <View style={styles.alertIcon}>
         <Icon size={16} color={colors[color]} />
       </View>
@@ -314,21 +313,21 @@ export function Meter({ value, max = 100, tone = 'neutral', label }) {
   const pct = Math.round(Math.max(0, Math.min(100, ((Number(value) || 0) / max) * 100)));
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: pct }} style={[styles.meter, { backgroundColor: colors.border }]}>
-      {pct > 0 && <View style={{ width: `${pct}%`, height: '100%', borderRadius: 3, backgroundColor: tone === 'neutral' ? colors.primary : colors[ALERT[tone].color] }} />}
+      {pct > 0 && <View style={{ width: `${pct}%`, height: '100%', borderRadius: 3, backgroundColor: tone === 'neutral' ? colors.foreground : colors[ALERT[tone].color] }} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 16 },
+  card: { borderWidth: 1, padding: 16, gap: 16 },
   cardHeader: { gap: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  button: { minHeight: 48, borderWidth: 1, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  button: { minHeight: 48, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   center: { textAlign: 'center', flexShrink: 1 },
   stat: { gap: 2, flexShrink: 1 },
-  empty: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 6, paddingHorizontal: 20, paddingVertical: 32, gap: 4, alignItems: 'center' },
+  empty: { borderWidth: 1, borderStyle: 'dashed', paddingHorizontal: 20, paddingVertical: 32, gap: 4, alignItems: 'center' },
   emptyAction: { marginTop: 12 },
-  alert: { borderWidth: 1, borderLeftWidth: 4, borderRadius: 8, padding: 12, flexDirection: 'row', gap: 10 },
+  alert: { borderWidth: 1, borderLeftWidth: 4, padding: 12, flexDirection: 'row', gap: 10 },
   alertIcon: { paddingTop: 3 },
   alertBody: { flex: 1, gap: 4 },
   loading: { padding: 32, alignItems: 'center', gap: 12 },
@@ -337,7 +336,7 @@ const styles = StyleSheet.create({
   stack: { gap: 4 },
   underline: { textDecorationLine: 'underline' },
   shrink: { flexShrink: 1 },
-  iconButton: { width: 48, height: 48, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  iconButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   textLink: { minHeight: 48, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   cell: { flexBasis: '40%', flexGrow: 1 },

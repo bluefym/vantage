@@ -24,7 +24,7 @@ export function MetricCard({ label, value, unit, status, statusLabel, trend, tre
           {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
         </p>
         {(t || hint) && (
-          <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+          <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
             {t && <t.icon className="size-3.5" aria-hidden="true" />}
             {t && <span>{trendLabel || t.label}</span>}
             {t && hint && <span aria-hidden="true">·</span>}

@@ -24,7 +24,7 @@ import { AddExtraSkill, LEVEL_OPTIONS } from './ExtraSkills';
 const shortDate = (d) => date(d, { day: 'numeric', month: 'short' });
 
 function SkillRow({ s, target, children }) {
-  const label = s.met ? 'Met' : s.assessed ? `Gap ${num(s.gap)}` : 'Not assessed';
+  const label = s.met ? 'Target met' : s.assessed ? `${num(s.gap)} points to go` : 'No quiz yet';
   const status = s.met ? 'on-track' : s.assessed ? 'watch' : 'neutral';
   return (
     <View style={styles.skill}>
@@ -34,10 +34,10 @@ function SkillRow({ s, target, children }) {
         </Txt>
         <StatusBadge status={status} label={label} />
       </View>
-      <Txt size="xs" muted num>
-        Target {humanise(target)} ({s.target_proficiency}) · {s.assessed ? `now ${humanise(s.current_level)} (${num(s.proficiency)})` : 'not assessed yet'}
+      <Txt size="sm" muted num>
+        Target {humanise(target)} ({s.target_proficiency}) · {s.assessed ? `now ${humanise(s.current_level)} (${num(s.proficiency)})` : 'no quiz yet'}
       </Txt>
-      <Meter value={s.proficiency} tone={s.met ? 'ok' : s.assessed ? 'watch' : 'neutral'} label={`${s.name} proficiency`} />
+      <Meter value={s.proficiency} tone={s.met ? 'ok' : s.assessed ? 'watch' : 'neutral'} label={`${s.name} level`} />
       <View style={styles.actions}>{children}</View>
     </View>
   );
@@ -51,14 +51,14 @@ function ScoreParts({ r, hasExtras }) {
       {READINESS_PARTS.map(([k, label, weight]) => (
         <View key={k} style={styles.part}>
           <View style={styles.between}>
-            <Txt size="xs" style={styles.flex}>
+            <Txt size="sm" style={styles.flex}>
               {label}
-              <Txt size="xs" muted>
+              <Txt size="sm" muted>
                 {' '}
-                · weight {weight}%
+                · counts for {weight}%
               </Txt>
             </Txt>
-            <Txt size="xs" muted num>
+            <Txt size="sm" muted num>
               {num(r.components?.[k])}%
             </Txt>
           </View>
@@ -67,15 +67,15 @@ function ScoreParts({ r, hasExtras }) {
       ))}
       {evidence?.points > 0 && (
         <View>
-          <Txt size="xs" muted num>
-            Project evidence adds {num(evidence.points, 1)} of up to {num(evidence.max_points)} points, from completed projects.
+          <Txt size="sm" muted num>
+            Completed projects add {num(evidence.points, 1)} of up to {num(evidence.max_points)} points.
           </Txt>
-          <TextLink onPress={() => router.navigate('/project-recommendations')}>Project recommendations</TextLink>
+          <TextLink onPress={() => router.navigate('/project-recommendations')}>Projects to build</TextLink>
         </View>
       )}
       {hasExtras && (
-        <Txt size="xs" muted num>
-          Extra skills add {num(r.extra_component, 1)} of up to 5 points.
+        <Txt size="sm" muted num>
+          Skills you added give {num(r.extra_component, 1)} of up to 5 points.
         </Txt>
       )}
       <TopFactors items={r.top_features} />
@@ -87,20 +87,20 @@ function HistoryCard({ history }) {
   const first = history[0];
   const last = history[history.length - 1];
   return (
-    <Card title="Readiness over time">
+    <Card title="Job readiness over time">
       {history.length > 1 ? (
         <TrendChart
           data={history}
           xKey="taken_at"
           labelFormat={shortDate}
-          series={[{ key: 'readiness_score', name: 'Readiness' }]}
+          series={[{ key: 'readiness_score', name: 'Job readiness' }]}
           domain={[0, 100]}
           reference={{ value: 70, label: 'On track' }}
-          ariaLabel="Readiness score over time"
-          summary={`Readiness moved from ${num(first.readiness_score)} to ${num(last.readiness_score)} between ${date(first.taken_at)} and ${date(last.taken_at)}.`}
+          ariaLabel="Job readiness over time"
+          summary={`Job readiness moved from ${num(first.readiness_score)} to ${num(last.readiness_score)} between ${date(first.taken_at)} and ${date(last.taken_at)}.`}
         />
       ) : (
-        <EmptyState title="Not enough history yet">Your readiness is recorded each day something changes. Check back after your next update.</EmptyState>
+        <EmptyState title="Not enough history yet">Your job readiness is saved each day something changes. Check back after your next update.</EmptyState>
       )}
     </Card>
   );
@@ -132,11 +132,11 @@ export function CareerScreen() {
   const removeExtra = useApiMutation((s) => api.del(`/career/extra-skills/${s.skill_id}`), outcome);
 
   const o = ov.data;
-  if (!o) return <Screen>{ov.error && !ov.loading ? <ErrorNote error={ov.error} onRetry={ov.reload} /> : <Loading label="Loading career readiness" />}</Screen>;
+  if (!o) return <Screen>{ov.error && !ov.loading ? <ErrorNote error={ov.error} onRetry={ov.reload} /> : <Loading label="Loading job skills" />}</Screen>;
   if (o.needs_role) {
     return (
       <Screen>
-        <PageIntro description="Choose a target role to see your readiness and skill gaps." />
+        <PageIntro description="Pick a job goal to see the skills it needs." />
         <RolePicker onDone={reloadMe} />
       </Screen>
     );
@@ -150,17 +150,16 @@ export function CareerScreen() {
     <>
       <Screen onRefresh={ov.reload} {...scrollProps}>
         <PageIntro
-          description={`Readiness for ${role.name}, based on assessed skills, projects, certifications and internships.`}
+          description={`Your job goal is ${role.name}. See the skills it needs and how far along you are.`}
           actions={
             <Button variant="secondary" onPress={() => setChangeRole(true)}>
-              Change career
+              Change job goal
             </Button>
           }
         />
-        <MetricCard label={`Readiness for ${role.name}`} value={num(r.score)} unit="of 100" status={toStatus(r.label)} statusLabel={statusOf(r.label).label} hint={`${met} of ${required.length} required skills met`}>
-          <Txt size="xs" muted>
-            Combines required skills covered, assessment average, projects, certifications and internships
-            {extras.length > 0 ? ', plus a smaller separate part for extra skills.' : '.'}
+        <MetricCard label="Job readiness" value={num(r.score)} unit="of 100" status={toStatus(r.label)} statusLabel={statusOf(r.label).label} hint={`${met} of ${required.length} needed skills at target`}>
+          <Txt size="sm" muted>
+            How ready you are for this job today. It comes from your skills, quizzes and experience.
           </Txt>
         </MetricCard>
         <ScoreParts r={r} hasExtras={extras.length > 0} />
@@ -169,8 +168,8 @@ export function CareerScreen() {
 
         <View style={styles.section} onLayout={placeOf('skills')}>
           <Card
-            title="Required skills"
-            subtitle={`Set by the ${role.name} role: current level, target level and gap. Largest gaps first.`}
+            title="Skills you need"
+            subtitle={`The skills your ${role.name} goal needs. The ones with the most room to grow come first.`}
             action={
               <>
                 <Button variant="secondary" onPress={() => router.navigate('/courses')}>
@@ -184,16 +183,16 @@ export function CareerScreen() {
           >
             <GapChart
               data={required}
-              ariaLabel="Target and current proficiency for each required skill"
-              summary={`${met} of ${required.length} required skills meet their target.${largest ? ` The largest gap is ${largest.name}, ${num(largest.gap)} points below target.` : ''}`}
+              ariaLabel="Target and current level for each skill you need"
+              summary={`${met} of ${required.length} skills you need meet their target.${largest ? ` ${largest.name} has the most room to grow, ${num(largest.gap)} points below its target.` : ''}`}
             />
             <Rows
               items={required}
               keyOf={(s) => s.skill_id}
               render={(s) => (
                 <SkillRow s={s} target={s.required_level}>
-                  <Button variant="secondary" accessibilityLabel={`${s.assessed ? 'Retake' : 'Assess'} ${s.name}`} onPress={() => router.navigate(`/assessments?skill=${s.skill_id}`)}>
-                    {s.assessed ? 'Retake' : 'Assess'}
+                  <Button variant="secondary" accessibilityLabel={`${s.assessed ? 'Retake' : 'Take'} the ${s.name} quiz`} onPress={() => router.navigate(`/assessments?skill=${s.skill_id}`)}>
+                    {s.assessed ? 'Retake quiz' : 'Take quiz'}
                   </Button>
                 </SkillRow>
               )}
@@ -203,8 +202,8 @@ export function CareerScreen() {
         </View>
 
         <Card
-          title="Extra skills"
-          subtitle="Beyond your role, from the catalogue. Counted separately as a smaller part of readiness."
+          title="Skills you added"
+          subtitle="Skills beyond your job goal. They add a smaller part to your job readiness."
           action={
             <Button variant="secondary" onPress={() => setAddExtra(true)}>
               Add skill
@@ -220,14 +219,14 @@ export function CareerScreen() {
                   <View style={styles.level}>
                     <Select accessibilityLabel={`Target level for ${s.name}`} value={s.target_level} onChange={(level) => level !== s.target_level && setLevel.mutate({ s, level })} options={LEVEL_OPTIONS} />
                   </View>
-                  <HoldConfirm accessibilityLabel={`Remove ${s.name}`} doneLabel="Removed" hint="Press and hold to remove this skill. Past assessment results stay in your history." onHold={() => removeExtra.mutate(s)}>
+                  <HoldConfirm accessibilityLabel={`Remove ${s.name}`} doneLabel="Removed" hint="Press and hold to remove this skill. Past quiz results stay in your history." onHold={() => removeExtra.mutate(s)}>
                     Remove
                   </HoldConfirm>
                 </SkillRow>
               )}
             />
           ) : (
-            <EmptyState title="No extra skills">Add skills you are building beyond your role. They form a smaller, separate part of readiness.</EmptyState>
+            <EmptyState title="No skills added yet">Add skills you are building beyond your job goal.</EmptyState>
           )}
         </Card>
 
@@ -236,14 +235,14 @@ export function CareerScreen() {
         </View>
       </Screen>
 
-      <Sheet open={changeRole} onClose={() => setChangeRole(false)} title="Change target career" description="Assessment scores carry over for shared skills. Your readiness history for each role is kept.">
+      <Sheet open={changeRole} onClose={() => setChangeRole(false)} title="Change job goal" description="Your quiz scores carry over for shared skills. Your history for each job goal is kept.">
         <RolePicker
           currentId={me?.student?.target_role?.id}
-          submitLabel="Switch career"
+          submitLabel="Switch job goal"
           onDone={async () => {
             await reloadMe();
             setChangeRole(false);
-            toast('Target career updated.', { tone: 'ok' });
+            toast('Job goal updated.', { tone: 'ok' });
           }}
         />
       </Sheet>

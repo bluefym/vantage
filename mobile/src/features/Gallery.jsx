@@ -72,14 +72,14 @@ export function Gallery() {
           </Card>
           <Sheet
             open={sheet}
-            title="Take it now or later?"
+            title="Start now, or do it later?"
             description="Your earlier attempts stay in your history."
             onClose={() => setSheet(false)}
             footer={
               <>
-                <Button onPress={() => setSheet(false)}>Take it now</Button>
+                <Button onPress={() => setSheet(false)}>Start now</Button>
                 <Button variant="secondary" onPress={() => toast('Added to your list')}>
-                  Take it later
+                  Do it later
                 </Button>
               </>
             }
@@ -97,7 +97,7 @@ export function Gallery() {
             <PricingBadge pricing="free" />
             <ProjectStatusBadge status="in_progress" />
           </View>
-          <MetricCard label="Career readiness" value="64" unit="of 100" status="watch" trend="up" hint="4 points since last week" />
+          <MetricCard label="Job skills" value="64" unit="of 100" status="watch" trend="up" hint="4 points since last week" />
           <Card title="Figures">
             <Grid>
               <Stat label="Attendance" value="76%" hint="Target 75%" />
@@ -115,8 +115,8 @@ export function Gallery() {
           <Card title="Long list">
             <Rows items={Array.from({ length: 12 }, (_, i) => `Row ${i + 1}`)} keyOf={(x) => x} step={5} render={(x) => <Button variant="link">{x}</Button>} />
           </Card>
-          <EmptyState title="Choose a career to begin" action={<Button>Choose a career</Button>}>
-            Your target career sets the skills you see here.
+          <EmptyState title="Pick a job goal to begin" action={<Button>Pick a job goal</Button>}>
+            Your job goal sets the skills you see here.
           </EmptyState>
         </>
       )}
@@ -131,8 +131,8 @@ export function Gallery() {
           <Card title="Internal marks">
             <HBarChart data={[{ s: 'Operating systems', p: 72.5 }, { s: 'Discrete mathematics', p: 46 }, { s: 'Networks', p: 57 }]} labelKey="s" valueKey="p" unit="%" toneOf={(d) => (d.p < 50 ? 'risk' : d.p < 60 ? 'watch' : null)} ariaLabel="Internal marks by subject" />
           </Card>
-          <Card title="Skill gaps" subtitle={`Measured ${date('2026-12-20')}`}>
-            <GapChart data={[{ name: 'Python', proficiency: 58, target_proficiency: 85 }, { name: 'Statistics', proficiency: 70, target_proficiency: 65 }, { name: 'Machine learning', proficiency: 0, target_proficiency: 65 }]} ariaLabel="Target and current proficiency" />
+          <Card title="Skills to build" subtitle={`Measured ${date('2026-12-20')}`}>
+            <GapChart data={[{ name: 'Python', proficiency: 58, target_proficiency: 85 }, { name: 'Statistics', proficiency: 70, target_proficiency: 65 }, { name: 'Machine learning', proficiency: 0, target_proficiency: 65 }]} ariaLabel="Target and current level" />
           </Card>
         </>
       )}

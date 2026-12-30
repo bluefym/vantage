@@ -72,9 +72,9 @@ export function CustomProjectForm({ project, skills, weightCap = 0.5, open, onSu
     >
       {note}
       <TextField control={form.control} name="custom_title" label="Title" maxLength={160} />
-      <TextField control={form.control} name="evidence_url" label="Evidence link" hint="Optional. Your repository or write-up." {...URL_INPUT} />
+      <TextField control={form.control} name="evidence_url" label="Project link" hint="Optional. Your repository or write-up." {...URL_INPUT} />
       <FormField control={form.control} name="skill_ids" as={SkillPicker} options={options} />
-      <FormField control={form.control} name="evidence_weight" as={Select} label="Evidence weight" hint={`How much of the project practised these skills, up to ${weightCap}.`} options={weights} />
+      <FormField control={form.control} name="evidence_weight" as={Select} label="How much it counts" hint={`How much of the project practised these skills, up to ${weightCap}.`} options={weights} />
       <FormField control={form.control} name="status" as={Select} label="Status" options={STATUS_OPTIONS} />
     </Sheet>
   );
@@ -88,7 +88,7 @@ export function EvidenceLinkForm({ item, open, onSubmit, onClose }) {
     <Sheet
       open={open}
       onClose={onClose}
-      title="Evidence link"
+      title="Project link"
       footer={
         <>
           <Button onPress={submit} loading={form.formState.isSubmitting} style={styles.flex}>

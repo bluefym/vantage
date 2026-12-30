@@ -139,7 +139,7 @@ function optionsFor(skill) {
 
 function requireTarget(skillId) {
   const skill = targetSkills().find((s) => s.skill_id === Number(skillId));
-  if (!skill) throw new MockError(403, 'This skill is not part of your target role or extra skills.');
+  if (!skill) throw new MockError(403, 'This skill is not part of your job goal or the skills you added.');
   return skill;
 }
 
@@ -153,7 +153,7 @@ function entryFor(id) {
 // ---- Projects: same order and rules as server/src/projects ------------------------------------
 
 const EVIDENCE = { factor: 0.3, cap: 0.5, perSkill: 0.6, full: 1.5, max: 5 };
-const OUTSIDE = 'This skill is not part of your target role or extra skills.';
+const OUTSIDE = 'This skill is not part of your job goal or the skills you added.';
 const projectSkills = (p) =>
   Object.entries(p.weights)
     .map(([id, w]) => ({ skill_id: Number(id), name: SKILLS[id].name, weight: w }))
@@ -193,7 +193,7 @@ function projectGroup(skill) {
 function mockProject(id) {
   const p = PROJECTS.find((x) => x.id === Number(id));
   if (!p) throw new MockError(404, 'That project was not found.');
-  if (!projectTargets().some((s) => p.weights[s.skill_id])) throw new MockError(403, 'This project does not practise a skill in your target role or extra skills.');
+  if (!projectTargets().some((s) => p.weights[s.skill_id])) throw new MockError(403, 'This project does not practise a skill in your job goal or the skills you added.');
   return p;
 }
 
@@ -226,9 +226,9 @@ function readiness() {
 
 function alerts() {
   return [
-    { id: 1, type: 'divergence', side: 'both', status_tone: 'divergence', title: 'Academic health and career readiness are moving apart', message: 'Your assessment scores rose this month while attendance fell 6.5 points. Keeping both moving together protects your placement profile.', created_at: new Date().toISOString() },
-    { id: 2, type: 'early_warning', side: 'academic', status_tone: 'watch', title: 'Attendance is trending down', message: 'Attendance dropped from 78% to 71.5% across the last two semesters, below your 75% target.', created_at: new Date().toISOString() },
-    { id: 3, type: 'lowest_subject', side: 'academic', status_tone: 'risk', title: 'Computer Networks needs attention', message: 'Internal marks are at 52%, the lowest this semester.', created_at: new Date().toISOString() },
+    { id: 1, type: 'divergence', side: 'both', status_tone: 'divergence', title: 'Your study and skills are moving at different speeds', message: 'Study score: 58. Job readiness: 72. That is a 14-point difference.', created_at: new Date().toISOString() },
+    { id: 2, type: 'early_warning', side: 'academic', status_tone: 'watch', title: 'Your recent results are moving down', message: 'Attendance this semester: 71.5%. That is 6.5 points lower than last semester.', created_at: new Date().toISOString() },
+    { id: 3, type: 'lowest_subject', side: 'academic', status_tone: 'risk', title: 'Computer Networks needs attention', message: 'Internal marks: 52%. This is your lowest subject this semester.', created_at: new Date().toISOString() },
   ];
 }
 
@@ -236,7 +236,7 @@ function me() {
   const r = role();
   return {
     user: store.user,
-    student: { id: 1, target_role: r ? { id: r.id, name: r.name } : null, needs_career: !r, theme: store.prefs.theme, attendance_target: store.prefs.attendance_target, lyra_response_length: store.prefs.lyra_response_length, lyra_cards_expanded: store.prefs.lyra_cards_expanded },
+    student: { id: 1, target_role: r ? { id: r.id, name: r.name } : null, needs_career: !r, theme: store.prefs.theme, design_style: store.prefs.design_style, attendance_target: store.prefs.attendance_target, lyra_response_length: store.prefs.lyra_response_length, lyra_cards_expanded: store.prefs.lyra_cards_expanded },
     counts: { academic_records: store.records.length, completed_assessments: store.attempts.filter((a) => a.status === 'completed').length, projects: store.projects.length },
   };
 }
@@ -567,9 +567,9 @@ export async function mockRequest(method, fullPath, body = {}) {
     const req = requiredSkills();
     return {
       milestones: [
-        { id: 1, title: 'Choose a target career', kind: 'setup', status: role() ? 'done' : 'open', completed_at: role() ? new Date().toISOString() : null, target_value: null, current_value: null },
-        { id: 2, title: 'Assess every required skill', kind: 'assessments', status: 'open', target_value: req.length || 5, current_value: req.filter((s) => s.assessed).length },
-        { id: 3, title: 'Reach 70 readiness', kind: 'readiness', status: 'open', target_value: 70, current_value: r?.score ?? 0 },
+        { id: 1, title: 'Pick a job goal', kind: 'setup', status: role() ? 'done' : 'open', completed_at: role() ? new Date().toISOString() : null, target_value: null, current_value: null },
+        { id: 2, title: 'Take a quiz for every skill you need', kind: 'skill_gap', status: 'open', target_value: req.length || 5, current_value: req.filter((s) => s.assessed).length },
+        { id: 3, title: 'Reach a job readiness of 70', kind: 'career_evidence', status: 'open', target_value: 70, current_value: r?.score ?? 0 },
         { id: 4, title: 'Add your first project', kind: 'evidence', status: 'done', completed_at: new Date(Date.now() - 90 * 86400000).toISOString(), target_value: 1, current_value: 1 },
       ],
       pending_assessments: store.pending.map((x) => ({ ...x, name: SKILLS[x.skill_id].name, last_score: store.scores[x.skill_id]?.score ?? null, last_finished_at: store.scores[x.skill_id]?.at ?? null })),
@@ -601,7 +601,7 @@ export async function mockRequest(method, fullPath, body = {}) {
   if ((p = is('GET', '/assessments/attempts/:id'))) {
     const id = Number(p.id);
     const a = store.attempts.find((x) => x.id === id);
-    if (!a) throw new MockError(404, 'That assessment was not found.');
+    if (!a) throw new MockError(404, 'That quiz was not found.');
     if (!sessions[id]) {
       sessions[id] = { answers: QUESTIONS.slice(0, a.question_count || 3).map((q, i) => ({ q, response: q.type === 'mcq' ? (i % 2 ? q.answer : 1) : 'A function that remembers its scope.', correct: i % 2 === 1, score_fraction: i % 2 ? 1 : 0 })), estimates: [50, 55, 60] };
     }
@@ -662,7 +662,7 @@ export async function mockRequest(method, fullPath, body = {}) {
   }
 
   // Settings
-  if (is('GET', '/settings')) return { account: { name: store.user.name, username: store.user.username, email: store.user.email }, theme: store.prefs.theme, attendance_target: store.prefs.attendance_target, lyra: { response_length: store.prefs.lyra_response_length, cards_expanded: store.prefs.lyra_cards_expanded }, recommendations_paid_first: store.prefs.recommendations_paid_first, target_role_id: store.roleId };
+  if (is('GET', '/settings')) return { account: { name: store.user.name, username: store.user.username, email: store.user.email }, theme: store.prefs.theme, design_style: store.prefs.design_style, attendance_target: store.prefs.attendance_target, lyra: { response_length: store.prefs.lyra_response_length, cards_expanded: store.prefs.lyra_cards_expanded }, recommendations_paid_first: store.prefs.recommendations_paid_first, target_role_id: store.roleId };
   if (is('PATCH', '/settings/account')) {
     if (body.username === 'admin') throw new MockError(409, 'That username is taken.', { fields: { username: 'That username is taken.' } });
     Object.assign(store.user, body);
@@ -672,7 +672,7 @@ export async function mockRequest(method, fullPath, body = {}) {
     Object.assign(store.prefs, body);
     return { ok: true };
   }
-  if (is('GET', '/settings/export/datasets')) return { datasets: ['academic_records', 'assessments', 'projects', 'certifications', 'learning', 'project_evidence', 'internships', 'lyra_chat'] };
+  if (is('GET', '/settings/export/datasets')) return { datasets: ['academic', 'assessments', 'projects', 'certifications', 'learning', 'project_evidence', 'internships', 'lyra_chat'] };
   if (is('GET', '/settings/export')) throw new MockError(404, 'Exports are available when connected to the API.');
   if (is('POST', '/settings/delete-account')) {
     store = { ...createStore(), signedIn: false };

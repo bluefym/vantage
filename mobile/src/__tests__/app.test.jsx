@@ -41,7 +41,7 @@ const open = async () => renderRouter('./src/app', { initialUrl: '/' });
 
 test('sign in, choose a career, reach the dashboard, sign out', async () => {
   await open();
-  await screen.findByText('Track your academic health and career readiness in one place.');
+  await screen.findByText('See your grades, attendance and job skills in one place.');
 
   await fireEvent.changeText(screen.getByLabelText('Username or email'), 'asha');
   await fireEvent.changeText(screen.getByLabelText('Password'), 'wrong one');
@@ -50,11 +50,11 @@ test('sign in, choose a career, reach the dashboard, sign out', async () => {
 
   await fireEvent.changeText(screen.getByLabelText('Password'), 'right one');
   await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
-  await screen.findByText('Choose your target career');
+  await screen.findByText('Pick your job goal');
   expect(SecureStore.__store.get('vantage_refresh_token')).toBe('r');
 
-  // Academic Health is open before a career is chosen; the dashboard leads back here.
-  await fireEvent.press(screen.getByRole('button', { name: 'Open Academic Health' }));
+  // Grades and attendance is open before a career is chosen; the dashboard leads back here.
+  await fireEvent.press(screen.getByRole('button', { name: 'Open Grades and attendance' }));
   await waitFor(() => expect(screen).toHavePathname('/academic'));
   await fireEvent.press(screen.getByText('Dashboard'));
   await waitFor(() => expect(screen).toHavePathname('/onboarding/career'));

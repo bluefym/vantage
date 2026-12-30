@@ -22,15 +22,15 @@ const TABS = [
 const FIRST = 2;
 const MORE = 5;
 const sectionId = (skillId) => `skill-${skillId}`;
-const INTRO = 'Hands-on projects to practise your skills and build evidence for your profile.';
+const INTRO = 'Hands-on projects to practise your skills.';
 
 // The skills with the largest gaps. Each gap is stated in words, never by colour alone.
 function FocusSkills({ focus, onSee }) {
   const skills = focus.data?.skills;
   return (
-    <Card title="Focus skills" subtitle="The skills with the most room to grow for your target role and extra skills.">
+    <Card title="Skills to build" subtitle="The skills with the most room to grow.">
       {!skills ? (
-        <QueryState query={focus} label="Loading focus skills" />
+        <QueryState query={focus} label="Loading skills to build" />
       ) : skills.length ? (
         <Rows
           items={skills}
@@ -40,14 +40,14 @@ function FocusSkills({ focus, onSee }) {
               <Txt size="sm" medium>
                 {s.name}
               </Txt>
-              <Txt size="xs" muted num>
-                Current level: {s.assessed ? `${humanise(s.current_level || 'beginner')} (${num(s.proficiency)})` : 'Not assessed yet'}
+              <Txt size="sm" muted num>
+                Current level: {s.assessed ? `${humanise(s.current_level || 'beginner')} (${num(s.proficiency)})` : 'No quiz yet'}
               </Txt>
-              <Txt size="xs" muted num>
+              <Txt size="sm" muted num>
                 Target level: {humanise(s.target_level)} ({num(s.target_proficiency)})
               </Txt>
-              <Txt size="xs" num>
-                {num(s.gap)} points to target
+              <Txt size="sm" num>
+                {num(s.gap)} points to go
               </Txt>
               <Button variant="secondary" accessibilityLabel={`See projects for ${s.name}`} onPress={() => onSee(s)} style={styles.start}>
                 See projects
@@ -56,7 +56,7 @@ function FocusSkills({ focus, onSee }) {
           )}
         />
       ) : (
-        <EmptyState title="No gaps to close right now.">Projects here are still available if you want to practise.</EmptyState>
+        <EmptyState title="No skills to build right now.">Projects here are still available if you want to practise.</EmptyState>
       )}
     </Card>
   );
@@ -72,8 +72,8 @@ function SkillProjects({ group, actions, headingRef, onLayout }) {
         <Txt ref={headingRef} medium accessibilityRole="header">
           {skill.name}
         </Txt>
-        <Txt size="xs" muted num>
-          {skill.assessed ? `Now ${skill.current_level || 'beginner'}` : 'Not assessed yet'} · {skill.gap > 0 ? `${num(skill.gap)} points to target` : 'target met'}
+        <Txt size="sm" muted num>
+          {skill.assessed ? `Now ${skill.current_level || 'beginner'}` : 'No quiz yet'} · {skill.gap > 0 ? `${num(skill.gap)} points to go` : 'target met'}
         </Txt>
       </View>
       {projects.length ? (
@@ -88,7 +88,7 @@ function SkillProjects({ group, actions, headingRef, onLayout }) {
       )}
       {tracked.length > 0 && (
         <Card>
-          <Txt size="xs" medium muted accessibilityRole="header">
+          <Txt size="sm" medium muted accessibilityRole="header">
             In progress and completed
           </Txt>
           <Rows
@@ -140,7 +140,7 @@ function Projects() {
   return (
     <Screen onRefresh={refresh} {...scrollProps}>
       <PageIntro description={INTRO} />
-      <Tabs label="Project recommendations" value={tab} onChange={setTab} tabs={TABS} />
+      <Tabs label="Projects to build" value={tab} onChange={setTab} tabs={TABS} />
       {tab === 'mine' ? (
         <MyProjects skills={(skills || []).map((g) => g.skill)} actions={actions} onBrowse={() => setTab('recommended')} />
       ) : (
@@ -151,7 +151,7 @@ function Projects() {
               Recommended projects
             </Txt>
             <Txt size="sm" muted>
-              For each skill in your target role and extra skills, largest gap first. Start one whenever it suits you.
+              For each skill in your job goal and the skills you added. The ones with the most room to grow come first.
             </Txt>
           </View>
           {!skills ? (
@@ -165,7 +165,7 @@ function Projects() {
               {skills.map((g) => (
                 <SkillProjects key={g.skill.skill_id} group={g} actions={actions} headingRef={(el) => (headings.current[g.skill.skill_id] = el)} onLayout={placeOf(sectionId(g.skill.skill_id))} />
               ))}
-              <Txt size="xs" muted>
+              <Txt size="sm" muted>
                 Projects are reviewed by the Vantage team. Hours are estimates, and each brief belongs to the source named beside its link.
               </Txt>
             </>
@@ -183,8 +183,8 @@ export function ProjectsScreen() {
   return (
     <Screen>
       <PageIntro description={INTRO} />
-      <EmptyState title="Choose a career to begin" action={<Button onPress={() => router.navigate('/onboarding/career')}>Choose a career</Button>}>
-        Projects are matched to the skills your target role needs.
+      <EmptyState title="Pick a job goal to begin" action={<Button onPress={() => router.navigate('/onboarding/career')}>Pick a job goal</Button>}>
+        Projects are matched to the skills your job goal needs.
       </EmptyState>
     </Screen>
   );

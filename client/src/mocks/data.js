@@ -46,7 +46,7 @@ export function createStore() {
     roleId: null,
     roleHistory: [],
     user: { id: 1, name: 'Maya Kapoor', username: 'maya.k', email: 'maya@example.com', created_at: daysAgo(120), last_login_at: daysAgo(0) },
-    prefs: { theme: 'light', attendance_target: 75, lyra_response_length: 'short', lyra_cards_expanded: true, recommendations_paid_first: false },
+    prefs: { theme: 'light', design_style: 'z', attendance_target: 75, lyra_response_length: 'short', lyra_cards_expanded: true, recommendations_paid_first: false },
     nextId: 1000,
     records: [
       { id: 1, record_type: 'attendance', semester: 3, subject: null, title: null, value: 82, max_value: 100, recorded_on: daysAgo(200), created_at: daysAgo(200) },
@@ -84,15 +84,15 @@ export function createStore() {
     ],
     actions: [
       { id: 1, title: 'Lift Computer Networks internal marks', detail: 'At 52%, it is your lowest subject this semester. A short revision plan before Internal 2 helps most.', link_path: '/academic#internal-marks', status: 'open' },
-      { id: 2, title: 'Retake JavaScript', detail: 'Your last score was 62; the target for your role is 85.', link_path: '/assessments?skill=1', status: 'open' },
-      { id: 3, title: 'Add a certification', detail: 'Certifications make up 10% of readiness and you have none yet.', link_path: '/career#certifications', status: 'open' },
-      { id: 4, title: 'Add lab results', detail: 'Lab performance has no data yet.', link_path: '/academic?form=lab', status: 'done' },
+      { id: 2, title: 'Retake JavaScript', detail: 'You scored 62% last time. The target for your job goal is 85.', link_path: '/assessments?skill=1', status: 'open' },
+      { id: 3, title: 'Add a certification', detail: 'Certifications count for 10% of your job readiness. You have none yet.', link_path: '/career#certifications', status: 'open' },
+      { id: 4, title: 'Add lab results', detail: 'Lab work has no data yet.', link_path: '/academic?form=lab', status: 'done' },
     ],
     chat: {
       // Third warning reached: chat locked for 30 days. Cards and summaries keep working.
       lock: { locked: true, restore_at: new Date(now + 30 * 86400000).toISOString() },
       warning_level: 3,
-      starters: ['How is my attendance trending?', 'What should I focus on this week?', 'Which skill gap matters most?'],
+      starters: ['How is my attendance trending?', 'What should I focus on this week?', 'Which skill should I build first?'],
       messages: [
         { id: 1, role: 'student', content: 'How am I doing on attendance?', created_at: daysAgo(3) },
         { id: 2, role: 'lyra', content: 'You kept attendance above 78% for two semesters, which is a solid base. This semester sits at 71.5%, 3.5 points under your 75% target. Attending the next 8 classes in a row would bring it back above target.', created_at: daysAgo(3), generated_offline: false },
@@ -100,7 +100,7 @@ export function createStore() {
     },
     summaries: [
       { id: 1, week_start: weekStart(0), section: 'attendance', summary_text: 'Attendance held at 71.5%. Eight classes in a row would lift it above your 75% target.', generated_offline: false },
-      { id: 2, week_start: weekStart(0), section: 'assessments', summary_text: 'You took a TypeScript assessment and scored 48, a first result to build from.', generated_offline: false },
+      { id: 2, week_start: weekStart(0), section: 'assessments', summary_text: 'You took a TypeScript quiz and scored 48, a first result to build from.', generated_offline: false },
       { id: 3, week_start: weekStart(0), section: 'internal_marks', summary_text: 'Database Systems leads at 84%. Computer Networks at 52% is the next step.', generated_offline: true },
       { id: 4, week_start: weekStart(2), section: 'semester_results', summary_text: 'Semester 4 SGPA of 7.6 keeps your CGPA at 7.9.', generated_offline: false },
     ],
@@ -114,11 +114,11 @@ export function suggestionFor(section, store) {
     attendance: { text: 'You attended 82% and 78% in your last two semesters, so the habit is there. This semester is at 71.5%, 3.5 points under your 75% target. Attending every class for the next two weeks brings it back above target.', next_step: { label: 'Add this week’s attendance', path: '/academic?form=attendance' }, generated_offline: true, data_missing: false, status: 'fresh' },
     internal_marks: { text: 'Database Systems leads at 84% and Operating Systems sits at 72%. Computer Networks at 52% is the subject to focus on next: two practice papers before Internal 2 would make the biggest difference.', next_step: { label: 'See internal marks', path: '/academic#internal-marks' }, generated_offline: false, data_missing: false, status: 'fresh' },
     assignments: { text: 'You submitted 2 of 3 assignments this semester, both with strong marks. The Operating Systems scheduler assignment is the one still open.', next_step: { label: 'Update an assignment', path: '/academic?form=assignment' }, generated_offline: false, data_missing: false, status: 'regenerating' },
-    lab_performance: { text: 'Lab performance has no results yet. Add your lab marks so Lyra can compare them with your theory subjects.', next_step: { label: 'Add lab results', path: '/academic?form=lab' }, generated_offline: false, data_missing: true, status: 'fresh' },
+    lab_performance: { text: 'Lab work has no results yet. Add your lab marks so Lyra can compare them with your theory subjects.', next_step: { label: 'Add lab results', path: '/academic?form=lab' }, generated_offline: false, data_missing: true, status: 'fresh' },
     semester_results: { text: 'Your CGPA has held near 8 across four semesters. Semester 4 SGPA was 7.6, so keeping internal marks above 70% this term protects that record.', next_step: { label: 'Add a semester result', path: '/academic?form=semester_result' }, generated_offline: false, data_missing: false, status: 'fresh' },
-    skill_gap: { text: 'SQL at 71 already meets its target of 65. JavaScript at 62 is 23 points from the advanced target of 85, the largest gap. You can find free and paid options for JavaScript on the Courses page. You can find hands-on projects for JavaScript on the Project recommendations page.', next_step: { label: 'Retake JavaScript', path: '/assessments?skill=1' }, generated_offline: false, data_missing: false, status: 'fresh' },
-    assessments: { text: 'You have assessed 3 skills so far. React and Node.js are not assessed yet; one short session each would complete your picture.', next_step: { label: 'Open assessments', path: '/assessments' }, generated_offline: true, data_missing: false, status: 'fresh' },
-    career_readiness: { text: store.roleId ? 'One project and two assessed role skills are already counting toward your readiness. A certification and the React assessment are the two quickest ways up.' : 'Choose a target career to see your readiness.', next_step: store.roleId ? { label: 'Add a certification', path: '/career#certifications' } : { label: 'Choose a career', path: '/onboarding/career' }, generated_offline: false, data_missing: !store.roleId, status: 'fresh' },
+    skill_gap: { text: 'SQL at 71 already meets its target of 65. JavaScript at 62 has the most room to grow, 23 points below its target of 85. You can find free and paid options for JavaScript on the Courses page. You can find hands-on projects for JavaScript on the Projects to build page.', next_step: { label: 'Retake JavaScript', path: '/assessments?skill=1' }, generated_offline: false, data_missing: false, status: 'fresh' },
+    assessments: { text: 'You have taken quizzes for 3 skills so far. React and Node.js are next. One short quiz each would complete your picture.', next_step: { label: 'Open skill quizzes', path: '/assessments' }, generated_offline: true, data_missing: false, status: 'fresh' },
+    career_readiness: { text: store.roleId ? 'One project and two skill quizzes already count toward your job readiness. A certification and the React quiz are the quickest ways up.' : 'Pick a job goal to see the skills it needs.', next_step: store.roleId ? { label: 'Add a certification', path: '/career#certifications' } : { label: 'Pick a job goal', path: '/onboarding/career' }, generated_offline: false, data_missing: !store.roleId, status: 'fresh' },
   };
   const c = cards[section] || cards.attendance;
   return { section, cited_numbers: [], generated_at: at, ...c };

@@ -2,7 +2,6 @@ import { GlassBackdrop } from '@/components/app/GlassBackdrop';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Settings, Upload, User } from 'lucide-react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -16,15 +15,13 @@ const initials = (name = '') =>
     .map((p) => p[0]?.toUpperCase())
     .join('') || '?';
 
-// Glass header: sidebar toggle, page title, theme toggle and account menu.
+// Solid header: navigation button on phones, page title, theme toggle and account menu.
 export function Header({ title }) {
   const { me, signOut } = useAuth();
   const navigate = useNavigate();
   return (
-    <header className="glass-host sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[var(--glass-border)] px-2 sm:px-4">
-      <GlassBackdrop />
-      <SidebarTrigger aria-label="Toggle navigation" />
-      <Separator orientation="vertical" className="mx-1 max-sm:hidden data-[orientation=vertical]:h-4" />
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-2 sm:px-4">
+      <SidebarTrigger aria-label="Open navigation" className="md:hidden" />
       <p className="min-w-0 truncate text-sm font-medium">{title}</p>
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />

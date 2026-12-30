@@ -11,7 +11,7 @@ const RESET_MS = 1500;
 // Press and hold in place of a confirmation pop-up. A quick tap explains what to do instead of
 // acting. Without children it is an icon button and needs an accessibilityLabel. TalkBack users get a Confirm entry in the actions menu, since holding is awkward there.
 export function HoldConfirm({ children, doneLabel = 'Done', onHold, tone = 'danger', icon: Icon, disabled = false, busy = false, holdTime = 1500, hint = 'Press and hold to confirm.', style, accessibilityLabel }) {
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const [done, setDone] = useState(false);
   const progress = useRef(new Animated.Value(0)).current;
   const started = useRef(null);
@@ -67,9 +67,9 @@ export function HoldConfirm({ children, doneLabel = 'Done', onHold, tone = 'dang
     };
   }, [cancel]);
 
-  // Black and white, filling with grey. The text keeps AA contrast on both the base and the fill.
+  // Black and white in every style, filling with grey. The text keeps AA contrast on both the base and the fill.
   const danger = tone === 'danger';
-  const text = danger ? colors.primaryForeground : colors.foreground;
+  const text = danger ? colors.background : colors.foreground;
   return (
     <Pressable
       accessibilityRole="button"
@@ -88,7 +88,7 @@ export function HoldConfirm({ children, doneLabel = 'Done', onHold, tone = 'dang
       onPressIn={begin}
       onPressOut={cancel}
       onPress={tapped}
-      style={[styles.button, { backgroundColor: danger ? colors.primary : colors.secondary, borderColor: danger ? colors.primary : colors.border, opacity: off ? 0.5 : 1 }, style]}
+      style={[styles.button, { borderRadius: radius.control, backgroundColor: danger ? colors.foreground : colors.secondary, borderColor: danger ? colors.foreground : colors.border, opacity: off ? 0.5 : 1 }, style]}
     >
       <Animated.View style={[StyleSheet.absoluteFill, styles.fill, { backgroundColor: danger ? colors.mutedForeground : colors.chart3, transform: [{ scaleX: progress }] }]} />
       {done && !children ? <Check size={16} color={text} /> : Icon && !done && <Icon size={16} color={text} />}
@@ -102,7 +102,7 @@ export function HoldConfirm({ children, doneLabel = 'Done', onHold, tone = 'dang
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 48, minWidth: 48, borderWidth: 1, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, overflow: 'hidden' },
+  button: { minHeight: 48, minWidth: 48, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, overflow: 'hidden' },
   fill: { transformOrigin: 'left' },
   text: { textAlign: 'center', flexShrink: 1 },
 });

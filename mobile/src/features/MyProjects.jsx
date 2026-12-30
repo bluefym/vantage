@@ -10,7 +10,7 @@ import { BriefLink, SkillTags } from './ProjectCard';
 import { CustomProjectForm, EvidenceLinkForm, STATUS_OPTIONS } from './ProjectForms';
 
 function ProjectRow({ item, onStatus, onEdit, onRemove, busy }) {
-  const edit = item.custom ? 'Edit' : item.evidence_url ? 'Edit evidence link' : 'Add evidence link';
+  const edit = item.custom ? 'Edit' : item.evidence_url ? 'Edit project link' : 'Add project link';
   return (
     <View style={styles.item}>
       <View style={styles.top}>
@@ -18,8 +18,8 @@ function ProjectRow({ item, onStatus, onEdit, onRemove, busy }) {
           <Txt size="sm" medium>
             {item.title}
           </Txt>
-          <Txt size="xs" muted>
-            {item.custom ? 'Your own project' : 'From the catalogue'}
+          <Txt size="sm" muted>
+            {item.custom ? 'Your own project' : 'Recommended project'}
             {item.completed_at ? ` · completed ${date(item.completed_at)}` : ''}
           </Txt>
         </View>
@@ -30,17 +30,17 @@ function ProjectRow({ item, onStatus, onEdit, onRemove, busy }) {
         (item.is_active ? (
           <BriefLink project={item} />
         ) : (
-          <Txt size="xs" muted>
+          <Txt size="sm" muted>
             {item.source} · no longer listed
           </Txt>
         ))}
       {item.evidence_url && (
         <View>
-          <Txt size="xs" muted numberOfLines={1}>
+          <Txt size="sm" muted numberOfLines={1}>
             {item.evidence_url}
           </Txt>
           <ExternalLink url={item.evidence_url} about={item.title}>
-            Your evidence
+            Your project link
           </ExternalLink>
         </View>
       )}
@@ -49,7 +49,7 @@ function ProjectRow({ item, onStatus, onEdit, onRemove, busy }) {
         <Button variant="secondary" accessibilityLabel={`${edit} for ${item.title}`} onPress={() => onEdit(item)}>
           {edit}
         </Button>
-        <HoldConfirm doneLabel="Deleted" busy={busy} accessibilityLabel={`Delete ${item.title}`} hint="Press and hold to delete this project. Its evidence is removed and nothing else changes." onHold={() => onRemove(item)}>
+        <HoldConfirm doneLabel="Deleted" busy={busy} accessibilityLabel={`Delete ${item.title}`} hint="Press and hold to delete this project. It will no longer count toward your job readiness." onHold={() => onRemove(item)}>
           Delete
         </HoldConfirm>
       </View>
@@ -68,7 +68,7 @@ export function MyProjects({ skills, actions, onBrowse }) {
   return (
     <Card
       title="My projects"
-      subtitle="Projects you plan, work on or have completed. Completed ones add evidence to your readiness, less than an assessment does."
+      subtitle="Projects you plan, work on or have completed. Completed ones count toward your job readiness, less than a quiz does."
       action={
         <Button variant="secondary" onPress={() => openForm(null)} disabled={!skills.length || !items}>
           Add custom project

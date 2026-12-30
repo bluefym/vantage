@@ -6,7 +6,7 @@ import { api } from '@/lib/api/client';
 import { useApi, useApiMutation, RECORD_SECTIONS } from '@/lib/api/queries';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useRouter, useSearch } from '@/routes/hooks';
-import { RECORD_TYPES, date, num, pct, statusOf } from '@/lib/format';
+import { RECORD_TYPES, date, num, pct, statusLine, statusOf } from '@/lib/format';
 import { describeRecord, fromRecord, newRecord, recordName, recordPayload, recordTitle } from '@shared/records';
 import { recordSchema } from '@/lib/validation/schemas';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -160,7 +160,7 @@ function RecordsList({ records, onEdit, onDelete, showType }) {
             <div className="min-w-0 flex-1 text-sm">
               <p className="font-medium break-words">{title || type}</p>
               <p className="tabular-nums">{describeRecord(r)}</p>
-              <p className="text-xs text-muted-foreground tabular-nums">
+              <p className="text-sm text-muted-foreground tabular-nums">
                 {showType && title ? `${type} · ` : ''}Sem {r.semester} · {date(r.recorded_on || r.created_at)}
               </p>
             </div>
@@ -199,7 +199,7 @@ function RecordsTable({ records, onEdit, onDelete, showType = true, empty, compa
             <TableRow key={r.id}>
               {showType && <TableCell>{RECORD_TYPES[r.record_type]}</TableCell>}
               <TableCell className="tabular-nums">{r.semester}</TableCell>
-              <TableCell className="max-w-40 truncate sm:max-w-56" title={title || undefined}>{title || '–'}</TableCell>
+              <TableCell className="min-w-32 max-w-56 whitespace-normal break-words">{title || '–'}</TableCell>
               <TableCell className="tabular-nums">{describeRecord(r)}</TableCell>
               <TableCell className="text-muted-foreground tabular-nums">{date(r.recorded_on || r.created_at)}</TableCell>
               <TableCell className="text-right whitespace-nowrap">
@@ -277,7 +277,7 @@ export default function AcademicPage() {
   return (
     <>
       <PageHeader
-        title="Academic Health"
+        title="Grades and attendance"
         description={o.latest_semester ? `Semester ${o.latest_semester} is your latest semester on record.` : 'Add your records to see attendance, marks and results over time.'}
         actions={
           <>
@@ -290,18 +290,19 @@ export default function AcademicPage() {
       />
 
       <Card title="Overall status" action={<Badge status={o.risk?.label} />} className="mb-6">
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
+        {o.risk && <p className="mb-4 text-sm">{statusLine(o.risk.label, o.risk.top_features)}</p>}
+        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
           <Stat label="Attendance" value={pct(f.attendance_pct, 1)} hint={`Target ${pct(target)}`} />
-          <Stat label="Internal marks" value={pct(f.avg_internal_pct, 1)} />
+          <Stat label="Internal marks" value={pct(f.avg_internal_pct, 1)} hint="Average so far" />
           <Stat label="Assignments" value={pct(f.assignment_completion_pct)} hint="Submitted" />
-          <Stat label="Lab" value={pct(f.lab_avg_pct, 1)} />
-          <Stat label="CGPA" value={num(f.cgpa, 2)} />
-          <Stat label="Engagement" value={pct(f.engagement, 0)} />
+          <Stat label="Lab work" value={pct(f.lab_avg_pct, 1)} hint="Average so far" />
+          <Stat label="CGPA" value={num(f.cgpa, 2)} hint="All semesters, out of 10" />
+          <Stat label="Engagement" value={pct(f.engagement, 0)} hint="Classes, clubs and events" />
         </div>
         {o.risk && (
           <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
             <TopFactors items={o.risk.top_features} limit={4} />
-            <p className="text-xs text-muted-foreground">Trend: {statusOf(o.risk.trend_label).label}</p>
+            <p className="text-sm text-muted-foreground">Trend: {statusOf(o.risk.trend_label).label}</p>
           </div>
         )}
       </Card>
@@ -373,7 +374,7 @@ export default function AcademicPage() {
 
         <SectionCard
           id="lab-performance"
-          title="Lab performance"
+          title="Lab work"
           action={addButton('lab')}
           metric={<Stat label="Lab average" value={pct(f.lab_avg_pct, 1)} />}
           lyra={<LyraCard section="lab_performance" />}
@@ -414,7 +415,7 @@ export default function AcademicPage() {
         <SectionCard
           id="engagement"
           title="Engagement"
-          description="Participation in classes, clubs and events. Counts toward your overall status."
+          description="Classes, clubs and events you take part in. It counts toward your overall status."
           action={addButton('engagement')}
           metric={<Stat label="Engagement" value={pct(f.engagement, 0)} />}
         >

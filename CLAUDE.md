@@ -13,7 +13,7 @@ The synthetic-data disclosure belongs in the README and dataset card only, never
 Stack (fixed)
 Frontend: React + Vite (JavaScript), Tailwind CSS, shadcn/ui (Radix primitives, generated into client/src/components/ui by the CLI and never hand-edited, except the glass variant added to button.jsx), Recharts, React Router, TanStack Query, react-hook-form with zod, lucide-react, date-fns, sonner. Custom wrappers live in client/src/components/app. All server data goes through TanStack Query.
 Android app: React Native with Expo (JavaScript) in mobile/, using expo-router, expo-secure-store, expo-document-picker, expo-file-system, expo-sharing, expo-font with @expo-google-fonts/inter, expo-build-properties, react-native-svg, lucide-react-native and @react-native-community/datetimepicker, plus the packages Expo Router itself requires, TanStack Query, react-hook-form, zod and date-fns. Add packages with npx expo install. react-dom is pinned to the React version through overrides, and react-native-reanimated and react-native-worklets (used only by expo-router) to the versions in expo/bundledNativeModules.json, because expo-modules-core does not compile against newer ones. Styling is StyleSheet with shared/tokens.js: no UI kit and no chart library.
-Shared code: shared/ holds logic with no UI (formatting, validation, API and query factories, colour tokens) used by both client/ and mobile/. The files in client/src/lib re-export it. Each app supplies its own React, TanStack Query and zod.
+Shared code: shared/ holds logic with no UI (formatting, validation, API and query factories, colour tokens, screen labels) used by both client/ and mobile/. The files in client/src/lib re-export it. Each app supplies its own React, TanStack Query and zod.
 Backend: Node.js with Express. JWT access and refresh tokens. bcrypt for password hashing.
 Database: MySQL only.
 ML service: Python with scikit-learn, served over local HTTP.
@@ -34,13 +34,20 @@ Reference data (skill_catalogue, target_roles, role_requirements) is seeded from
 Tests create throwaway databases named vantage_test_<random> and drop only those. The MySQL init script grants the app user rights on vantage_test_% only.
 Design rules
 
+Visual styles
+
+Three styles share the same pages, components and wording: Z "Minimal" (the default, black and white), Y "Modern" (warm neutrals, teal accent, rounder cards) and X "Classic" (warm off-white, navy accent, 18px body text, 1px borders instead of shadows, no glass). Codes x, y and z are used in code and in users.design_style; only the names appear on screen.
+A style is a set of CSS variables in client/src/index.css picked by data-style on the root element, mirrored for Android in shared/tokens.js (COLORS[style][light|dark] and SHAPE[style]). Components never branch on the style: add or change a variable instead. Keep the two in step; shared.test.js compares them and checks contrast in all six palettes.
+The switcher is in Settings > Appearance only, on the web and on Android. It applies at once and saves through /settings/preferences. Light or dark is a separate choice.
+Every style: solid header, navigation always with icon and text label, body text at least 16px (18px in X), touch targets at least 44px on touch screens and 24px for a mouse, 4.5:1 contrast, status shown as word plus icon, visible focus rings, nothing that needs hover, transitions of 150 to 200ms, and reduced motion shortens feedback without removing it.
+
 Colour
 
 Base palette is strictly neutral. Light: #FFFFFF or #FAFAFA background, #111111 text, #5C5C5C secondary text, #E5E5E5 borders. Dark: #0A0A0A background, #F2F2F2 text, #A3A3A3 secondary text, #2A2A2A borders.
-No accent colour in UI chrome. Primary buttons are solid black in light mode and solid white in dark mode.
+The palette above is style Z, which has no accent: primary buttons are solid black in light mode and solid white in dark mode. X and Y have one accent each, used only on primary actions and selected states, never on status badges.
 Colour only for meaning: risk (#B42318 / #F97066), watch (#8A7A4F / #C9B77E), on track (#3F7D4E / #6FBF84), divergence (#6B5B8C / #A89BC9), and charts.
 Status colour appears only on badges, chart series, and alert borders. Never on buttons or navigation. Exception: destructive buttons (delete, clear, remove) are solid risk red (#B42318 / #F97066).
-The saved theme comes from the API; a vantage_theme cookie only hints the first paint.
+The saved theme and style come from the API; the vantage_theme and vantage_style cookies only hint the first paint.
 Mock mode (npm run dev:mock / build:mock in client/) serves in-memory data shaped exactly like the API, with no localStorage.
 Every status carries a text label or icon.
 
@@ -55,18 +62,19 @@ None anywhere. No gradient buttons, cards, charts, heroes, or borders.
 
 Glass
 
-Only on the header, secondary buttons, popovers, dropdowns, toasts, and modals.
+Only on popovers, dropdowns, toasts, and modals, in styles Y and Z. X has no glass.
 background rgba(255,255,255,0.6) light / rgba(10,10,10,0.5) dark, 1px border at 8 to 12 percent opacity, backdrop-filter: blur(12px).
 Provide a solid fallback when backdrop-filter is unsupported.
-The header, dialogs (kit Modal), dropdown menus, selects (kit Select), popovers (components/app/GlassPopover.jsx), the mobile navigation sheet and toasts (kit toast, via sonner.custom) draw this frosted glass through components/app/GlassBackdrop.jsx, a plain CSS layer (.glass-backdrop in index.css) with blur(12px) and the solid fallback. Dialogs, menus, the mobile sheet and toasts raise the fill to 0.82 opacity, and dialogs get solid inputs, for legibility. The react-bits GlassSurface was removed; nothing in the app uses gradients.
-Secondary buttons keep the glass fill and border but have no blur: they sit on flat surfaces, where it shows nothing and costs a layer each.
+Dialogs (kit Modal), dropdown menus, selects (kit Select), popovers (components/app/GlassPopover.jsx), the mobile navigation sheet and toasts (kit toast, via sonner.custom) draw this frosted glass through components/app/GlassBackdrop.jsx, a plain CSS layer (.glass-backdrop in index.css) with blur(12px) and the solid fallback. They raise the fill to 0.82 opacity, and dialogs get solid inputs, for legibility. The react-bits GlassSurface was removed; nothing in the app uses gradients.
+The header and secondary buttons are solid with a border.
 Data cards, tables, charts, and status badges stay solid.
 No inner highlights, imitation-light shadows, or gradient borders. At most one soft, low-opacity drop shadow.
 
 Android
 
 Uses the same colours (shared/tokens.js, tested against client/src/index.css), copy and status labels as the web app. Glass surfaces use the solid fallback. Text is Inter 400 and 500. Touch targets are at least 48dp.
-Bottom tabs are Dashboard, Academic, Career, Lyra and More; More lists the other pages.
+It has the same three styles, chosen in Settings. Colours, text sizes and corners come from useTheme() (colors, type, radius); never write a radius or font size into a component.
+Bottom tabs are Dashboard, Grades and attendance, Job skills, Lyra and More; More lists the other pages. The labels may take two lines.
 Confirmations use a native press-and-hold button with a TalkBack action. TargetCursor and BrandLoop are web only.
 Sign-in: requests with X-Vantage-Client: android get the refresh token in the body, kept in expo-secure-store. A refresh returns a token in the body only when it arrived in the body, so the web cookie's token can never be read by a script.
 Changing the password ends every other session. The web's cookie, or refresh_token in the body from the app, says which session to keep.
@@ -86,10 +94,19 @@ Weights 400 and 500 only. Body line-height 1.5, headings 1.2.
 Numeric data uses font-variant-numeric: tabular-nums.
 Sentence case. No all-caps tracking.
 
-Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, hidden when collapsed. It runs on its own loop at about 30 frames a second and pauses off screen; gsap was removed.
-Exception: HoldButton (react-bits, components/app/HoldButton.jsx, used through components/app/HoldConfirm.jsx) replaces every confirmation pop-up: press and hold to delete, remove, clear or leave; a quick tap only shows a hint toast. They are black and white, not risk red: solid black in light mode and solid white in dark mode, filling with grey while held (this overrides the red destructive-button rule for hold buttons); leaving an assessment uses the neutral secondary style. Its inner highlight and glow are switched off. Account deletion keeps the password and typed DELETE fields, inline on the card, and the hold button stays disabled until both are filled. The retake "Take it now / Take it later" modal is a choice, not a confirmation, and stays.
-Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx. It uses a normal blend in the theme text colour with no parallax lean and no idle spin (a difference blend over the glass was choppy), and it switches itself off on touch screens, under reduced motion and in light mode for older devices. It sleeps once settled on a target.
+Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, in all three styles. The sidebar is always open with labels from 768px up and a sheet below that. It runs on its own loop at about 30 frames a second and pauses off screen; gsap was removed.
+Exception: HoldButton (react-bits, components/app/HoldButton.jsx, used through components/app/HoldConfirm.jsx) replaces every confirmation pop-up: press and hold to delete, remove, clear or leave; a quick tap only shows a hint toast. They are black and white in every style, not risk red and not the accent: solid black in light mode and solid white in dark mode, filling with grey while held (this overrides the red destructive-button rule for hold buttons); leaving an assessment uses the neutral secondary style. Its inner highlight and glow are switched off. Account deletion keeps the password and typed DELETE fields, inline on the card, and the hold button stays disabled until both are filled. The retake "Start now / Do it later" modal is a choice, not a confirmation, and stays.
+Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx, in all three styles. It uses a normal blend in the theme text colour with no parallax lean and no idle spin (a difference blend over the glass was choppy), and it switches itself off on touch screens, under reduced motion and in light mode for older devices. It sleeps once settled on a target.
 Avoid the generic AI look: no decorative emoji, purple-to-blue accents, stock illustrations, or oversized rounded hero blocks.
+
+Plain wording rules
+
+The wording is the same in all three styles. Screen names come from shared/labels.js (and server/src/config/labels.js for text the API writes); internal names stay in code and the database.
+Academic health is "Grades and attendance", career readiness is "Job skills", assessments are "Skill quizzes", progress is "My next steps", tripwire alerts are "Things to check", priority actions are "Do these next", project recommendations are "Projects to build", extra skills are "Skills you added", skill gaps are "Skills to build", the readiness score is "Job readiness", a target career is a "job goal".
+Statuses are "On track", "Needs attention soon" (watch) and "Needs attention now" (risk). The divergence alert is "Your study and skills are moving at different speeds".
+Never show "readiness score", "divergence", "tripwire", "proficiency" or "pipeline". client/src/lib/plain-words.test.js scans the web, Android, shared and server code for these and the other internal names.
+Put the number first, then what it measures, with one short explanation under each main number. Keep sentences to about 15 words. Use one name per thing: the menu label is the page title.
+server/src/lyra/plain.js replaces internal names in Lyra's cards, chat and summaries, because the model can still pick them up.
 
 Performance rules
 The app must stay smooth on older devices. Every page is its own download (client/src/routes/pages.js); add new pages there, never as a direct import in routes/index.jsx. Import charts from components/app/charts, which loads Recharts only when a chart is near the screen.
@@ -112,7 +129,7 @@ Assessment rules
 Sessions are 5 to 10 questions, adaptive, with early stop once the estimate stabilises.
 Multiple choice is auto-graded. Short answers are scored by keyword and rubric rules in the backend.
 Lyra explains wrong answers after scoring. It never grades and never changes a score.
-Retakes have no cooldown. A modal asks "Take it now" or "Take it later" on retakes only.
+Retakes have no cooldown. A modal asks "Start now" or "Do it later" on retakes only.
 Retakes never overwrite history. Abandoned sessions are saved and do not affect scores.
 Question banks are generated offline by script and reviewed before seeding.
 Skill and career rules
@@ -126,19 +143,19 @@ Recommendation rules
 Course and certification options come only from certification_catalogue, seeded from db/seeds/certification_catalogue.csv by npm run db:seed:certifications. The seeder refuses the file until a person signs certification_catalogue.review.json, and it retires missing rows instead of deleting them.
 Every link is opened before seeding and dated in last_verified_at. No affiliate, referral or tracking links.
 No model selects, ranks, writes or checks options. Order is level fit, then free before paid (unless the student prefers paid first), then shorter hours. Never rank by popularity or sponsorship, and never use student_recommendation_events for ranking or as Lyra input.
-Recommended courses live on their own Courses page (/courses) in the sidebar, not on Career Readiness, which only links to it.
+Recommended courses live on their own Courses page (/courses) in the sidebar, not on Job skills, which only links to it.
 Show a free and a paid option together where both exist. Only skills in the student's target set are served; anything else is 403.
 Nothing is added to certifications until the student confirms. The client never sends or builds a URL, title or provider.
 Lyra may say free or paid options exist and point to the Courses page. It never names courses, providers or prices; server/src/lyra/course-guard.js swaps such text for the rule-based fallback, using the catalogue and server/src/config/course-providers.json.
 
 Project recommendation rules
-Hands-on projects live on their own page (/project-recommendations), after Lyra in the sidebar. It loads without a target career and shows "Choose a career to begin".
+Hands-on projects live on their own page, Projects to build (/project-recommendations), after Lyra in the sidebar. It loads without a target career and shows "Pick a job goal to begin".
 Recommended projects come only from project_catalogue, seeded from db/seeds/project_catalogue.csv by npm run db:seed:projects. The seeder refuses the file until a person signs project_catalogue.review.json. That reviewer also checks the licence terms. Missing rows are retired, not deleted.
 No model suggests, writes, selects or checks a project. Skills run largest gap first; within a skill the order is reachable level (current or one above), then weight, then closest level, then shorter hours. Never popularity or sponsorship.
 Only skills in the student's target set are served or accepted; anything else is 403. The client never sends a catalogue title, summary or URL.
 Completed projects add project evidence to readiness after the prediction: up to 5 points, capped at 100 in total. It is never a model feature, and never changes an assessment score or a skill gap. The values live in server/src/config/project-evidence.json. A student's own project weight is capped at 0.5.
 Project status badges are neutral, never status colours. No deadlines, streaks or promised outcomes in project copy.
-Lyra may point to the Project recommendations page and say how many completed projects add evidence to a skill. It never names a project, source or link; server/src/lyra/course-guard.js swaps such text for the fallback.
+Lyra may point to the Projects to build page and say how many completed projects count toward a skill. It never names a project, source or link; server/src/lyra/course-guard.js swaps such text for the fallback.
 
 ML rules
 Trained scikit-learn models are the default. Rule-based logic is a fallback only.

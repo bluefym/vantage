@@ -17,7 +17,7 @@ export function AddExtraSkill({ open, onClose, onAdded }) {
   const [level, setLevel] = useState('intermediate');
   const add = useApiMutation(
     async () => {
-      if (!skillId) throw new Error('Choose a skill from the catalogue.');
+      if (!skillId) throw new Error('Choose a skill from the list.');
       return api.post('/career/extra-skills', { skill_id: Number(skillId), target_level: level });
     },
     {
@@ -41,8 +41,8 @@ export function AddExtraSkill({ open, onClose, onAdded }) {
     <Sheet
       open={open}
       onClose={close}
-      title="Add an extra skill"
-      description="Extra skills come from the catalogue and add a smaller, separate part to your readiness score."
+      title="Add a skill"
+      description="Pick any skill from the list. It adds a smaller part to your job readiness."
       footer={
         <>
           <Button onPress={() => add.mutate()} loading={add.isPending} disabled={!cat.data} style={styles.flex}>

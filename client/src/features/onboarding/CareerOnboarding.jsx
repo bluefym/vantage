@@ -8,14 +8,14 @@ import { Button, ErrorNote, Loading, cx } from '@/components/app/kit';
 import { Logo } from '@/components/layout/Logo';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
-// Role picker. Used for onboarding and again from Career to change role.
+// Role picker. Used for onboarding and again to change the job goal.
 export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
   const { data, error, loading, reload } = useApi('/career/roles');
   const changed = useDataChanged();
   const [selected, setSelected] = useState(currentId || null);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState(null);
-  if (loading && !data) return <Loading label="Loading roles" />;
+  if (loading && !data) return <Loading label="Loading job goals" />;
   if (error) return <ErrorNote error={error} onRetry={reload} />;
 
   const save = async () => {
@@ -34,19 +34,19 @@ export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label="Target career" className="grid gap-3 sm:grid-cols-2">
+      <div role="radiogroup" aria-label="Job goal" className="grid gap-3 sm:grid-cols-2">
         {data.roles.map((r) => (
           <button
             key={r.id}
             role="radio"
             aria-checked={selected === r.id}
             onClick={() => setSelected(r.id)}
-            className={cx('rounded-lg border bg-card p-4 text-left transition-colors', selected === r.id ? 'border-foreground ring-1 ring-foreground' : 'border-border hover:border-muted-foreground')}
+            className={cx('rounded-lg border bg-card p-4 text-left transition-colors', selected === r.id ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground')}
           >
             <p className="font-medium">{r.name}</p>
             {r.description && <p className="mt-1 text-sm text-muted-foreground">{r.description}</p>}
-            <p className="mt-3 text-xs text-muted-foreground">
-              {r.requirements.length} required skills · {r.requirements.slice(0, 4).map((q) => q.name).join(', ')}
+            <p className="mt-3 text-sm text-muted-foreground">
+              {r.requirements.length} needed skills · {r.requirements.slice(0, 4).map((q) => q.name).join(', ')}
               {r.requirements.length > 4 ? '…' : ''}
             </p>
             {selected === r.id && (
@@ -83,9 +83,9 @@ export default function Onboarding() {
       </header>
       <main id="main" className="mx-auto max-w-4xl px-4 pb-16 pt-6">
         <p className="text-sm text-muted-foreground">Welcome{me?.user?.name ? `, ${me.user.name.split(' ')[0]}` : ''}</p>
-        <h1 className="mt-1 text-2xl font-medium">Choose your target career</h1>
+        <h1 className="mt-1 text-2xl font-medium">Pick your job goal</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Your career sets the skills Vantage measures your readiness against. Select one to see its required skills and levels, then confirm. You can change it later in Settings, and your history is kept. Academic Health is open while you decide.
+          Pick a job goal to see the skills it needs. You can change it later in Settings, and your history is kept. You can use Grades and attendance while you decide.
         </p>
         <div className="mt-6">
           <RolePicker

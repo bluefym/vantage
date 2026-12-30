@@ -24,17 +24,17 @@ export function LearningCard({ className, browse }) {
             <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="text-sm font-medium">{x.title}</p>
-                <p className="mb-1 text-xs text-muted-foreground">
+                <p className="mb-1 text-sm text-muted-foreground">
                   {x.skill_name} · {x.completed_at ? `completed ${date(x.completed_at)}` : `enrolled ${date(x.enrolled_at)}`}
                 </p>
-                {x.is_active ? <ProviderLink item={x} onView={(i) => onEvent(i, 'viewed')} /> : <p className="text-xs text-muted-foreground">{x.provider} · no longer listed</p>}
+                {x.is_active ? <ProviderLink item={x} onView={(i) => onEvent(i, 'viewed')} /> : <p className="text-sm text-muted-foreground">{x.provider} · no longer listed</p>}
               </div>
               {x.status === 'enrolled' ? (
                 <Button size="sm" variant="secondary" loading={busyId === x.id} onClick={() => onEvent(x, 'completed')}>
                   Mark completed
                 </Button>
               ) : x.in_certifications ? (
-                <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                   <Check className="size-3.5" aria-hidden="true" /> In your certifications
                 </p>
               ) : (

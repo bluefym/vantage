@@ -63,7 +63,7 @@ export function SignIn() {
   return (
     <AuthFrame
       title="Sign in"
-      subtitle="Track your academic health and career readiness in one place."
+      subtitle="See your grades, attendance and job skills in one place."
       footer={
         <>
           New to Vantage?{' '}
@@ -126,7 +126,7 @@ function AvailabilityField({ control, name, label, state, okText, takenText, des
             <Input {...field} {...inputProps} aria-invalid={Boolean(fieldState.error) || state === 'taken' || undefined} />
           </FormControl>
           {!fieldState.error && (
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite">
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground" aria-live="polite">
               {state === 'checking' && (
                 <>
                   <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> Checking
@@ -176,7 +176,7 @@ export function SignUp() {
   return (
     <AuthFrame
       title="Create your account"
-      subtitle="You will choose your target career on the next screen."
+      subtitle="You will pick your job goal on the next screen."
       footer={
         <>
           Already have an account?{' '}

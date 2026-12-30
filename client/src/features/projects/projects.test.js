@@ -37,9 +37,9 @@ describe('skill section', () => {
   });
 });
 
-it('a focus card states the gap in words', () => {
+it('a focus card says how far there is to go in words', () => {
   const out = html(h(FocusSkillCard, { skill }));
-  for (const t of ['SQL', 'Beginner (40)', 'Intermediate (65)', '25 points to target', 'See projects']) expect(out).toContain(t);
+  for (const t of ['SQL', 'Beginner (40)', 'Intermediate (65)', '25 points to go', 'See projects']) expect(out).toContain(t);
 });
 
 it('the custom form needs a title, a skill, a web link and a weight of 0.5 or less', () => {

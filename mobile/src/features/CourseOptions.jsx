@@ -82,7 +82,7 @@ export function useRecommendationActions() {
         </Txt>
       )}
       <Txt size="sm" muted>
-        If you add it, you can fill in the issue date and credential link on Career Readiness.
+        If you add it, you can fill in the issue date and credential link on the Job skills page.
       </Txt>
     </Sheet>
   );
@@ -95,7 +95,7 @@ export function Done({ children }) {
   return (
     <View style={styles.done}>
       <Check size={14} color={colors.mutedForeground} />
-      <Txt size="xs" muted>
+      <Txt size="sm" muted>
         {children}
       </Txt>
     </View>
@@ -112,18 +112,18 @@ export function RecommendationCard({ item, onEvent, busy }) {
           <Txt size="sm" medium>
             {item.title}
           </Txt>
-          <Txt size="xs" muted>
+          <Txt size="sm" muted>
             {item.provider}
           </Txt>
         </View>
         <PricingBadge pricing={item.pricing} />
       </View>
       <View>
-        <Txt size="xs" muted num>
+        <Txt size="sm" muted num>
           {optionFacts(item)}
         </Txt>
         {price && (
-          <Txt size="xs" muted num>
+          <Txt size="sm" muted num>
             {price}
           </Txt>
         )}
@@ -152,14 +152,14 @@ export function RecommendationCard({ item, onEvent, busy }) {
 }
 
 export const ReviewNote = () => (
-  <Txt size="xs" muted>
+  <Txt size="sm" muted>
     {REVIEW_NOTE}
   </Txt>
 );
 
 // reviewedCount tells "nothing reviewed yet" apart from "you dismissed or finished everything".
 export const NoOptions = ({ reviewedCount = 0 }) => (
-  <EmptyState title={reviewedCount ? 'No more options to show for this skill.' : 'No reviewed options yet for this skill.'}>You can still practise through the assessment.</EmptyState>
+  <EmptyState title={reviewedCount ? 'No more options to show for this skill.' : 'No reviewed options yet for this skill.'}>You can still practise with the skill quiz.</EmptyState>
 );
 
 export function CardsSkeleton({ label = 'Loading options', count = 2, height = 160 }) {

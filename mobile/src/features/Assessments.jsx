@@ -22,8 +22,8 @@ function SkillCard({ s, starting, onStart, onResume, onHistory }) {
       <View style={styles.top}>
         <View style={styles.name}>
           <Txt medium>{s.name}</Txt>
-          <Txt size="xs" muted num>
-            {s.source === 'student_added' ? 'Extra skill' : 'Required'} · target {humanise(s.target_level)} ({s.target_proficiency})
+          <Txt size="sm" muted num>
+            {s.source === 'student_added' ? 'Added by you' : 'For your job goal'} · target {humanise(s.target_level)} ({s.target_proficiency})
           </Txt>
         </View>
         {s.has_completed ? <StatusBadge status={met ? 'on-track' : 'watch'} label={met ? 'Target met' : 'Below target'} /> : <StatusBadge label="Not taken" />}
@@ -31,25 +31,25 @@ function SkillCard({ s, starting, onStart, onResume, onHistory }) {
       {s.has_completed ? (
         <View style={styles.score}>
           <View style={styles.between}>
-            <Txt size="xs" muted>
+            <Txt size="sm" muted>
               Last score
             </Txt>
-            <Txt size="xs" num>
+            <Txt size="sm" num>
               {num(s.last_score)}
             </Txt>
           </View>
           <Meter value={s.last_score} tone={met ? 'ok' : 'watch'} label={`${s.name} last score`} />
-          <Txt size="xs" muted num>
+          <Txt size="sm" muted num>
             {relative(s.last_finished_at)} · {s.attempts} {s.attempts === 1 ? 'attempt' : 'attempts'}
           </Txt>
         </View>
       ) : (
         <Txt size="sm" muted>
-          {s.bank_size ? 'Adaptive, 5 to 10 questions.' : 'Questions for this skill are being prepared.'}
+          {s.bank_size ? '5 to 10 questions that adjust to your answers.' : 'Questions for this skill are being prepared.'}
         </Txt>
       )}
       {s.pending && (
-        <Txt size="xs" muted>
+        <Txt size="sm" muted>
           Saved for later on {date(s.pending.created_at)}.
         </Txt>
       )}
@@ -117,7 +117,7 @@ function History({ skill, open, onClose, onOpen }) {
                     ) : (
                       <StatusBadge status={status} label={label} />
                     )}
-                    <Txt size="xs" muted num>
+                    <Txt size="sm" muted num>
                       {day} · {r.question_count} questions
                     </Txt>
                   </View>
@@ -170,7 +170,7 @@ export function AssessmentsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted, skills, list.loading]);
 
-  if (!skills) return <Screen>{list.error && !list.loading ? <ErrorNote error={list.error} onRetry={list.reload} /> : <Loading label="Loading assessments" />}</Screen>;
+  if (!skills) return <Screen>{list.error && !list.loading ? <ErrorNote error={list.error} onRetry={list.reload} /> : <Loading label="Loading skill quizzes" />}</Screen>;
 
   const required = skills.filter((s) => s.source === 'role_required');
   const extra = skills.filter((s) => s.source === 'student_added');
@@ -193,30 +193,30 @@ export function AssessmentsScreen() {
   return (
     <>
       <Screen onRefresh={list.reload}>
-        <PageIntro description="Short adaptive sessions that adjust to your answers and stop once your level is clear. Retakes add to your history and never overwrite it." />
+        <PageIntro description="Short quizzes that adjust to your answers. Every result stays in your history." />
         {list.data.needs_role && (
-          <AlertBox title="Choose a target role" action={chooseSkills('Choose role')}>
-            Your role decides which skills to assess.
+          <AlertBox title="Pick a job goal" action={chooseSkills('Pick job goal')}>
+            Your job goal decides which skill quizzes you see.
           </AlertBox>
         )}
         <LyraCard section="assessments" />
         {required.length > 0 && (
           <View style={styles.group}>
             <Txt medium accessibilityRole="header">
-              Required for your role
+              Skills you need
             </Txt>
             {required.map(card)}
           </View>
         )}
         <View style={styles.group}>
           <Txt medium accessibilityRole="header">
-            Extra skills
+            Skills you added
           </Txt>
           {extra.length ? (
             extra.map(card)
           ) : (
-            <EmptyState title="No extra skills" action={chooseSkills('Add extra skills')}>
-              Add skills from the catalogue on the Career page to assess them here.
+            <EmptyState title="No skills added yet" action={chooseSkills('Add skills')}>
+              Add skills on the Job skills page to take quizzes for them here.
             </EmptyState>
           )}
         </View>

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MISSING_SECTIONS, date, num, pct, relative, signed, statusOf } from '@shared/format';
+import { MISSING_SECTIONS, attendanceLine, date, num, pct, relative, signed, statusLine, statusOf } from '@shared/format';
 import { Screen } from '@/components/layout';
 import { LyraCard } from '@/components/LyraCard';
 import { Badge, StatusBadge } from '@/components/status';
@@ -13,27 +13,33 @@ import { ActionList } from './ActionList';
 function AcademicCard({ a }) {
   const router = useRouter();
   return (
-    <Card title="Academic health" action={<Badge status={a.status} />} subtitle={a.updated_at ? `Updated ${relative(a.updated_at)}` : 'Add records to see your status'}>
+    <Card title="Grades and attendance" action={<Badge status={a.status} />} subtitle={a.updated_at ? `Updated ${relative(a.updated_at)}` : 'Add records to see your status'}>
       {a.status ? (
         <>
+          <Txt size="sm">{statusLine(a.status, a.top_features)}</Txt>
           <Grid>
             <Stat label="Attendance" value={pct(a.attendance_pct)} hint={`Target ${pct(a.attendance_target)}`} />
-            <Stat label="CGPA" value={num(a.cgpa, 2)} />
-            <Stat label="Trend" value={statusOf(a.trend).label} />
+            <Stat label="CGPA" value={num(a.cgpa, 2)} hint="All semesters, out of 10" />
+            <Stat label="Trend" value={statusOf(a.trend).label} hint="Your recent results" />
           </Grid>
+          {a.attendance_pct != null && (
+            <Txt size="sm" muted num>
+              {attendanceLine(a.attendance_pct, a.attendance_target)}
+            </Txt>
+          )}
           <TopFactors items={a.top_features} />
           {a.missing?.length > 0 && (
-            <Txt size="xs" muted>
-              Adding {a.missing.map((m) => MISSING_SECTIONS[m] || m).join(', ')} will sharpen this status.
+            <Txt size="sm" muted>
+              Adding {a.missing.map((m) => MISSING_SECTIONS[m] || m).join(', ')} will make this status more accurate.
             </Txt>
           )}
         </>
       ) : (
-        <EmptyState title="No academic records yet" action={<Button variant="secondary" onPress={() => router.navigate('/academic?form=attendance')}>Add your first record</Button>}>
+        <EmptyState title="No records yet" action={<Button variant="secondary" onPress={() => router.navigate('/academic?form=attendance')}>Add your first record</Button>}>
           Attendance, internal marks and semester results give the clearest picture.
         </EmptyState>
       )}
-      <TextLink onPress={() => router.navigate('/academic')}>Open Academic Health</TextLink>
+      <TextLink onPress={() => router.navigate('/academic')}>Open Grades and attendance</TextLink>
     </Card>
   );
 }
@@ -41,7 +47,7 @@ function AcademicCard({ a }) {
 function CareerCard({ c, change }) {
   const router = useRouter();
   return (
-    <Card title="Career readiness" action={c.role ? <Badge status={c.status} /> : null} subtitle={c.role ? `Target role: ${c.role.name}` : 'No target role yet'}>
+    <Card title="Job skills" action={c.role ? <Badge status={c.status} /> : null} subtitle={c.role ? `Job goal: ${c.role.name}` : 'No job goal yet'}>
       {c.role ? (
         <View style={styles.stack}>
           <View style={styles.score}>
@@ -52,7 +58,10 @@ function CareerCard({ c, change }) {
               of 100
             </Txt>
           </View>
-          <Meter value={c.readiness_score} tone={statusOf(c.status).tone} label="Readiness score" />
+          <Txt size="sm" muted>
+            Job readiness: how ready you are for this job today.
+          </Txt>
+          <Meter value={c.readiness_score} tone={statusOf(c.status).tone} label="Job readiness" />
           {change != null && (
             <Txt size="sm" muted num>
               {signed(change)} points this week
@@ -60,11 +69,11 @@ function CareerCard({ c, change }) {
           )}
         </View>
       ) : (
-        <EmptyState title="Choose a target role" action={<Button variant="secondary" onPress={() => router.navigate('/career')}>Choose a role</Button>}>
-          Readiness is measured against the skills your role needs.
+        <EmptyState title="Pick a job goal" action={<Button variant="secondary" onPress={() => router.navigate('/career')}>Pick a job goal</Button>}>
+          Pick a job goal to see the skills it needs.
         </EmptyState>
       )}
-      <TextLink onPress={() => router.navigate('/career')}>Open Career Readiness</TextLink>
+      <TextLink onPress={() => router.navigate('/career')}>Open Job skills</TextLink>
     </Card>
   );
 }
@@ -75,8 +84,8 @@ function WeekCard({ w }) {
       <Grid>
         <Stat label="Records added" value={num(w.records_added)} />
         <Stat label="Steps done" value={num(w.actions_done)} />
-        <Stat label="Assessments" value={num(w.assessments_completed.length)} />
-        <Stat label="Academic composite" value={signed(w.academic_composite.change)} />
+        <Stat label="Skill quizzes" value={num(w.assessments_completed.length)} />
+        <Stat label="Study score" value={signed(w.academic_composite.change)} />
       </Grid>
       {w.assessments_completed.length > 0 && (
         <Rows
@@ -115,10 +124,10 @@ export function DashboardScreen() {
       <View style={styles.stack}>
         <Title>{first ? `Hello, ${first}` : 'Dashboard'}</Title>
         <PageIntro
-          description="Your academic health and career readiness side by side, with the next steps that move them most."
+          description="Your grades, attendance and job skills side by side, with what to do next."
           actions={
             <>
-              <Button onPress={() => router.navigate('/assessments')}>Take an assessment</Button>
+              <Button onPress={() => router.navigate('/assessments')}>Take a skill quiz</Button>
               <Button variant="secondary" onPress={() => router.navigate('/academic?form=attendance')}>
                 Add record
               </Button>
@@ -134,7 +143,7 @@ export function DashboardScreen() {
       )}
       <AcademicCard a={academic} />
       <CareerCard c={career} change={weekly.readiness.change} />
-      <Card title="Priority actions" subtitle="Ordered by expected impact">
+      <Card title="Do these next" subtitle="The step that helps most comes first">
         <ActionList actions={actions} />
       </Card>
       <WeekCard w={weekly} />
@@ -143,7 +152,7 @@ export function DashboardScreen() {
       {otherAlerts.length > 0 && (
         <View style={styles.alerts}>
           <Txt medium accessibilityRole="header">
-            Alerts
+            Things to check
           </Txt>
           {otherAlerts.map((x) => (
             <AlertBox key={x.id} tone={x.status_tone} title={x.title} action={<Badge status={x.status_tone} label={x.status_label} />}>

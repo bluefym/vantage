@@ -22,7 +22,6 @@ const CURSOR_TARGETS =
 // Normal blend in the theme's text colour: a difference blend over the glass surfaces forced a
 // full recomposite every frame. No parallax lean, so the brackets stay square on the target.
 function ThemedCursor() {
-  const { theme } = useTheme();
   return (
     <TargetCursor
       targetSelector={CURSOR_TARGETS}
@@ -31,7 +30,7 @@ function ThemedCursor() {
       spinDuration={0}
       blendMode="normal"
       parallaxOn={false}
-      cursorColor={theme === 'dark' ? '#f2f2f2' : '#111111'}
+      cursorColor="var(--foreground)"
     />
   );
 }

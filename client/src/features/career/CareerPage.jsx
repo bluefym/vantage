@@ -19,16 +19,16 @@ function SkillRow({ s, extra, onLevel, onRemove }) {
   return (
     <li className="grid grid-cols-1 items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium">{s.name}</p>
-        <p className="text-xs text-muted-foreground">
-          Target {humanise(extra ? s.target_level : s.required_level)} ({s.target_proficiency}) · {s.assessed ? `now ${humanise(s.current_level)} (${num(s.proficiency)})` : 'not assessed yet'}
+        <p className="text-sm font-medium break-words">{s.name}</p>
+        <p className="text-sm text-muted-foreground">
+          Target {humanise(extra ? s.target_level : s.required_level)} ({s.target_proficiency}) · {s.assessed ? `now ${humanise(s.current_level)} (${num(s.proficiency)})` : 'no quiz yet'}
         </p>
       </div>
       <div>
-        <Meter value={s.proficiency} tone={tone} label={`${s.name} proficiency`} />
+        <Meter value={s.proficiency} tone={tone} label={`${s.name} level`} />
       </div>
       <div className="flex flex-wrap items-center gap-2 max-sm:[&>:first-child]:mr-auto">
-        {s.met ? <Badge tone="ok" label="Met" /> : <Badge tone={s.assessed ? 'watch' : 'neutral'} label={s.assessed ? `Gap ${num(s.gap)}` : 'Not assessed'} />}
+        {s.met ? <Badge tone="ok" label="Target met" /> : <Badge tone={s.assessed ? 'watch' : 'neutral'} label={s.assessed ? `${num(s.gap)} points to go` : 'No quiz yet'} />}
         {extra ? (
           <>
             <select aria-label={`Target level for ${s.name}`} value={s.target_level} onChange={(e) => onLevel(s, e.target.value)} className="h-8 rounded-md border border-border bg-card px-2 text-xs">
@@ -38,13 +38,13 @@ function SkillRow({ s, extra, onLevel, onRemove }) {
                 </option>
               ))}
             </select>
-            <HoldConfirm doneLabel="Removed" hint="Press and hold to remove this skill. Past assessment results stay in your history." onHold={() => onRemove(s)}>
+            <HoldConfirm doneLabel="Removed" hint="Press and hold to remove this skill. Past quiz results stay in your history." onHold={() => onRemove(s)}>
               Remove
             </HoldConfirm>
           </>
         ) : (
           <LinkButton to={`/assessments?skill=${s.skill_id}`} size="sm" variant="secondary">
-            {s.assessed ? 'Retake' : 'Assess'}
+            {s.assessed ? 'Retake quiz' : 'Take quiz'}
           </LinkButton>
         )}
       </div>
@@ -63,7 +63,7 @@ export function AddExtraSkill({ open, onClose, onAdded }) {
   const options = (cat.data?.skills || []).filter((s) => !s.required_for_role && !s.added);
   const grouped = options.reduce((m, s) => ((m[s.category] ||= []).push(s), m), {});
   const submit = async () => {
-    if (!skillId) return setError(new Error('Choose a skill from the catalogue.'));
+    if (!skillId) return setError(new Error('Choose a skill from the list.'));
     setBusy(true);
     setError(null);
     try {
@@ -83,7 +83,7 @@ export function AddExtraSkill({ open, onClose, onAdded }) {
     <Modal
       open={open}
       onClose={onClose}
-      title="Add an extra skill"
+      title="Add a skill"
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -96,7 +96,7 @@ export function AddExtraSkill({ open, onClose, onAdded }) {
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">Extra skills come from the catalogue and add a smaller, separate part to your readiness score.</p>
+        <p className="text-sm text-muted-foreground">Pick any skill from the list. It adds a smaller part to your job readiness.</p>
         <ErrorNote error={error} />
         {cat.loading ? (
           <Loading />
@@ -207,7 +207,7 @@ function Evidence({ onChange }) {
   return (
     <Card
       title="Experience"
-      subtitle="Projects, certifications and internships count toward readiness."
+      subtitle="Projects, certifications and internships count toward your job readiness."
       action={
         <Button size="sm" variant="secondary" onClick={() => setEdit({ item: null })}>
           Add {def.item}
@@ -229,13 +229,13 @@ function Evidence({ onChange }) {
               <li key={it.id} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 py-3">
                 <div className="min-w-0 flex-1 basis-40">
                   <p className="text-sm font-medium">{main}</p>
-                  <p className="text-xs text-muted-foreground">{sub}</p>
+                  <p className="text-sm text-muted-foreground">{sub}</p>
                 </div>
                 <div className="flex shrink-0 gap-1">
                   <Button size="sm" variant="ghost" onClick={() => setEdit({ item: it })}>
                     Edit
                   </Button>
-                  <HoldConfirm doneLabel="Deleted" hint={`Press and hold to delete this ${def.item}. It will no longer count toward your readiness.`} onHold={() => deleteItem(it)}>
+                  <HoldConfirm doneLabel="Deleted" hint={`Press and hold to delete this ${def.item}. It will no longer count toward your job readiness.`} onHold={() => deleteItem(it)}>
                     Delete
                   </HoldConfirm>
                 </div>
@@ -244,7 +244,7 @@ function Evidence({ onChange }) {
           })}
         </ul>
       ) : (
-        <Empty title={`No ${def.label.toLowerCase()} yet`}>Add your first {def.item} to strengthen your readiness score.</Empty>
+        <Empty title={`No ${def.label.toLowerCase()} yet`}>Add your first {def.item} to raise your job readiness.</Empty>
       )}
       {edit && <EvidenceForm key={`${kind}-${edit.item?.id || 'new'}`} kind={kind} item={edit.item} open onClose={() => setEdit(null)} onSaved={changed} />}
     </Card>
@@ -277,13 +277,13 @@ export default function Career() {
     [ov.data],
   );
 
-  if (ov.loading && !ov.data) return <Loading label="Loading career readiness" />;
+  if (ov.loading && !ov.data) return <Loading label="Loading job skills" />;
   if (ov.error && !ov.data) return <ErrorNote error={ov.error} onRetry={ov.reload} />;
 
   if (ov.data.needs_role) {
     return (
       <>
-        <PageHeader title="Career Readiness" description="Choose a target role to see your readiness and skill gaps." />
+        <PageHeader title="Job skills" description="Pick a job goal to see the skills it needs." />
         <RolePicker
           onDone={async () => {
             await reloadMe();
@@ -310,30 +310,29 @@ export default function Career() {
   return (
     <>
       <PageHeader
-        title="Career Readiness"
-        description={`Readiness for ${role.name}, based on assessed skills, projects, certifications and internships.`}
+        title="Job skills"
+        description={`Your job goal is ${role.name}. See the skills it needs and how far along you are.`}
         actions={
           <Button variant="secondary" onClick={() => setChangeRole(true)}>
-            Change career
+            Change job goal
           </Button>
         }
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <MetricCard label={`Readiness for ${role.name}`} value={num(r.score)} unit="of 100" status={toStatus(r.label)} statusLabel={st.label} hint={`${met} of ${required.length} required skills met`}>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Combines required skills covered, assessment average, projects, certifications and internships
-              {extras.length > 0 ? ', plus a smaller separate part for extra skills.' : '.'}
+          <MetricCard label="Job readiness" value={num(r.score)} unit="of 100" status={toStatus(r.label)} statusLabel={st.label} hint={`${met} of ${required.length} needed skills at target`}>
+            <p className="mt-3 text-sm text-muted-foreground">
+              How ready you are for this job today. It comes from your skills, quizzes and experience.
             </p>
           </MetricCard>
           <Card title="What makes up your score">
             <ul className="grid gap-3">
               {READINESS_PARTS.map(([k, label, weight]) => (
                 <li key={k}>
-                  <div className="mb-1 flex justify-between text-xs">
+                  <div className="mb-1 flex justify-between gap-3 text-sm">
                     <span>
-                      {label} <span className="text-muted-foreground">· weight {weight}%</span>
+                      {label} <span className="text-muted-foreground">· counts for {weight}%</span>
                     </span>
                     <span className="num text-muted-foreground">{num(r.components?.[k])}%</span>
                   </div>
@@ -341,17 +340,17 @@ export default function Career() {
                 </li>
               ))}
               {r.project_evidence?.points > 0 && (
-                <li className="text-xs text-muted-foreground">
-                  Project evidence adds <span className="num">{num(r.project_evidence.points, 1)}</span> of up to {num(r.project_evidence.max_points)} points, from completed projects on{' '}
+                <li className="text-sm text-muted-foreground">
+                  Completed projects add <span className="num">{num(r.project_evidence.points, 1)}</span> of up to {num(r.project_evidence.max_points)} points, from{' '}
                   <Link to="/project-recommendations" className="underline underline-offset-4">
-                    Project recommendations
+                    Projects to build
                   </Link>
                   .
                 </li>
               )}
               {extras.length > 0 && (
-                <li className="text-xs text-muted-foreground">
-                  Extra skills add <span className="num">{num(r.extra_component, 1)}</span> of up to 5 points.
+                <li className="text-sm text-muted-foreground">
+                  Skills you added give <span className="num">{num(r.extra_component, 1)}</span> of up to 5 points.
                 </li>
               )}
             </ul>
@@ -362,19 +361,19 @@ export default function Career() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title="Readiness over time" className="lg:col-span-2">
+        <Card title="Job readiness over time" className="lg:col-span-2">
           {history.length > 1 ? (
-            <TrendChart data={history} xKey="date" labelFormat={(d) => date(d, { day: 'numeric', month: 'short' })} series={[{ key: 'score', name: 'Readiness' }]} domain={[0, 100]} reference={{ value: 70, label: 'On track' }} ariaLabel="Readiness score over time" summary={`Readiness moved from ${num(history[0].score)} to ${num(history[history.length - 1].score)} between ${date(history[0].date)} and ${date(history[history.length - 1].date)}.`} />
+            <TrendChart data={history} xKey="date" labelFormat={(d) => date(d, { day: 'numeric', month: 'short' })} series={[{ key: 'score', name: 'Job readiness' }]} domain={[0, 100]} reference={{ value: 70, label: 'On track' }} ariaLabel="Job readiness over time" summary={`Job readiness moved from ${num(history[0].score)} to ${num(history[history.length - 1].score)} between ${date(history[0].date)} and ${date(history[history.length - 1].date)}.`} />
           ) : (
-            <Empty title="Not enough history yet">Your readiness is recorded each day something changes. Check back after your next update.</Empty>
+            <Empty title="Not enough history yet">Your job readiness is saved each day something changes. Check back after your next update.</Empty>
           )}
         </Card>
         <LyraCard section="skill_gap" />
       </div>
 
       <Card
-        title="Required skills"
-        subtitle={`Set by the ${role.name} role: current level, target level and gap. Largest gaps first.`}
+        title="Skills you need"
+        subtitle={`The skills your ${role.name} goal needs. The ones with the most room to grow come first.`}
         className="mt-4"
         id="skills"
         action={
@@ -388,7 +387,7 @@ export default function Career() {
           </>
         }
       >
-        <GapChart data={required} ariaLabel="Target and current proficiency for each required skill" summary={`${met} of ${required.length} required skills meet their target.${required.find((x) => !x.met) ? ` The largest gap is ${required.find((x) => !x.met).name}, ${num(required.find((x) => !x.met).gap)} points below target.` : ''}`} />
+        <GapChart data={required} ariaLabel="Target and current level for each skill you need" summary={`${met} of ${required.length} skills you need meet their target.${required.find((x) => !x.met) ? ` ${required.find((x) => !x.met).name} has the most room to grow, ${num(required.find((x) => !x.met).gap)} points below its target.` : ''}`} />
         <ul className="mt-4 divide-y divide-border">
           {required.map((s) => (
             <SkillRow key={s.skill_id} s={s} />
@@ -397,8 +396,8 @@ export default function Career() {
       </Card>
 
       <Card
-        title="Extra skills"
-        subtitle="Beyond your role, from the catalogue. Counted separately as a smaller part of readiness."
+        title="Skills you added"
+        subtitle="Skills beyond your job goal. They add a smaller part to your job readiness."
         className="mt-4"
         action={
           <Button size="sm" variant="secondary" onClick={() => setAddExtra(true)}>
@@ -413,7 +412,7 @@ export default function Career() {
             ))}
           </ul>
         ) : (
-          <Empty title="No extra skills">Add skills you are building beyond your role. They form a smaller, separate part of readiness.</Empty>
+          <Empty title="No skills added yet">Add skills you are building beyond your job goal.</Empty>
         )}
       </Card>
 
@@ -421,16 +420,16 @@ export default function Career() {
         <Evidence onChange={reload} />
       </div>
 
-      <Modal open={changeRole} onClose={() => setChangeRole(false)} title="Change target career" size="lg">
-        <p className="mb-4 text-sm text-muted-foreground">Assessment scores carry over for shared skills. Your readiness history for each role is kept.</p>
+      <Modal open={changeRole} onClose={() => setChangeRole(false)} title="Change job goal" size="lg">
+        <p className="mb-4 text-sm text-muted-foreground">Your quiz scores carry over for shared skills. Your history for each job goal is kept.</p>
         <RolePicker
           currentId={me?.student?.target_role?.id}
-          submitLabel="Switch career"
+          submitLabel="Switch job goal"
           onDone={async () => {
             setChangeRole(false);
             await reloadMe();
             reload();
-            toast('Target career updated.', { tone: 'ok' });
+            toast('Job goal updated.', { tone: 'ok' });
           }}
         />
       </Modal>

@@ -34,7 +34,7 @@ export function SignIn() {
   return (
     <AuthFrame
       title="Sign in"
-      subtitle="Track your academic health and career readiness in one place."
+      subtitle="See your grades, attendance and job skills in one place."
       footer={
         <Button variant="link" onPress={() => router.push('/sign-up')}>
           New to Vantage? Create an account
@@ -108,7 +108,7 @@ export function SignUp() {
   return (
     <AuthFrame
       title="Create your account"
-      subtitle="You will choose your target career on the next screen."
+      subtitle="You will pick your job goal on the next screen."
       footer={
         <Button variant="link" onPress={() => router.back()}>
           Already have an account? Sign in

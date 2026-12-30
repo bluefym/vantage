@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import { date, humanise, num, statusOf } from '@shared/format';
+import { date, humanise, num, statusLine, statusOf } from '@shared/format';
+import { MILESTONE_LABELS } from '@shared/labels';
 import { Tabs } from '@/components/form';
 import { Screen } from '@/components/layout';
 import { Badge, StatusBadge } from '@/components/status';
@@ -23,21 +24,22 @@ const STEPS = [
 function Signals({ academic, career }) {
   return (
     <>
-      <Card title="Academic signal" action={<Badge status={academic.status} />}>
+      <Card title="Grades and attendance" action={<Badge status={academic.status} />}>
+        {academic.status && <Txt size="sm">{statusLine(academic.status, academic.top_features)}</Txt>}
         <Txt size="sm" muted>
           Trend: {statusOf(academic.trend).label}
         </Txt>
         <TopFactors items={academic.top_features} />
       </Card>
-      <Card title="Career signal" action={career.needs_role ? null : <Badge status={career.status} />}>
+      <Card title="Job skills" action={career.needs_role ? null : <Badge status={career.status} />}>
         {career.needs_role ? (
           <Txt size="sm" muted>
-            Choose a target role to track readiness.
+            Pick a job goal to track your job readiness.
           </Txt>
         ) : (
           <View>
             <Txt size="sm" num>
-              Readiness {num(career.readiness_score)} · {career.required - career.gaps_open} of {career.required} required skills met
+              Job readiness: {num(career.readiness_score)} of 100. {career.required - career.gaps_open} of {career.required} needed skills are at target.
             </Txt>
             <Txt size="sm" muted>
               Trend: {statusOf(career.trend).label}
@@ -52,7 +54,7 @@ function Signals({ academic, career }) {
 function Pending({ items, onStart }) {
   const remove = useApiMutation((x) => api.del(`/assessments/pending/${x.id}`), { invalidate: ['/progress', '/assessments/skills'], onError: (err) => toast(err.message, { tone: 'risk' }) });
   return (
-    <Card title="Pending assessments" subtitle="Retakes you chose to take later.">
+    <Card title="Saved skill quizzes" subtitle="Quizzes you chose to do later.">
       {items.length ? (
         <Rows
           items={items}
@@ -62,7 +64,7 @@ function Pending({ items, onStart }) {
                 <Txt size="sm" medium>
                   {x.name}
                 </Txt>
-                <Txt size="xs" muted num>
+                <Txt size="sm" muted num>
                   Saved {date(x.created_at)}
                   {x.last_score != null && ` · last score ${num(x.last_score)}`}
                 </Txt>
@@ -79,7 +81,7 @@ function Pending({ items, onStart }) {
           )}
         />
       ) : (
-        <EmptyState title="Nothing saved for later">When you choose “Take it later” on a retake, it waits here.</EmptyState>
+        <EmptyState title="Nothing saved for later">When you choose “Do it later” on a quiz, it waits here.</EmptyState>
       )}
     </Card>
   );
@@ -94,15 +96,15 @@ function Milestone({ m }) {
         <Txt size="sm" medium style={styles.name}>
           {m.title}
         </Txt>
-        <StatusBadge status={done ? 'on-track' : 'neutral'} label={done ? 'Reached' : humanise(m.kind)} />
+        <StatusBadge status={done ? 'on-track' : 'neutral'} label={done ? 'Reached' : MILESTONE_LABELS[m.kind] || humanise(m.kind)} />
       </View>
       {m.target_value != null && (
         <>
           <View style={styles.top}>
-            <Txt size="xs" muted num>
+            <Txt size="sm" muted num>
               {num(m.current_value)}
             </Txt>
-            <Txt size="xs" muted num>
+            <Txt size="sm" muted num>
               Target {num(m.target_value)}
             </Txt>
           </View>
@@ -110,7 +112,7 @@ function Milestone({ m }) {
         </>
       )}
       {done && m.completed_at && (
-        <Txt size="xs" muted>
+        <Txt size="sm" muted>
           Reached {date(m.completed_at)}
         </Txt>
       )}
@@ -123,8 +125,8 @@ function NextSteps() {
   const [tab, setTab] = useState('open');
   const actions = (acts.data?.actions || []).filter((a) => a.status === tab);
   return (
-    <Card title="Next steps">
-      <Tabs label="Next steps" value={tab} onChange={setTab} tabs={STEPS} />
+    <Card title="Do these next">
+      <Tabs label="Do these next" value={tab} onChange={setTab} tabs={STEPS} />
       {acts.data ? <ActionList actions={actions} emptyText={tab === 'done' ? 'Steps you finish appear here.' : undefined} /> : <QueryState query={acts} label="Loading next steps" />}
     </Card>
   );
@@ -144,7 +146,7 @@ export function ProgressScreen() {
   if (!p.data) {
     return (
       <Screen>
-        <QueryState query={p} label="Loading progress" />
+        <QueryState query={p} label="Loading your next steps" />
       </Screen>
     );
   }
@@ -156,7 +158,7 @@ export function ProgressScreen() {
   return (
     <>
       <Screen onRefresh={refresh} {...scrollProps}>
-        <PageIntro description="Milestones, the assessments you saved for later, and every next step in one list." />
+        <PageIntro description="What to do next, the quizzes you saved for later, and your milestones." />
         <Signals academic={signals.academic} career={signals.career} />
         {signals.alerts.map((a) => (
           <AlertBox key={a.id} tone={a.status_tone} title={a.title} action={<Badge status={a.status_tone} label={a.status_label} />}>
@@ -169,7 +171,7 @@ export function ProgressScreen() {
         <View onLayout={placeOf('learning')}>
           <LearningCard />
         </View>
-        <Card title="Milestones">{milestones.length ? <Rows items={milestones} render={(m) => <Milestone m={m} />} /> : <EmptyState title="No milestones yet">Milestones appear as you set a role, add records and take assessments.</EmptyState>}</Card>
+        <Card title="Milestones">{milestones.length ? <Rows items={milestones} render={(m) => <Milestone m={m} />} /> : <EmptyState title="No milestones yet">Milestones appear as you pick a job goal, add records and take skill quizzes.</EmptyState>}</Card>
         <NextSteps />
       </Screen>
       <RetakeSheet skill={retake.skill} open={retake.open} onClose={() => setRetake((r) => ({ ...r, open: false }))} onStarted={(id) => router.push(`/assessments/session/${id}`)} />

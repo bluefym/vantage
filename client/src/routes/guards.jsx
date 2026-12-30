@@ -53,8 +53,8 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
-// With no target career, everything waits for onboarding except Academic Health and Project
-// recommendations, which has its own "Choose a career to begin" state.
+// With no target career, everything waits for onboarding except Grades and attendance and Project
+// recommendations, which has its own "Pick a job goal to begin" state.
 export function RequireCareer() {
   const { me } = useAuth();
   const { pathname } = useLocation();

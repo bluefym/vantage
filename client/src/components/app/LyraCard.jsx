@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLyraSuggestion } from '@/lib/api/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/utils';
+import { LABELS } from '@shared/labels';
 import { lyraStateOf } from '@shared/lyra';
 
 export { lyraStateOf };
@@ -19,7 +20,7 @@ export const LYRA_STATES = ['loading', 'ready', 'offline', 'missing-data', 'lock
  * offline ("Generated offline"), missing-data (what is missing and a link to the form),
  * locked (chat surfaces only; suggestion cards keep working during a chat lock).
  */
-export function LyraCardView({ state, card, error, restoreLabel, defaultExpanded = true, className, title = "Lyra's suggestion" }) {
+export function LyraCardView({ state, card, error, restoreLabel, defaultExpanded = true, className, title = LABELS.lyraCard }) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const text = card?.text;
   const at = card?.generated_at ? new Date(card.generated_at) : null;

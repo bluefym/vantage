@@ -108,8 +108,8 @@ const confirmHold = async (button) => fireEvent(button, 'accessibilityAction', {
 
 test('career: readiness, extra skills and changing experience', async () => {
   await open('/career?section=certifications');
-  await screen.findByText('Watch');
-  expect(screen.getByText('Gap 25')).toBeTruthy();
+  await screen.findByText('Needs attention soon');
+  expect(screen.getByText('25 points to go')).toBeTruthy();
   // The link opened the certifications tab.
   await screen.findByText('Cloud basics');
 
@@ -138,11 +138,12 @@ test('career: readiness, extra skills and changing experience', async () => {
 
 test('a career link to a skill already taken asks now or later', async () => {
   await open('/career');
-  await press('button', 'Retake SQL');
+  await press('button', 'Retake the SQL quiz');
   await screen.findByText('Retake SQL?');
+  screen.getByText(/last time\. Start now, or do it later\? Your score updates when you finish\./);
   expect(calls.some(([, p]) => p.startsWith('/assessments'))).toBe(false);
-  await press('button', 'Take it later');
-  await screen.findByText('Added to Progress. Start it whenever you are ready.');
+  await press('button', 'Do it later');
+  await screen.findByText('Added to My next steps. Start it whenever you are ready.');
   expect(calls.at(-1)).toEqual(['POST', '/assessments/skills/4/decision', { decision: 'later' }]);
   await press('button', 'SQL history');
   await press('link', 'Review attempt from 1 Dec 2026');
@@ -182,7 +183,7 @@ test('a full session: answer, look back, see the result, review and ask Lyra', a
   await press('button', 'Ask Lyra to explain');
   await screen.findByText('WHERE keeps matching rows.');
   expect(screen.getByText('Lyra · generated offline')).toBeTruthy();
-  await press('button', 'All assessments');
+  await press('button', 'All skill quizzes');
   await waitFor(() => expect(screen).toHavePathname('/assessments'));
 });
 
@@ -191,17 +192,17 @@ test('back keeps the student in a session until they hold to leave', async () =>
   await press('button', 'Start React');
   await screen.findByText('Which clause filters rows?');
   await act(async () => router.back());
-  await screen.findByText('Leave this assessment?');
+  await screen.findByText('Leave this quiz?');
   expect(screen).toHavePathname('/assessments/session/9');
   await press('button', 'Keep going');
-  await waitFor(() => expect(screen.queryByText('Leave this assessment?')).toBeNull());
+  await waitFor(() => expect(screen.queryByText('Leave this quiz?')).toBeNull());
   expect(attempt.status).toBe('in_progress');
 
   await act(async () => router.back());
   await confirmHold(await screen.findByRole('button', { name: 'Hold to leave' }));
   await waitFor(() => expect(screen).toHavePathname('/assessments'));
   expect(attempt.status).toBe('abandoned');
-  expect(screen.getByText('Session saved. It will not affect your scores.')).toBeTruthy();
+  expect(screen.getByText('Quiz saved. It will not affect your scores.')).toBeTruthy();
 });
 
 test('when an answer was saved but its reply was lost, sending again moves on', async () => {

@@ -46,7 +46,7 @@ describe('option lists', () => {
   });
   it('shows the empty state when nothing is reviewed', () => {
     const text = html(h(NoOptions)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    expect(text).toBe('No reviewed options yet for this skill. You can still practise through the assessment.');
+    expect(text).toBe('No reviewed options yet for this skill. You can still practise with the skill quiz.');
   });
 });
 

@@ -7,14 +7,15 @@ import { useTheme } from '@/lib/theme';
 export const unstable_settings = { anchor: 'more' };
 
 export default function MoreLayout() {
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   return (
-    <Stack screenOptions={{ ...headerOptions(colors), headerRight: () => <ThemeToggle />, contentStyle: { backgroundColor: colors.background } }}>
+    <Stack screenOptions={{ ...headerOptions(theme), headerRight: () => <ThemeToggle />, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="more" options={{ title: 'More' }} />
       {MORE.map(({ name, title }) => (
         <Stack.Screen key={name} name={name} options={{ title }} />
       ))}
-      <Stack.Screen name="assessments/session/[attemptId]" options={{ title: 'Assessment' }} />
+      <Stack.Screen name="assessments/session/[attemptId]" options={{ title: 'Skill quiz' }} />
       <Stack.Screen name="gallery" options={{ title: 'Component gallery' }} />
     </Stack>
   );

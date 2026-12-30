@@ -118,7 +118,7 @@ test('dashboard: figures, finishing and undoing a step, and opening its page', a
   await open('/dashboard');
   await screen.findByText('Hello, Asha');
   expect(screen.getByText('Moving apart')).toBeTruthy();
-  expect(screen.getByText('Adding lab results will sharpen this status.')).toBeTruthy();
+  expect(screen.getByText('Adding lab results will make this status more accurate.')).toBeTruthy();
   expect(screen.getByText('+3.0 points this week')).toBeTruthy();
   await screen.findByText('Card for career_readiness');
   expect(screen.getByText('Generated offline')).toBeTruthy();
@@ -130,7 +130,7 @@ test('dashboard: figures, finishing and undoing a step, and opening its page', a
   await waitFor(() => expect(screen).toHavePathname('/academic'));
   await waitFor(() => expect(screen.getSearchParams().section).toBeUndefined());
 
-  // The same link works every time, also when Academic Health is already open behind it.
+  // The same link works every time, also when Grades and attendance is already open behind it.
   for (let i = 0; i < 2; i += 1) {
     await fireEvent.press(screen.getAllByText('Dashboard').at(-1));
     await waitFor(() => expect(screen).toHavePathname('/dashboard'));
@@ -193,7 +193,7 @@ test('import: choose, fix the mapping, review and save', async () => {
   getDocumentAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'cache/x1.csv', name: 'marks sem5.csv', size: 40 }] });
   await open('/academic/import');
   await press('button', 'Choose a file');
-  await screen.findByText('Map columns · marks sem5.csv');
+  await screen.findByText('Match columns · marks sem5.csv');
   expect(screen.getByText('5, 13')).toBeTruthy();
   const form = calls.find(([, p]) => p === '/imports')[2];
   // Encoded by Expo's own code, as on a phone.
@@ -201,7 +201,7 @@ test('import: choose, fix the mapping, review and save', async () => {
   expect(Buffer.from(body).toString()).toBe(`--${boundary}\r\ncontent-disposition: form-data; name="file"; filename="marks%20sem5.csv"\r\ncontent-type: text/csv\r\n\r\nabc\r\n--${boundary}--\r\n`);
   expect(require('expo-file-system').__deleted).toContain('cache/x1.csv');
 
-  mapping = () => reply(400, { error: 'Fix the column mapping before validating.', mapping_errors: { record_type: 'Choose a type.' } });
+  mapping = () => reply(400, { error: 'Fix the column matching before validating.', mapping_errors: { record_type: 'Choose a type.' } });
   await press('button', 'Check rows');
   await screen.findByText('Choose a type.');
 
@@ -218,7 +218,7 @@ test('import: choose, fix the mapping, review and save', async () => {
   expect(screen.getByRole('button', { name: 'Save 1 records' })).toBeDisabled();
 
   mapping = () => reply(200, { import: { status: 'validated', valid_count: 2, error_count: 0, errors: [], preview } });
-  await press('button', 'Adjust mapping');
+  await press('button', 'Change column matching');
   await press('button', 'Check rows');
   await press('button', 'Save 2 records');
   await screen.findByText('Every row was saved.');

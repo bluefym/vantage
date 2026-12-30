@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { humanise } from '@shared/format';
+import { DATASET_LABELS } from '@shared/labels';
+import { DESIGN_STYLES } from '@shared/tokens';
 import { useSaveState } from '@shared/useSaveState';
 import { accountSchema, attendanceTargetSchema, deleteAccountSchema, passwordChangeSchema } from '@shared/validation/schemas';
 import { PASSWORD_INPUT, RadioGroup, Switch, TextField, USERNAME_INPUT, applyServerErrors } from '@/components/form';
@@ -93,20 +95,20 @@ function TargetCareer() {
     });
   return (
     <Card
-      title="Target career"
+      title="Job goal"
       action={
-        <Button variant="secondary" accessibilityLabel={role ? 'Change target career' : 'Choose target career'} onPress={() => setOpen(true)}>
+        <Button variant="secondary" accessibilityLabel={role ? 'Change job goal' : 'Pick job goal'} onPress={() => setOpen(true)}>
           {role ? 'Change' : 'Choose'}
         </Button>
       }
     >
-      <Txt size="sm">{role ? role.name : 'No target career yet.'}</Txt>
-      <Txt size="xs" muted>
-        Assessment scores carry over for shared skills. Readiness history for each role is kept.
+      <Txt size="sm">{role ? role.name : 'No job goal yet.'}</Txt>
+      <Txt size="sm" muted>
+        Your quiz scores carry over for shared skills. Your history for each job goal is kept.
       </Txt>
       <SaveStatus state={save.state} error={save.error} />
-      <Sheet open={open} onClose={() => setOpen(false)} title="Change target career">
-        <RolePicker currentId={role?.id} submitLabel="Switch career" onDone={done} />
+      <Sheet open={open} onClose={() => setOpen(false)} title="Change job goal">
+        <RolePicker currentId={role?.id} submitLabel="Switch job goal" onDone={done} />
       </Sheet>
     </Card>
   );
@@ -123,8 +125,8 @@ function ExtraSkills() {
   const skills = list.data?.extra_skills || list.data?.skills || [];
   return (
     <Card
-      title="Extra skills"
-      subtitle="Skills beyond your career, from the catalogue. They form a smaller, separate part of readiness."
+      title="Skills you added"
+      subtitle="Skills beyond your job goal. They add a smaller part to your job readiness."
       action={
         <Button variant="secondary" onPress={() => setAdding(true)}>
           Add skill
@@ -141,7 +143,7 @@ function ExtraSkills() {
             <View style={styles.row}>
               <View style={styles.flex}>
                 <Txt size="sm">{s.name}</Txt>
-                <Txt size="xs" muted>
+                <Txt size="sm" muted>
                   Target {humanise(s.target_level)}
                 </Txt>
               </View>
@@ -149,7 +151,7 @@ function ExtraSkills() {
                 accessibilityLabel={`Remove ${s.name}`}
                 doneLabel="Removed"
                 busy={remove.isPending}
-                hint="Press and hold to remove this skill. Past assessment results stay in your history."
+                hint="Press and hold to remove this skill. Past quiz results stay in your history."
                 onHold={() => save.run(() => remove.mutateAsync(s)).catch(() => {})}
               >
                 Remove
@@ -158,7 +160,7 @@ function ExtraSkills() {
           )}
         />
       ) : (
-        <EmptyState title="No extra skills">Add skills you are building beyond your career.</EmptyState>
+        <EmptyState title="No skills added yet">Add skills you are building beyond your job goal.</EmptyState>
       )}
       <SaveStatus state={save.state} error={save.error} />
       <AddExtraSkill open={adding} onClose={() => setAdding(false)} onAdded={() => changed(SKILL_PATHS, CAREER_SECTIONS)} />
@@ -182,21 +184,30 @@ const THEMES = [
   { value: 'dark', label: 'Dark' },
 ];
 
+// The visual style and light or dark are two separate choices. Both apply at once and save on their own.
 function Appearance() {
   // The header button changes the theme too, so this shows the one in use.
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, designStyle, setDesignStyle } = useTheme();
   const { reloadMe } = useAuth();
   const save = useSaveState();
-  const choose = (v) =>
+  const change = (apply, what) => (v) =>
     save
       .run(async () => {
-        if (!(await setTheme(v))) throw new Error('Could not save your theme. Try again.');
+        const ok = await apply(v);
         await reloadMe();
+        if (!ok) throw new Error(`Could not save your ${what}. Try again.`);
       })
       .catch(() => {});
   return (
-    <Card title="Theme">
-      <RadioGroup label="Theme" value={theme} onChange={choose} options={THEMES} disabled={save.saving} />
+    <Card title="Appearance" subtitle="Choose how Vantage looks. Your choice is saved to your account.">
+      <Txt size="sm" medium>
+        Style
+      </Txt>
+      <RadioGroup cards label="Style" value={designStyle} onChange={change(setDesignStyle, 'style')} options={DESIGN_STYLES} disabled={save.saving} />
+      <Txt size="sm" medium>
+        Light or dark
+      </Txt>
+      <RadioGroup label="Light or dark" value={theme} onChange={change(setTheme, 'theme')} options={THEMES} disabled={save.saving} />
       <SaveStatus state={save.state} error={save.error} />
     </Card>
   );
@@ -233,12 +244,12 @@ function Export() {
     }
   };
   return (
-    <Card title="Data export" subtitle="Save or share any part of your data as CSV.">
+    <Card title="Download your data" subtitle="Save or share any part of your data as a CSV file.">
       {ds.data ? (
         <View style={styles.actions}>
           {ds.data.datasets.map((d) => (
-            <Button key={d} variant="secondary" accessibilityLabel={`Export ${humanise(d)}`} loading={busy === d} disabled={Boolean(busy)} onPress={() => share(d)}>
-              {humanise(d)}
+            <Button key={d} variant="secondary" accessibilityLabel={`Download ${DATASET_LABELS[d] || humanise(d)}`} loading={busy === d} disabled={Boolean(busy)} onPress={() => share(d)}>
+              {DATASET_LABELS[d] || humanise(d)}
             </Button>
           ))}
         </View>
@@ -269,7 +280,7 @@ function DeleteAccount() {
     }
   });
   return (
-    <Card title="Delete account" subtitle="Permanently removes your account and every record, assessment and conversation.">
+    <Card title="Delete account" subtitle="Permanently removes your account and every record, quiz and conversation.">
       <Txt size="sm" muted>
         This cannot be undone. Export anything you want to keep first.
       </Txt>

@@ -1,5 +1,5 @@
 // Page building blocks on top of shadcn/ui. Pages import from here, not from components/ui
-// directly, so the Vantage conventions (glass secondary buttons, status borders, labelled
+// directly, so the Vantage conventions (bordered secondary buttons, status borders, labelled
 // fields) live in one place and components/ui stays exactly as the CLI generated it.
 import { GlassBackdrop } from './GlassBackdrop';
 import { Children, isValidElement, useId } from 'react';
@@ -25,9 +25,9 @@ import { StatusBadge, toStatus } from './StatusBadge';
 export const cx = cn;
 
 // ---- Buttons --------------------------------------------------------------------------------
-// primary: solid black (light) / white (dark). secondary: glass. ghost and quiet: plain.
+// primary: the style's primary colour. secondary: card colour with a border. ghost and quiet: plain.
 // destructive: delete actions only.
-const VARIANT = { primary: 'default', secondary: 'glass', ghost: 'ghost', quiet: 'link', destructive: 'destructive' };
+const VARIANT = { primary: 'default', secondary: 'solid', ghost: 'ghost', quiet: 'link', destructive: 'destructive' };
 const SIZE = { sm: 'sm', md: 'default', lg: 'lg', icon: 'icon' };
 
 export function buttonClass(variant) {
@@ -102,7 +102,7 @@ export function Stat({ label, value, hint, children }) {
     <div className="min-w-0">
       <p className="text-sm text-muted-foreground">{label}</p>
       <p className="mt-1 text-xl font-medium tabular-nums sm:text-2xl">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
       {children}
     </div>
   );
@@ -176,6 +176,7 @@ export function ErrorNote({ error, onRetry }) {
 
 // A thin bar for a value out of max. Neutral by default; tone only where the value carries status.
 const METER_TONE = {
+  neutral: '[&>[data-slot=progress-indicator]]:bg-foreground',
   risk: '[&>[data-slot=progress-indicator]]:bg-status-risk',
   watch: '[&>[data-slot=progress-indicator]]:bg-status-watch',
   ok: '[&>[data-slot=progress-indicator]]:bg-status-on-track',
@@ -198,12 +199,12 @@ export function Field({ label, error, hint, children, className, id: givenId }) 
       {label && <Label htmlFor={id}>{label}</Label>}
       {child}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-err`} className="text-xs text-destructive">
+        <p id={`${id}-err`} className="text-sm text-destructive">
           {error}
         </p>
       )}

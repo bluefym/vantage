@@ -62,7 +62,7 @@ export function CustomProjectForm({ project, skills, weightCap = 0.5, onSubmit, 
         <form id="custom-project-form" onSubmit={project ? (e) => e.preventDefault() : submit} className="flex flex-col gap-4" noValidate>
           {error && !Object.keys(error.fields || {}).length && <ErrorNote error={error} />}
           <TextField control={form.control} name="custom_title" label="Title" maxLength={160} />
-          <TextField control={form.control} name="evidence_url" label="Evidence link" type="url" placeholder="https://" description="Optional. Your repository or write-up." />
+          <TextField control={form.control} name="evidence_url" label="Project link" type="url" placeholder="https://" description="Optional. Your repository or write-up." />
           <FormField
             control={form.control}
             name="skill_ids"
@@ -93,7 +93,7 @@ export function CustomProjectForm({ project, skills, weightCap = 0.5, onSubmit, 
             control={form.control}
             name="evidence_weight"
             render={({ field, fieldState }) => (
-              <Select label="Evidence weight" hint={`How much of the project practised these skills, up to ${weightCap}.`} error={fieldState.error?.message} value={field.value} onChange={(e) => field.onChange(e.target.value)}>
+              <Select label="How much it counts" hint={`How much of the project practised these skills, up to ${weightCap}.`} error={fieldState.error?.message} value={field.value} onChange={(e) => field.onChange(e.target.value)}>
                 {weightOptions(weightCap, savedWeight).map(([w, label]) => (
                   <option key={w} value={String(w)}>{`${label} (${w})`}</option>
                 ))}

@@ -12,8 +12,8 @@ export function Logo() {
   return (
     <View accessible accessibilityLabel="Vantage" style={styles.row}>
       <Svg width={22} height={22} viewBox="0 0 32 32">
-        <Rect width={32} height={32} rx={6} fill={colors.primary} />
-        <Path d="M8 9l8 15 8-15" fill="none" stroke={colors.primaryForeground} strokeWidth={3} strokeLinejoin="round" />
+        <Rect width={32} height={32} rx={6} fill={colors.foreground} />
+        <Path d="M8 9l8 15 8-15" fill="none" stroke={colors.background} strokeWidth={3} strokeLinejoin="round" />
       </Svg>
       <Txt medium>Vantage</Txt>
     </View>

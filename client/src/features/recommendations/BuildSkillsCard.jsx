@@ -29,13 +29,13 @@ export function BuildSkillsCard() {
 
   const skills = gaps.data?.skills;
   return (
-    <Card title="Build these skills" subtitle="Ways to practise the skills below their target, largest gap first. Explore them whenever it suits you." id="build-skills">
+    <Card title="Skills to build" subtitle="Ways to practise the skills below their target. The ones with the most room to grow come first." id="build-skills">
       {gaps.error && !skills ? (
         <ErrorNote error={gaps.error} onRetry={gaps.reload} />
       ) : !skills ? (
         <OptionsSkeleton />
       ) : !skills.length ? (
-        <Empty title="Every skill meets its target">Options appear here when a skill in your role or extra skills is below its target.</Empty>
+        <Empty title="Every skill meets its target">Options appear here when a skill in your job goal or the skills you added is below its target.</Empty>
       ) : (
         <div className="flex flex-col gap-6">
           {skills.map(({ skill, recommendations, reviewed_count: reviewed }) => (
@@ -43,8 +43,8 @@ export function BuildSkillsCard() {
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <div>
                   <h3 className="text-sm font-medium">{skill.name}</h3>
-                  <p className="text-xs text-muted-foreground tabular-nums">
-                    {skill.assessed ? `Now ${skill.current_level || 'beginner'}` : 'Not assessed yet'} · {num(skill.gap)} points to target
+                  <p className="text-sm text-muted-foreground tabular-nums">
+                    {skill.assessed ? `Now ${skill.current_level || 'beginner'}` : 'No quiz yet'} · {num(skill.gap)} points to go
                   </p>
                 </div>
                 {reviewed > 0 && (
@@ -54,7 +54,7 @@ export function BuildSkillsCard() {
                 )}
               </div>
               {recommendations.length ? <OptionsGrid items={recommendations} onEvent={onEvent} busyId={busyId} /> : <NoOptions reviewedCount={reviewed} />}
-              {singleKindNote(recommendations) && <p className="mt-2 text-xs text-muted-foreground">{singleKindNote(recommendations)}</p>}
+              {singleKindNote(recommendations) && <p className="mt-2 text-sm text-muted-foreground">{singleKindNote(recommendations)}</p>}
             </section>
           ))}
           <ReviewNote />

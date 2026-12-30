@@ -4,9 +4,10 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Vantage theme tokens, mapped onto shadcn's variable names.
- * Neutral base; colour only for meaning (status tokens) and charts. Flat fills only.
- * Dark is its own palette: surfaces step up in lightness from the background.
+ * Vantage theme tokens, mapped onto shadcn's variable names. Flat fills only.
+ * Three visual styles share every component. data-style on <html> picks the set of variables:
+ * z Minimal (the default, in :root), y Modern, x Classic. "dark" on <html> picks light or dark.
+ * Colours match shared/tokens.js. Status colours are set once, so they mean the same everywhere.
  */
 :root {
   --radius: 0.5rem;
@@ -25,6 +26,8 @@
   --muted-foreground: #5c5c5c;
   --accent: #f0f0f0; /* neutral hover fill, not an accent colour */
   --accent-foreground: #111111;
+  --selected: #f0f0f0; /* the current page, tab or choice */
+  --selected-foreground: #111111;
   --destructive: #b42318;
   --border: #e5e5e5;
   --input: #e5e5e5;
@@ -53,7 +56,21 @@
   --status-on-track: #3f7d4e;
   --status-divergence: #6b5b8c;
 
-  /* Glass: header, secondary buttons, popovers, dropdowns, toasts, modals. */
+  /* Text sizes. Body text is type-sm, never below 16px; type-xs is for badges, tags and short labels. */
+  --type-xs: 0.875rem;
+  --type-sm: 1rem;
+  --type-base: 1.125rem;
+  --type-lg: 1.25rem;
+  --type-xl: 1.375rem;
+  --type-2xl: 1.625rem;
+  --nav-width: 16rem;
+
+  /* Flat elevation. A style that uses borders instead sets these to an empty shadow. */
+  --elevation-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --elevation-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08);
+
+  /* Glass: popovers, dropdowns, toasts and modals only. */
+  --glass-filter: blur(12px);
   --glass-fill: rgba(255, 255, 255, 0.6);
   --glass-solid: #ffffff;
   --glass-border: color-mix(in srgb, var(--foreground) 10%, transparent);
@@ -77,6 +94,8 @@
   --muted-foreground: #a3a3a3;
   --accent: #1f1f1f;
   --accent-foreground: #f2f2f2;
+  --selected: #1f1f1f;
+  --selected-foreground: #f2f2f2;
   --destructive: #f97066;
   --border: #2a2a2a;
   --input: #2a2a2a;
@@ -110,6 +129,176 @@
   color-scheme: dark;
 }
 
+/* Y, Modern: a warm neutral base, rounder cards and one teal accent for primary actions and selected states. */
+[data-style="y"] {
+  --background: #f8f6f3;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --primary: #0f5257;
+  --primary-foreground: #ffffff;
+  --secondary: #f0ece6;
+  --secondary-foreground: #1c1917;
+  --muted: #f3f0eb;
+  --muted-foreground: #57534e;
+  --accent: #efebe5;
+  --accent-foreground: #1c1917;
+  --selected: #dcebea;
+  --selected-foreground: #0f5257;
+  --border: #e4dfd8;
+  --input: #8c857c;
+  --ring: #1c1917;
+  --chart-1: #1c1917;
+  --chart-2: #6f6a63;
+  --chart-3: #a8a199;
+  --chart-grid: #ebe7e1;
+  --glass-solid: #ffffff;
+
+  --sidebar: #f3f0eb;
+  --sidebar-foreground: #1c1917;
+  --sidebar-primary: #0f5257;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efebe5;
+  --sidebar-accent-foreground: #1c1917;
+  --sidebar-border: #e4dfd8;
+  --sidebar-ring: #1c1917;
+
+  --radius: 0.625rem;
+  --glass-fill: rgba(255, 255, 255, 0.6);
+}
+
+[data-style="y"].dark {
+  --background: #161412;
+  --foreground: #f3f0ec;
+  --card: #201d1a;
+  --card-foreground: #f3f0ec;
+  --popover: #201d1a;
+  --popover-foreground: #f3f0ec;
+  --primary: #8ccfd0;
+  --primary-foreground: #0c2a2c;
+  --secondary: #2a2622;
+  --secondary-foreground: #f3f0ec;
+  --muted: #1d1a18;
+  --muted-foreground: #b8b1a8;
+  --accent: #2c2824;
+  --accent-foreground: #f3f0ec;
+  --selected: #1f3839;
+  --selected-foreground: #a9dfe0;
+  --border: #3a3530;
+  --input: #857d73;
+  --ring: #f3f0ec;
+  --chart-1: #f3f0ec;
+  --chart-2: #9a938a;
+  --chart-3: #6b645c;
+  --chart-grid: #2e2a26;
+  --glass-solid: #201d1a;
+
+  --sidebar: #1d1a18;
+  --sidebar-foreground: #f3f0ec;
+  --sidebar-primary: #8ccfd0;
+  --sidebar-primary-foreground: #0c2a2c;
+  --sidebar-accent: #2c2824;
+  --sidebar-accent-foreground: #f3f0ec;
+  --sidebar-border: #3a3530;
+  --sidebar-ring: #f3f0ec;
+
+  --glass-fill: rgba(22, 20, 18, 0.5);
+}
+
+/* X, Classic: a warm off-white canvas, 18px body text, borders instead of shadows, one navy accent, no glass. */
+[data-style="x"] {
+  --background: #faf9f6;
+  --foreground: #1a1d21;
+  --card: #ffffff;
+  --card-foreground: #1a1d21;
+  --popover: #ffffff;
+  --popover-foreground: #1a1d21;
+  --primary: #1e40af;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f0eb;
+  --secondary-foreground: #1a1d21;
+  --muted: #f4f2ed;
+  --muted-foreground: #4a4f57;
+  --accent: #efede6;
+  --accent-foreground: #1a1d21;
+  --selected: #e4e9f7;
+  --selected-foreground: #1e40af;
+  --border: #d6d9df;
+  --input: #7f858f;
+  --ring: #1a1d21;
+  --chart-1: #1a1d21;
+  --chart-2: #656a73;
+  --chart-3: #a0a5ad;
+  --chart-grid: #e6e8ec;
+  --glass-solid: #ffffff;
+
+  --sidebar: #f4f2ed;
+  --sidebar-foreground: #1a1d21;
+  --sidebar-primary: #1e40af;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efede6;
+  --sidebar-accent-foreground: #1a1d21;
+  --sidebar-border: #d6d9df;
+  --sidebar-ring: #1a1d21;
+
+  --radius: 0.25rem;
+  --type-xs: 1rem;
+  --type-sm: 1.125rem;
+  --type-base: 1.25rem;
+  --type-lg: 1.375rem;
+  --type-xl: 1.5rem;
+  --type-2xl: 1.75rem;
+  --nav-width: 18rem;
+  --elevation-xs: 0 0 #0000;
+  --elevation-sm: 0 0 #0000;
+  --glass-fill: var(--glass-solid);
+  --glass-override: var(--glass-solid);
+  --glass-border: var(--border);
+  --glass-shadow: 0 0 #0000;
+  --glass-filter: none;
+}
+
+[data-style="x"].dark {
+  --background: #14161a;
+  --foreground: #ecebe7;
+  --card: #1c1f24;
+  --card-foreground: #ecebe7;
+  --popover: #1c1f24;
+  --popover-foreground: #ecebe7;
+  --primary: #a9bcf5;
+  --primary-foreground: #10182e;
+  --secondary: #262a30;
+  --secondary-foreground: #ecebe7;
+  --muted: #1a1d21;
+  --muted-foreground: #b4b8c0;
+  --accent: #282c33;
+  --accent-foreground: #ecebe7;
+  --selected: #262d42;
+  --selected-foreground: #c3d0fa;
+  --border: #3a3f47;
+  --input: #7d838d;
+  --ring: #ecebe7;
+  --chart-1: #ecebe7;
+  --chart-2: #9499a2;
+  --chart-3: #666b74;
+  --chart-grid: #2b2f36;
+  --glass-solid: #1c1f24;
+
+  --sidebar: #1a1d21;
+  --sidebar-foreground: #ecebe7;
+  --sidebar-primary: #a9bcf5;
+  --sidebar-primary-foreground: #10182e;
+  --sidebar-accent: #282c33;
+  --sidebar-accent-foreground: #ecebe7;
+  --sidebar-border: #3a3f47;
+  --sidebar-ring: #ecebe7;
+
+  --glass-fill: var(--glass-solid);
+  --glass-shadow: 0 0 #0000;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -130,6 +319,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -155,6 +346,22 @@
 
   --font-sans: "Helvetica Neue", Helvetica, Arial, Inter, "Nimbus Sans", sans-serif;
 
+  --text-xs: var(--type-xs);
+  --text-xs--line-height: 1.45;
+  --text-sm: var(--type-sm);
+  --text-sm--line-height: 1.5;
+  --text-base: var(--type-base);
+  --text-base--line-height: 1.5;
+  --text-lg: var(--type-lg);
+  --text-lg--line-height: 1.4;
+  --text-xl: var(--type-xl);
+  --text-xl--line-height: 1.3;
+  --text-2xl: var(--type-2xl);
+  --text-2xl--line-height: 1.2;
+
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+
   /* Weights 400 and 500 only: generated components that ask for semibold or bold get 500. */
   --font-weight-semibold: 500;
   --font-weight-bold: 500;
@@ -164,10 +371,13 @@
   * {
     @apply border-border outline-ring/50;
   }
-  html,
+  html {
+    background: var(--background);
+  }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
+    font-size: var(--type-sm);
     line-height: 1.5;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
@@ -194,39 +404,42 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Glass recipe. Solid fallback first; blur only where supported. Data cards never use it. */
-.glass {
-  background: var(--glass-solid);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: var(--glass-fill);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: var(--glass-solid);
-  }
-}
-/* Secondary buttons sit on flat surfaces, where a blur changes nothing but costs a layer each. */
-.glass.glass-flat {
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+/* A visible focus ring in every style, over the lighter rings the generated components draw. */
+:focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px;
 }
 
-/* Generated overlays pick up glass through their data-slot, so components/ui stays untouched. */
+/* The current page and tab. */
+[data-slot="sidebar-menu-button"][data-active="true"] {
+  background: var(--selected);
+  color: var(--selected-foreground);
+}
+[data-slot="tabs-trigger"][data-state="active"] {
+  color: var(--selected-foreground);
+}
+/* A long page name wraps instead of being cut off. */
+[data-slot="sidebar-menu-button"] {
+  height: auto;
+  min-height: 2.25rem;
+}
+[data-slot="sidebar-menu-button"] > span:last-child {
+  overflow: visible;
+  white-space: normal;
+}
+/* The navigation sheet on phones is solid. */
+[data-mobile="true"][data-slot="sidebar"] {
+  background: var(--sidebar) !important;
+}
+
+/* Generated overlays pick up glass through their data-slot, so components/ui stays untouched.
+   The solid fill comes first; blur only where supported. */
 [data-slot="popover-content"],
 [data-slot="dropdown-menu-content"],
 [data-slot="dropdown-menu-sub-content"],
 [data-slot="select-content"],
 [data-slot="dialog-content"],
 [data-slot="alert-dialog-content"],
-[data-slot="sheet-content"],
 [data-sonner-toast] {
   background: var(--glass-solid) !important;
   border: 1px solid var(--glass-border) !important;
@@ -239,18 +452,11 @@
   [data-slot="select-content"],
   [data-slot="dialog-content"],
   [data-slot="alert-dialog-content"],
-  [data-slot="sheet-content"],
   [data-sonner-toast] {
-    background: var(--glass-fill) !important;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: var(--glass-override, color-mix(in srgb, var(--glass-solid) 88%, transparent)) !important;
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
-}
-/* Modal and sheet text sits on a busy backdrop: a stronger fill keeps AA contrast. */
-[data-slot="dialog-content"],
-[data-slot="alert-dialog-content"],
-[data-slot="sheet-content"] {
-  --glass-fill: color-mix(in srgb, var(--glass-solid) 88%, transparent);
 }
 
 /* Frosted backdrop (components/app/GlassBackdrop.jsx): fills its host, content sits above it. */
@@ -263,13 +469,13 @@
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-backdrop {
-    background: var(--frost-fill, var(--glass-fill));
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: var(--glass-override, var(--frost-fill, var(--glass-fill)));
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
 }
 
-/* Frosted hosts (header, dialogs, menus): the backdrop draws the fill, the host keeps its border. */
+/* Frosted hosts (dialogs, menus): the backdrop draws the fill, the host keeps its border. */
 .glass-host[data-slot],
 .glass-host {
   background: transparent !important;
@@ -292,8 +498,7 @@
   position: absolute;
 }
 
-/* Mobile navigation sheet and toasts: the frosted backdrop replaces the flat fill and carries the border. */
-[data-mobile="true"]:has(> div > .glass-backdrop),
+/* Toasts: the frosted backdrop replaces the flat fill and carries the border. */
 [data-sonner-toast]:has(.glass-toast) {
   background: transparent !important;
   border: 0 !important;
@@ -301,26 +506,14 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-[data-mobile="true"] .glass-backdrop,
 .glass-toast > .glass-backdrop {
   border: 1px solid var(--glass-border);
 }
-[data-mobile="true"] .glass-backdrop ~ * {
-  position: relative;
-  z-index: 1;
-}
 
 /* Older devices (lib/device.js): the solid glass fallback, no blur. */
-.lite,
-.lite [data-slot] {
-  --glass-fill: var(--glass-solid);
-}
-.lite .glass-backdrop {
-  background: var(--glass-solid);
-}
-.lite :is(.glass, .glass-backdrop, [data-slot], [data-sonner-toast]) {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+html.lite {
+  --glass-override: var(--glass-solid);
+  --glass-filter: none;
 }
 
 /* A thin bar under the header while a page is being fetched. Quick openings never show it. */
@@ -343,13 +536,38 @@
   }
 }
 
+/* State changes take 150 to 200ms. The generated sheet is slower by default. */
+[data-slot="sheet-content"],
+[data-slot="sheet-overlay"] {
+  transition-duration: 200ms !important;
+  animation-duration: 200ms !important;
+}
+
+/* Reduced motion: changes still happen, but at once. Spinners keep turning and hold
+   buttons keep filling, because those are the only sign of loading and of how long to hold. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
+  *:not(.animate-spin, .hold-button__fill),
+  *:not(.animate-spin)::before,
+  *:not(.animate-spin)::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
   }
+}
+
+/* At least 24px for a mouse, without changing how the controls look. */
+[data-slot="switch"],
+[data-slot="checkbox"],
+[data-slot="radio-group-item"] {
+  position: relative;
+}
+[data-slot="switch"]::after,
+[data-slot="checkbox"]::after,
+[data-slot="radio-group-item"]::after,
+[data-slot="dialog-close"]::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
 }
 
 /* A form field stretched to a taller neighbour's height keeps its label and input at the top. */
@@ -371,7 +589,7 @@ html {
     min-height: 44px;
   }
   [data-slot="tabs-trigger"] {
-    min-height: 40px;
+    min-height: 44px;
   }
   :is(button, a)[data-variant][data-size]:not([data-variant="link"]) {
     min-height: 44px;
@@ -391,16 +609,11 @@ html {
   textarea,
   main select {
     min-height: 44px;
-    font-size: 16px;
+    font-size: max(16px, var(--type-sm));
   }
   main a[href]:not([data-slot]) {
     padding-block: 12px;
     margin-block: -12px;
-  }
-  [data-slot="switch"],
-  [data-slot="checkbox"],
-  [data-slot="radio-group-item"] {
-    position: relative;
   }
   [data-variant="link"][data-size] {
     position: relative;
@@ -412,7 +625,7 @@ html {
   [data-slot="dialog-close"]::after {
     content: "";
     position: absolute;
-    inset: -12px;
+    inset: -15px;
   }
 }
 
@@ -422,29 +635,27 @@ html {
   --hb-glow: none;
   letter-spacing: normal;
 }
-/* Black and white: solid black (light) / white (dark), filling with grey while held. */
+/* Black and white in every style: the text colour, filling with grey while held. */
 .hold-confirm--danger {
-  --hold-bg: #111111;
-  --hold-fill: #5c5c5c;
-  --hold-text: #ffffff;
-  --hold-fill-text: #ffffff;
-}
-.dark .hold-confirm--danger {
-  --hold-bg: #f2f2f2;
-  --hold-fill: #a3a3a3;
-  --hold-text: #0a0a0a;
-  --hold-fill-text: #0a0a0a;
+  --hold-bg: var(--foreground);
+  --hold-fill: var(--muted-foreground);
+  --hold-text: var(--background);
+  --hold-fill-text: var(--background);
 }
 .hold-confirm--neutral {
   --hold-bg: var(--secondary);
-  --hold-fill: var(--primary);
+  --hold-fill: var(--foreground);
   --hold-text: var(--foreground);
-  --hold-fill-text: var(--primary-foreground);
+  --hold-fill-text: var(--background);
 }
 .hold-confirm .hold-button--sm {
-  height: 32px;
+  min-height: 32px;
+  height: auto;
   padding: 0 12px;
-  font-size: 14px;
+  font-size: var(--type-sm);
+}
+.hold-confirm .hold-button--md {
+  font-size: var(--type-sm);
 }
 .hold-confirm--icon .hold-button {
   padding: 0 10px;
@@ -455,7 +666,7 @@ html {
 }
 @media (pointer: coarse) {
   .hold-confirm .hold-button--sm {
-    height: 44px;
+    min-height: 44px;
   }
   .hold-confirm--icon .hold-button {
     min-width: 44px;

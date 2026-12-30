@@ -24,7 +24,7 @@ export function EvidenceLinkForm({ item, onSubmit, onClose }) {
     <Modal
       open
       onClose={onClose}
-      title="Evidence link"
+      title="Project link"
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>

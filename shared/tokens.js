@@ -1,5 +1,17 @@
-// Theme colours for the Android app. client/src/index.css is the source; a test keeps the two equal.
-export const light = {
+// The three visual styles. client/src/index.css draws the same values as CSS variables, and a test
+// keeps the two equal. The codes x, y and z are stored in users.design_style; students see the names.
+export const DEFAULT_STYLE = 'z';
+
+// In the order Settings > Appearance shows them.
+export const DESIGN_STYLES = [
+  { value: 'z', label: 'Minimal', hint: 'Black and white, with nothing extra.' },
+  { value: 'y', label: 'Modern', hint: 'Warm colours, rounder cards and a teal accent.' },
+  { value: 'x', label: 'Classic', hint: 'Larger text, clear borders and a navy accent.' },
+];
+
+export const toStyle = (v) => (DESIGN_STYLES.some((s) => s.value === v) ? v : DEFAULT_STYLE);
+
+const zLight = {
   background: '#ffffff',
   foreground: '#111111',
   card: '#ffffff',
@@ -14,6 +26,8 @@ export const light = {
   mutedForeground: '#5c5c5c',
   accent: '#f0f0f0',
   accentForeground: '#111111',
+  selected: '#f0f0f0',
+  selectedForeground: '#111111',
   destructive: '#b42318',
   border: '#e5e5e5',
   input: '#e5e5e5',
@@ -31,7 +45,7 @@ export const light = {
   glassSolid: '#ffffff',
 };
 
-export const dark = {
+const zDark = {
   background: '#0a0a0a',
   foreground: '#f2f2f2',
   card: '#141414',
@@ -46,6 +60,8 @@ export const dark = {
   mutedForeground: '#a3a3a3',
   accent: '#1f1f1f',
   accentForeground: '#f2f2f2',
+  selected: '#1f1f1f',
+  selectedForeground: '#f2f2f2',
   destructive: '#f97066',
   border: '#2a2a2a',
   input: '#2a2a2a',
@@ -61,4 +77,123 @@ export const dark = {
   statusOnTrack: '#6fbf84',
   statusDivergence: '#a89bc9',
   glassSolid: '#141414',
+};
+
+// Status colours are never restated below, so their meaning is the same in every style.
+const yLight = {
+  ...zLight,
+  background: '#f8f6f3',
+  foreground: '#1c1917',
+  cardForeground: '#1c1917',
+  popoverForeground: '#1c1917',
+  primary: '#0f5257',
+  secondary: '#f0ece6',
+  secondaryForeground: '#1c1917',
+  muted: '#f3f0eb',
+  mutedForeground: '#57534e',
+  accent: '#efebe5',
+  accentForeground: '#1c1917',
+  selected: '#dcebea',
+  selectedForeground: '#0f5257',
+  border: '#e4dfd8',
+  input: '#8c857c',
+  ring: '#1c1917',
+  chart1: '#1c1917',
+  chart2: '#6f6a63',
+  chart3: '#a8a199',
+  chartGrid: '#ebe7e1',
+};
+
+const yDark = {
+  ...zDark,
+  background: '#161412',
+  foreground: '#f3f0ec',
+  card: '#201d1a',
+  cardForeground: '#f3f0ec',
+  popover: '#201d1a',
+  popoverForeground: '#f3f0ec',
+  primary: '#8ccfd0',
+  primaryForeground: '#0c2a2c',
+  secondary: '#2a2622',
+  secondaryForeground: '#f3f0ec',
+  muted: '#1d1a18',
+  mutedForeground: '#b8b1a8',
+  accent: '#2c2824',
+  accentForeground: '#f3f0ec',
+  selected: '#1f3839',
+  selectedForeground: '#a9dfe0',
+  border: '#3a3530',
+  input: '#857d73',
+  ring: '#f3f0ec',
+  chart1: '#f3f0ec',
+  chart2: '#9a938a',
+  chart3: '#6b645c',
+  chartGrid: '#2e2a26',
+  glassSolid: '#201d1a',
+};
+
+const xLight = {
+  ...zLight,
+  background: '#faf9f6',
+  foreground: '#1a1d21',
+  cardForeground: '#1a1d21',
+  popoverForeground: '#1a1d21',
+  primary: '#1e40af',
+  secondary: '#f1f0eb',
+  secondaryForeground: '#1a1d21',
+  muted: '#f4f2ed',
+  mutedForeground: '#4a4f57',
+  accent: '#efede6',
+  accentForeground: '#1a1d21',
+  selected: '#e4e9f7',
+  selectedForeground: '#1e40af',
+  border: '#d6d9df',
+  input: '#7f858f',
+  ring: '#1a1d21',
+  chart1: '#1a1d21',
+  chart2: '#656a73',
+  chart3: '#a0a5ad',
+  chartGrid: '#e6e8ec',
+};
+
+const xDark = {
+  ...zDark,
+  background: '#14161a',
+  foreground: '#ecebe7',
+  card: '#1c1f24',
+  cardForeground: '#ecebe7',
+  popover: '#1c1f24',
+  popoverForeground: '#ecebe7',
+  primary: '#a9bcf5',
+  primaryForeground: '#10182e',
+  secondary: '#262a30',
+  secondaryForeground: '#ecebe7',
+  muted: '#1a1d21',
+  mutedForeground: '#b4b8c0',
+  accent: '#282c33',
+  accentForeground: '#ecebe7',
+  selected: '#262d42',
+  selectedForeground: '#c3d0fa',
+  border: '#3a3f47',
+  input: '#7d838d',
+  ring: '#ecebe7',
+  chart1: '#ecebe7',
+  chart2: '#9499a2',
+  chart3: '#666b74',
+  chartGrid: '#2b2f36',
+  glassSolid: '#1c1f24',
+};
+
+export const COLORS = {
+  z: { light: zLight, dark: zDark },
+  y: { light: yLight, dark: yDark },
+  x: { light: xLight, dark: xDark },
+};
+
+// Text sizes in px and corner radii for the Android app, on the same steps as the web.
+const type = { xs: 14, sm: 16, base: 18, lg: 20, title: 24, metric: 36 };
+export const SHAPE = {
+  z: { type, radius: { control: 6, box: 8, card: 12 } },
+  y: { type, radius: { control: 8, box: 10, card: 14 } },
+  x: { type: { xs: 16, sm: 18, base: 20, lg: 22, title: 26, metric: 38 }, radius: { control: 4, box: 4, card: 6 } },
 };
