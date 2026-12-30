@@ -41,13 +41,13 @@ let handle;
 let needsCareer;
 let account;
 let theme;
-let designStyle;
+let designTheme;
 
 beforeEach(async () => {
   calls = [];
   needsCareer = false;
   theme = 'light';
-  designStyle = 'z';
+  designTheme = 'z';
   account = { name: 'Asha Rao', username: 'asha', email: 'asha@example.test' };
   SecureStore.__store.clear();
   setServer('10.0.0.5');
@@ -55,7 +55,7 @@ beforeEach(async () => {
     const path = url.split('/api')[1];
     const body = init.body && JSON.parse(init.body);
     if (path === '/auth/refresh' || path === '/auth/signin') return reply(200, { access_token: 'a', refresh_token: 'r' });
-    if (path === '/me') return reply(200, { user: { ...account, created_at: '2026-03-04T10:00:00.000Z' }, counts: { academic_records: 24, completed_assessments: 3, projects: 2 }, student: { needs_career: needsCareer, theme, design_style: designStyle, lyra_cards_expanded: true, target_role: needsCareer ? null : { id: 3, name: 'Data Scientist' } } });
+    if (path === '/me') return reply(200, { user: { ...account, created_at: '2026-03-04T10:00:00.000Z' }, counts: { academic_records: 24, completed_assessments: 3, projects: 2 }, student: { needs_career: needsCareer, theme, design_theme: designTheme, lyra_cards_expanded: true, target_role: needsCareer ? null : { id: 3, name: 'Data Scientist' } } });
     if (init.method !== 'GET') calls.push([init.method, path, body]);
     return (await handle(init.method, path, body)) || reply(404, { error: 'Not part of this test.' });
   });
@@ -96,7 +96,7 @@ beforeEach(() => {
     if (path === '/auth/password') return body.current_password === 'old password' ? reply(200, { message: 'Password updated.' }) : reply(400, { error: 'Check the highlighted fields.', fields: { current_password: 'Current password is incorrect.' } });
     if (path === '/settings/preferences') {
       if (body.theme) theme = body.theme;
-      if (body.design_style) designStyle = body.design_style;
+      if (body.design_theme) designTheme = body.design_theme;
       prefs = { ...prefs, ...body };
       return reply(200, {});
     }
@@ -169,15 +169,15 @@ test('preferences: theme, attendance target, paid first and extra skills', async
   await screen.findByText('No skills added yet');
 });
 
-test('the visual style changes at once, is saved, and leaves light or dark alone', async () => {
+test('the theme changes at once, is saved, and leaves light or dark alone', async () => {
   await open('/settings');
-  expect(await screen.findByRole('radio', { name: 'Minimal' })).toBeChecked();
+  expect(await screen.findByRole('radio', { name: 'Z' })).toBeChecked();
   const title = () => StyleSheet.flatten(screen.getByText('Appearance').props.style);
-  expect(title()).toMatchObject({ color: COLORS.z.light.foreground, fontSize: SHAPE.z.type.base });
-  await press('radio', 'Classic');
-  await waitFor(() => expect(calls.at(-1)).toEqual(['PATCH', '/settings/preferences', { design_style: 'x' }]));
-  await waitFor(() => expect(screen.getByRole('radio', { name: 'Classic' })).toBeChecked());
-  expect(title()).toMatchObject({ color: COLORS.x.light.foreground, fontSize: SHAPE.x.type.base });
+  expect(title()).toMatchObject({ color: COLORS.z.light.foreground, fontSize: SHAPE.z.type.base, fontFamily: 'Inter_500Medium' });
+  await press('radio', 'X');
+  await waitFor(() => expect(calls.at(-1)).toEqual(['PATCH', '/settings/preferences', { design_theme: 'x' }]));
+  await waitFor(() => expect(screen.getByRole('radio', { name: 'X' })).toBeChecked());
+  expect(title()).toMatchObject({ color: COLORS.x.light.foreground, fontSize: SHAPE.x.type.base, fontFamily: 'SourceSerif4_600SemiBold' });
   expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
 });
 

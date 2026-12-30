@@ -13,8 +13,8 @@ const TREND = {
 export function MetricCard({ label, value, unit, status, statusLabel, trend, trendLabel, hint, className, children }) {
   const t = TREND[trend];
   return (
-    <Card className={cn('gap-2 py-5', className)}>
-      <CardContent className="px-5">
+    <Card className={cn('gap-2 [--card-pad:1.25rem]', className)}>
+      <CardContent>
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm text-muted-foreground">{label}</p>
           {status && <StatusBadge status={status} label={statusLabel} />}

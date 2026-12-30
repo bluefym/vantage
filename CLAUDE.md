@@ -11,8 +11,8 @@ No faculty, mentor, staff, or placement-cell roles, routes, or views.
 Production-level copy throughout. No demo notices, and no "self-reported", "demo data", or "not verified" wording in the UI.
 The synthetic-data disclosure belongs in the README and dataset card only, never in the app.
 Stack (fixed)
-Frontend: React + Vite (JavaScript), Tailwind CSS, shadcn/ui (Radix primitives, generated into client/src/components/ui by the CLI and never hand-edited, except the glass variant added to button.jsx), Recharts, React Router, TanStack Query, react-hook-form with zod, lucide-react, date-fns, sonner. Custom wrappers live in client/src/components/app. All server data goes through TanStack Query.
-Android app: React Native with Expo (JavaScript) in mobile/, using expo-router, expo-secure-store, expo-document-picker, expo-file-system, expo-sharing, expo-font with @expo-google-fonts/inter, expo-build-properties, react-native-svg, lucide-react-native and @react-native-community/datetimepicker, plus the packages Expo Router itself requires, TanStack Query, react-hook-form, zod and date-fns. Add packages with npx expo install. react-dom is pinned to the React version through overrides, and react-native-reanimated and react-native-worklets (used only by expo-router) to the versions in expo/bundledNativeModules.json, because expo-modules-core does not compile against newer ones. Styling is StyleSheet with shared/tokens.js: no UI kit and no chart library.
+Frontend: React + Vite (JavaScript), Tailwind CSS, shadcn/ui (Radix primitives, generated into client/src/components/ui by the CLI and never hand-edited, except the glass variant added to button.jsx), Recharts, React Router, TanStack Query, react-hook-form with zod, lucide-react, date-fns, sonner, and the self-hosted fonts @fontsource-variable/dm-sans, source-sans-3 and source-serif-4. Custom wrappers live in client/src/components/app. All server data goes through TanStack Query.
+Android app: React Native with Expo (JavaScript) in mobile/, using expo-router, expo-secure-store, expo-document-picker, expo-file-system, expo-sharing, expo-font with @expo-google-fonts (inter, dm-sans, source-sans-3, source-serif-4), expo-build-properties, react-native-svg, lucide-react-native and @react-native-community/datetimepicker, plus the packages Expo Router itself requires, TanStack Query, react-hook-form, zod and date-fns. Add packages with npx expo install. react-dom is pinned to the React version through overrides, and react-native-reanimated and react-native-worklets (used only by expo-router) to the versions in expo/bundledNativeModules.json, because expo-modules-core does not compile against newer ones. Styling is StyleSheet with shared/tokens.js: no UI kit and no chart library.
 Shared code: shared/ holds logic with no UI (formatting, validation, API and query factories, colour tokens, screen labels) used by both client/ and mobile/. The files in client/src/lib re-export it. Each app supplies its own React, TanStack Query and zod.
 Backend: Node.js with Express. JWT access and refresh tokens. bcrypt for password hashing.
 Database: MySQL only.
@@ -34,24 +34,29 @@ Reference data (skill_catalogue, target_roles, role_requirements) is seeded from
 Tests create throwaway databases named vantage_test_<random> and drop only those. The MySQL init script grants the app user rights on vantage_test_% only.
 Design rules
 
-Visual styles
+Themes
 
-Three styles share the same pages, components and wording: Z "Minimal" (the default, black and white), Y "Modern" (warm neutrals, teal accent, rounder cards) and X "Classic" (warm off-white, navy accent, 18px body text, 1px borders instead of shadows, no glass). Codes x, y and z are used in code and in users.design_style; only the names appear on screen.
-A style is a set of CSS variables in client/src/index.css picked by data-style on the root element, mirrored for Android in shared/tokens.js (COLORS[style][light|dark] and SHAPE[style]). Components never branch on the style: add or change a variable instead. Keep the two in step; shared.test.js compares them and checks contrast in all six palettes.
-The switcher is in Settings > Appearance only, on the web and on Android. It applies at once and saves through /settings/preferences. Light or dark is a separate choice.
-Every style: solid header, navigation always with icon and text label, body text at least 16px (18px in X), touch targets at least 44px on touch screens and 24px for a mouse, 4.5:1 contrast, status shown as word plus icon, visible focus rings, nothing that needs hover, transitions of 150 to 200ms, and reduced motion shortens feedback without removing it.
+Three themes share the same pages, components and wording: X, Y and Z, with Z the default. The letters are the only names, in the UI and in these files; users.design_theme stores x, y or z.
+Z: Helvetica stack, strictly neutral, 6px corners, no shadows, glass on overlays only.
+Y: DM Sans, warm neutrals, 12px cards with one soft shadow tinted from the surface, a teal accent, a little more room in cards, glass on overlays only.
+X: Source Serif 4 headings over 18px Source Sans 3, warm off-white, 1px borders and no shadows, 4px corners, a navy accent, no glass.
+A theme is a set of CSS variables and a font stack in client/src/index.css picked by data-theme on the root element, mirrored for Android in shared/tokens.js (COLORS[theme][light|dark] and SHAPE[theme]). Components never branch on the theme: add or change a variable instead. Keep the two in step; shared.test.js compares them and checks contrast in all six palettes.
+The switcher is in Settings > Appearance only, on the web and on Android: three cards with the letter and a preview strip, nothing else. It applies at once and saves through /settings/preferences. Light or dark (students.theme) is a separate choice.
+Accents: primary buttons, the current page in the navigation and links, plus focus rings in Y. Never ticked boxes, switches, tabs, chosen options or status badges, which use the text colour. Primary buttons are white on the accent in both light and dark; --link is the lighter accent for text on dark surfaces.
+Fonts are self-hosted: @fontsource-variable packages in client/, @expo-google-fonts in mobile/. Nothing is loaded from a font service.
+Every theme: solid header, navigation always with icon and text label, body text at least 16px (18px in X), touch targets at least 44px on touch screens and 24px for a mouse, button labels on one line, 4.5:1 contrast, status shown as word plus icon, visible focus rings, nothing that needs hover, transitions of 150 to 200ms, and reduced motion shortens feedback without removing it. No page scrolls sideways at 320px.
 
 Colour
 
 Base palette is strictly neutral. Light: #FFFFFF or #FAFAFA background, #111111 text, #5C5C5C secondary text, #E5E5E5 borders. Dark: #0A0A0A background, #F2F2F2 text, #A3A3A3 secondary text, #2A2A2A borders.
-The palette above is style Z, which has no accent: primary buttons are solid black in light mode and solid white in dark mode. X and Y have one accent each, used only on primary actions and selected states, never on status badges.
+The palette above is theme Z, which has no accent: primary buttons are solid black in light mode and solid white in dark mode.
 Colour only for meaning: risk (#B42318 / #F97066), watch (#8A7A4F / #C9B77E), on track (#3F7D4E / #6FBF84), divergence (#6B5B8C / #A89BC9), and charts.
 Status colour appears only on badges, chart series, and alert borders. Never on buttons or navigation. Exception: destructive buttons (delete, clear, remove) are solid risk red (#B42318 / #F97066).
-The saved theme and style come from the API; the vantage_theme and vantage_style cookies only hint the first paint.
+The saved choices come from the API; the vantage_theme (light or dark) and vantage_design_theme cookies only hint the first paint.
 Mock mode (npm run dev:mock / build:mock in client/) serves in-memory data shaped exactly like the API, with no localStorage.
 Every status carries a text label or icon.
 
-Theme
+Light and dark
 
 Light and dark via CSS variables on :root. Dark is not an inverted light. Keep WCAG AA contrast in both.
 Header toggle, persisted per user.
@@ -62,18 +67,18 @@ None anywhere. No gradient buttons, cards, charts, heroes, or borders.
 
 Glass
 
-Only on popovers, dropdowns, toasts, and modals, in styles Y and Z. X has no glass.
+Only on popovers, dropdowns, toasts, and modals, in themes Y and Z. X has no glass.
 background rgba(255,255,255,0.6) light / rgba(10,10,10,0.5) dark, 1px border at 8 to 12 percent opacity, backdrop-filter: blur(12px).
 Provide a solid fallback when backdrop-filter is unsupported.
 Dialogs (kit Modal), dropdown menus, selects (kit Select), popovers (components/app/GlassPopover.jsx), the mobile navigation sheet and toasts (kit toast, via sonner.custom) draw this frosted glass through components/app/GlassBackdrop.jsx, a plain CSS layer (.glass-backdrop in index.css) with blur(12px) and the solid fallback. They raise the fill to 0.82 opacity, and dialogs get solid inputs, for legibility. The react-bits GlassSurface was removed; nothing in the app uses gradients.
 The header and secondary buttons are solid with a border.
 Data cards, tables, charts, and status badges stay solid.
-No inner highlights, imitation-light shadows, or gradient borders. At most one soft, low-opacity drop shadow.
+No inner highlights, imitation-light shadows, or gradient borders. Shadows: one soft shadow per card in Y, none in X and Z, none on overlays.
 
 Android
 
-Uses the same colours (shared/tokens.js, tested against client/src/index.css), copy and status labels as the web app. Glass surfaces use the solid fallback. Text is Inter 400 and 500. Touch targets are at least 48dp.
-It has the same three styles, chosen in Settings. Colours, text sizes and corners come from useTheme() (colors, type, radius); never write a radius or font size into a component.
+Uses the same colours (shared/tokens.js, tested against client/src/index.css), copy and status labels as the web app. Glass surfaces use the solid fallback. Z uses Inter; X and Y use the same fonts as the web. Touch targets are at least 48dp.
+It has the same three themes, chosen in Settings. Colours, fonts, text sizes, corners and shadows come from useTheme() (colors, font, type, radius, shadow); never write one into a component. Text with the header role takes the theme's heading font.
 Bottom tabs are Dashboard, Grades and attendance, Job skills, Lyra and More; More lists the other pages. The labels may take two lines.
 Confirmations use a native press-and-hold button with a TalkBack action. TargetCursor and BrandLoop are web only.
 Sign-in: requests with X-Vantage-Client: android get the refresh token in the body, kept in expo-secure-store. A refresh returns a token in the body only when it arrived in the body, so the web cookie's token can never be read by a script.
@@ -89,19 +94,19 @@ Every page guard lives in mobile/src/lib/guards.js and mobile/src/app/_layout.js
 
 Typography
 
-Font stack: "Helvetica Neue", Helvetica, Arial, sans-serif. Inter or Nimbus Sans are acceptable fallbacks if rendering is inconsistent.
-Weights 400 and 500 only. Body line-height 1.5, headings 1.2.
+Each theme has its own fonts (see Themes). Body and labels are 400 or 500. Headings are 500 in Z and 600 in X and Y, and nothing else uses 600.
+Body line-height is 1.5 in Z, 1.55 in Y and 1.6 in X; headings 1.2.
 Numeric data uses font-variant-numeric: tabular-nums.
 Sentence case. No all-caps tracking.
 
-Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, in all three styles. The sidebar is always open with labels from 768px up and a sheet below that. It runs on its own loop at about 30 frames a second and pauses off screen; gsap was removed.
-Exception: HoldButton (react-bits, components/app/HoldButton.jsx, used through components/app/HoldConfirm.jsx) replaces every confirmation pop-up: press and hold to delete, remove, clear or leave; a quick tap only shows a hint toast. They are black and white in every style, not risk red and not the accent: solid black in light mode and solid white in dark mode, filling with grey while held (this overrides the red destructive-button rule for hold buttons); leaving an assessment uses the neutral secondary style. Its inner highlight and glow are switched off. Account deletion keeps the password and typed DELETE fields, inline on the card, and the hold button stays disabled until both are filled. The retake "Start now / Do it later" modal is a choice, not a confirmation, and stays.
-Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx, in all three styles. It uses a normal blend in the theme text colour with no parallax lean and no idle spin (a difference blend over the glass was choppy), and it switches itself off on touch screens, under reduced motion and in light mode for older devices. It sleeps once settled on a target.
+Exception: BrandLoop (react-bits TextLoop, components/app/BrandLoop.jsx) runs "vantage" on a black/white ribbon in the sidebar footer, in all three themes. The sidebar is always open with labels from 768px up and a sheet below that. It runs on its own loop at about 30 frames a second and pauses off screen; gsap was removed.
+Exception: HoldButton (react-bits, components/app/HoldButton.jsx, used through components/app/HoldConfirm.jsx) replaces every confirmation pop-up: press and hold to delete, remove, clear or leave; a quick tap only shows a hint toast. They are black and white in every theme, not risk red and not the accent: solid black in light mode and solid white in dark mode, filling with grey while held (this overrides the red destructive-button rule for hold buttons); leaving an assessment uses the neutral secondary style. Its inner highlight and glow are switched off. Account deletion keeps the password and typed DELETE fields, inline on the card, and the hold button stays disabled until both are filled. The retake "Start now / Do it later" modal is a choice, not a confirmation, and stays.
+Exception: TargetCursor (react-bits, components/app/TargetCursor.jsx) is mounted app-wide in main.jsx, in all three themes. It uses a normal blend in the theme text colour with no parallax lean and no idle spin (a difference blend over the glass was choppy), and it switches itself off on touch screens, under reduced motion and in light mode for older devices. It sleeps once settled on a target.
 Avoid the generic AI look: no decorative emoji, purple-to-blue accents, stock illustrations, or oversized rounded hero blocks.
 
 Plain wording rules
 
-The wording is the same in all three styles. Screen names come from shared/labels.js (and server/src/config/labels.js for text the API writes); internal names stay in code and the database.
+The wording is the same in all three themes. Screen names come from shared/labels.js (and server/src/config/labels.js for text the API writes); internal names stay in code and the database.
 Academic health is "Grades and attendance", career readiness is "Job skills", assessments are "Skill quizzes", progress is "My next steps", tripwire alerts are "Things to check", priority actions are "Do these next", project recommendations are "Projects to build", extra skills are "Skills you added", skill gaps are "Skills to build", the readiness score is "Job readiness", a target career is a "job goal".
 Statuses are "On track", "Needs attention soon" (watch) and "Needs attention now" (risk). The divergence alert is "Your study and skills are moving at different speeds".
 Never show "readiness score", "divergence", "tripwire", "proficiency" or "pipeline". client/src/lib/plain-words.test.js scans the web, Android, shared and server code for these and the other internal names.

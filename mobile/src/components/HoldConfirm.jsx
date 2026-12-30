@@ -67,7 +67,7 @@ export function HoldConfirm({ children, doneLabel = 'Done', onHold, tone = 'dang
     };
   }, [cancel]);
 
-  // Black and white in every style, filling with grey. The text keeps AA contrast on both the base and the fill.
+  // Black and white in every theme, filling with grey. The text keeps AA contrast on both the base and the fill.
   const danger = tone === 'danger';
   const text = danger ? colors.background : colors.foreground;
   return (

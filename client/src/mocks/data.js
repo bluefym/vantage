@@ -46,7 +46,7 @@ export function createStore() {
     roleId: null,
     roleHistory: [],
     user: { id: 1, name: 'Maya Kapoor', username: 'maya.k', email: 'maya@example.com', created_at: daysAgo(120), last_login_at: daysAgo(0) },
-    prefs: { theme: 'light', design_style: 'z', attendance_target: 75, lyra_response_length: 'short', lyra_cards_expanded: true, recommendations_paid_first: false },
+    prefs: { theme: 'light', design_theme: 'z', attendance_target: 75, lyra_response_length: 'short', lyra_cards_expanded: true, recommendations_paid_first: false },
     nextId: 1000,
     records: [
       { id: 1, record_type: 'attendance', semester: 3, subject: null, title: null, value: 82, max_value: 100, recorded_on: daysAgo(200), created_at: daysAgo(200) },

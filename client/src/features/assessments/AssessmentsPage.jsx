@@ -290,7 +290,7 @@ function Question({ q, onSubmit, busy }) {
           <legend className="sr-only">Options</legend>
           <RadioGroup value={choice == null ? '' : String(choice)} onValueChange={(v) => setChoice(q.options.find((o) => String(o.id) === v)?.id ?? null)} className="grid gap-2">
             {q.options.map((o) => (
-              <div key={o.id} className={cx('flex items-start gap-3 rounded-md border px-4 py-3 text-sm', choice === o.id ? 'border-primary' : 'border-border')}>
+              <div key={o.id} className={cx('flex items-start gap-3 rounded-md border px-4 py-3 text-sm', choice === o.id ? 'border-foreground' : 'border-border')}>
                 <RadioGroupItem value={String(o.id)} id={`opt-${q.id}-${o.id}`} className="mt-0.5" />
                 <Label htmlFor={`opt-${q.id}-${o.id}`} className="flex-1 cursor-pointer leading-normal font-normal">
                   {o.text}

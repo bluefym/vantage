@@ -1,15 +1,11 @@
-// The three visual styles. client/src/index.css draws the same values as CSS variables, and a test
-// keeps the two equal. The codes x, y and z are stored in users.design_style; students see the names.
-export const DEFAULT_STYLE = 'z';
+// The three themes. client/src/index.css draws the same values as CSS variables, and a test keeps the
+// two equal. Students see the letters X, Y and Z; users.design_theme stores them in lower case.
+export const DEFAULT_THEME = 'z';
 
 // In the order Settings > Appearance shows them.
-export const DESIGN_STYLES = [
-  { value: 'z', label: 'Minimal', hint: 'Black and white, with nothing extra.' },
-  { value: 'y', label: 'Modern', hint: 'Warm colours, rounder cards and a teal accent.' },
-  { value: 'x', label: 'Classic', hint: 'Larger text, clear borders and a navy accent.' },
-];
+export const DESIGN_THEMES = ['x', 'y', 'z'];
 
-export const toStyle = (v) => (DESIGN_STYLES.some((s) => s.value === v) ? v : DEFAULT_STYLE);
+export const toDesignTheme = (v) => (DESIGN_THEMES.includes(v) ? v : DEFAULT_THEME);
 
 const zLight = {
   background: '#ffffff',
@@ -20,6 +16,8 @@ const zLight = {
   popoverForeground: '#111111',
   primary: '#111111',
   primaryForeground: '#ffffff',
+  primaryBorder: '#111111',
+  link: '#111111',
   secondary: '#f5f5f5',
   secondaryForeground: '#111111',
   muted: '#fafafa',
@@ -54,6 +52,8 @@ const zDark = {
   popoverForeground: '#f2f2f2',
   primary: '#f2f2f2',
   primaryForeground: '#0a0a0a',
+  primaryBorder: '#f2f2f2',
+  link: '#f2f2f2',
   secondary: '#1c1c1c',
   secondaryForeground: '#f2f2f2',
   muted: '#171717',
@@ -79,7 +79,7 @@ const zDark = {
   glassSolid: '#141414',
 };
 
-// Status colours are never restated below, so their meaning is the same in every style.
+// Status colours are never restated below, so their meaning is the same in every theme.
 const yLight = {
   ...zLight,
   background: '#f8f6f3',
@@ -87,6 +87,8 @@ const yLight = {
   cardForeground: '#1c1917',
   popoverForeground: '#1c1917',
   primary: '#0f5257',
+  primaryBorder: '#0f5257',
+  link: '#0f5257',
   secondary: '#f0ece6',
   secondaryForeground: '#1c1917',
   muted: '#f3f0eb',
@@ -97,7 +99,7 @@ const yLight = {
   selectedForeground: '#0f5257',
   border: '#e4dfd8',
   input: '#8c857c',
-  ring: '#1c1917',
+  ring: '#0f5257',
   chart1: '#1c1917',
   chart2: '#6f6a63',
   chart3: '#a8a199',
@@ -112,8 +114,10 @@ const yDark = {
   cardForeground: '#f3f0ec',
   popover: '#201d1a',
   popoverForeground: '#f3f0ec',
-  primary: '#8ccfd0',
-  primaryForeground: '#0c2a2c',
+  primary: '#2b7a80',
+  primaryForeground: '#ffffff',
+  primaryBorder: '#2b7a80',
+  link: '#8ccfd0',
   secondary: '#2a2622',
   secondaryForeground: '#f3f0ec',
   muted: '#1d1a18',
@@ -124,7 +128,7 @@ const yDark = {
   selectedForeground: '#a9dfe0',
   border: '#3a3530',
   input: '#857d73',
-  ring: '#f3f0ec',
+  ring: '#8ccfd0',
   chart1: '#f3f0ec',
   chart2: '#9a938a',
   chart3: '#6b645c',
@@ -139,6 +143,8 @@ const xLight = {
   cardForeground: '#1a1d21',
   popoverForeground: '#1a1d21',
   primary: '#1e40af',
+  primaryBorder: '#152d7a',
+  link: '#1e40af',
   secondary: '#f1f0eb',
   secondaryForeground: '#1a1d21',
   muted: '#f4f2ed',
@@ -164,8 +170,10 @@ const xDark = {
   cardForeground: '#ecebe7',
   popover: '#1c1f24',
   popoverForeground: '#ecebe7',
-  primary: '#a9bcf5',
-  primaryForeground: '#10182e',
+  primary: '#3556c8',
+  primaryForeground: '#ffffff',
+  primaryBorder: '#8ea6ee',
+  link: '#a9bcf5',
   secondary: '#262a30',
   secondaryForeground: '#ecebe7',
   muted: '#1a1d21',
@@ -190,10 +198,33 @@ export const COLORS = {
   x: { light: xLight, dark: xDark },
 };
 
-// Text sizes in px and corner radii for the Android app, on the same steps as the web.
+// What a theme sets besides colour, for the Android app: text sizes in px, line heights, corner radii,
+// card padding, shadows and font files (loaded in mobile/src/app/_layout.jsx).
 const type = { xs: 14, sm: 16, base: 18, lg: 20, title: 24, metric: 36 };
+const flat = { elevation: 0 };
 export const SHAPE = {
-  z: { type, radius: { control: 6, box: 8, card: 12 } },
-  y: { type, radius: { control: 8, box: 10, card: 14 } },
-  x: { type: { xs: 16, sm: 18, base: 20, lg: 22, title: 26, metric: 38 }, radius: { control: 4, box: 4, card: 6 } },
+  z: {
+    type,
+    leading: 1.5,
+    radius: { control: 6, box: 6, card: 6 },
+    pad: 16,
+    shadow: flat,
+    font: { body: 'Inter_400Regular', medium: 'Inter_500Medium', heading: 'Inter_500Medium' },
+  },
+  y: {
+    type,
+    leading: 1.55,
+    radius: { control: 8, box: 10, card: 12 },
+    pad: 18,
+    shadow: { elevation: 2, shadowColor: '#5a4632' },
+    font: { body: 'DMSans_400Regular', medium: 'DMSans_500Medium', heading: 'DMSans_600SemiBold' },
+  },
+  x: {
+    type: { xs: 16, sm: 18, base: 20, lg: 22, title: 26, metric: 38 },
+    leading: 1.6,
+    radius: { control: 4, box: 4, card: 4 },
+    pad: 16,
+    shadow: flat,
+    font: { body: 'SourceSans3_400Regular', medium: 'SourceSans3_500Medium', heading: 'SourceSerif4_600SemiBold' },
+  },
 };

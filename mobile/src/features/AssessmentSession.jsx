@@ -54,9 +54,9 @@ function Question({ q, onSubmit, busy }) {
                 accessibilityState={{ checked: on, disabled: busy }}
                 disabled={busy}
                 onPress={() => setChoice(o.id)}
-                style={[styles.option, { borderRadius: radius.control, borderColor: on ? colors.primary : colors.border }]}
+                style={[styles.option, { borderRadius: radius.control, borderColor: on ? colors.foreground : colors.border }]}
               >
-                <View style={[styles.radio, { borderColor: on ? colors.primary : colors.mutedForeground }]}>{on && <View style={[styles.dot, { backgroundColor: colors.primary }]} />}</View>
+                <View style={[styles.radio, { borderColor: on ? colors.foreground : colors.mutedForeground }]}>{on && <View style={[styles.dot, { backgroundColor: colors.foreground }]} />}</View>
                 <Txt size="sm" style={styles.flex}>
                   {o.text}
                 </Txt>

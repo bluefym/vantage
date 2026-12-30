@@ -22,7 +22,7 @@ export function Header({ title }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-2 sm:px-4">
       <SidebarTrigger aria-label="Open navigation" className="md:hidden" />
-      <p className="min-w-0 truncate text-sm font-medium">{title}</p>
+      <p className="min-w-0 text-sm leading-tight font-medium text-balance">{title}</p>
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
         <DropdownMenu>
@@ -35,7 +35,7 @@ export function Header({ title }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="glass-host w-52">
-            <GlassBackdrop borderRadius={6} frost={0.82} />
+            <GlassBackdrop frost={0.82} />
             <DropdownMenuLabel className="truncate font-normal text-muted-foreground">@{me?.user?.username}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => navigate('/profile')}>

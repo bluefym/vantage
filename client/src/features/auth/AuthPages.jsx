@@ -28,8 +28,8 @@ function AuthFrame({ title, subtitle, children, footer }) {
         <div className="w-full max-w-sm">
           <h1 className="text-2xl font-medium">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-          <Card className="mt-6 py-6">
-            <CardContent className="px-6">{children}</CardContent>
+          <Card className="mt-6">
+            <CardContent>{children}</CardContent>
           </Card>
           {footer && <div className="mt-4 text-center text-sm text-muted-foreground">{footer}</div>}
         </div>
@@ -38,7 +38,7 @@ function AuthFrame({ title, subtitle, children, footer }) {
   );
 }
 
-const linkCls = 'font-medium text-foreground underline-offset-4 hover:underline focus-visible:underline';
+const linkCls = 'font-medium underline-offset-4 hover:underline focus-visible:underline';
 
 // ---- Sign in --------------------------------------------------------------------------------
 
@@ -82,7 +82,7 @@ export function SignIn() {
           <Button type="submit" loading={form.formState.isSubmitting}>
             Sign in
           </Button>
-          <Link to="/reset-password" className="text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:underline">
+          <Link to="/reset-password" className="text-center text-sm underline-offset-4 hover:underline focus-visible:underline">
             Forgot your password?
           </Link>
         </form>

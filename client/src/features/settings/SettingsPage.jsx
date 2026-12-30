@@ -8,7 +8,7 @@ import { useTheme } from '@/lib/theme/ThemeProvider';
 import { useRouter } from '@/routes/hooks';
 import { humanise, num } from '@/lib/format';
 import { DATASET_LABELS } from '@shared/labels';
-import { DESIGN_STYLES } from '@shared/tokens';
+import { DESIGN_THEMES } from '@shared/tokens';
 import { accountSchema, attendanceTargetSchema, deleteAccountSchema, passwordChangeSchema } from '@/lib/validation/schemas';
 import { Form } from '@/components/ui/form';
 import { Label } from '@/components/ui/label';
@@ -21,6 +21,7 @@ import { SaveStatus, useSaveState } from '@/components/app/SaveStatus';
 import { TextField, applyServerErrors } from '@/components/app/FormFields';
 import { RolePicker } from '@/features/onboarding/CareerOnboarding';
 import { AddExtraSkill } from '@/features/career/CareerPage';
+import { ThemePreview } from '@/components/app/ThemePreview';
 import { LyraSettings } from '@/features/lyra/LyraSettings';
 
 function Footer({ save, label = 'Save', disabled }) {
@@ -173,42 +174,40 @@ function ExtraSkills() {
   );
 }
 
-// The visual style and light or dark are two separate choices. Both apply at once and save on their own.
+// The theme and light or dark are two separate choices. Both apply at once and save on their own.
 // Shows the look in use rather than the settings query, because the header button changes the theme too.
 function Appearance() {
-  const { theme, setTheme, designStyle, setDesignStyle } = useTheme();
+  const { theme, setTheme, designTheme, setDesignTheme } = useTheme();
   const { reloadMe } = useAuth();
   const save = useSaveState();
   const id = useId();
-  const change = (apply, what) => (v) =>
+  const change = (apply) => (v) =>
     save
       .run(async () => {
         const ok = await apply(v);
         await reloadMe();
-        if (!ok) throw new Error(`Could not save your ${what}. Try again.`);
+        if (!ok) throw new Error('Could not save your choice. Try again.');
       })
       .catch(() => {});
   return (
     <Card title="Appearance" id="appearance" subtitle="Choose how Vantage looks. Your choice is saved to your account.">
       <span id="theme" className="block scroll-mt-20" aria-hidden="true" />
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Style</legend>
-        <RadioGroup value={designStyle} onValueChange={change(setDesignStyle, 'style')} className="grid gap-3">
-          {DESIGN_STYLES.map((d) => (
+        <legend className="mb-2 text-sm font-medium">Theme</legend>
+        <RadioGroup value={designTheme} onValueChange={change(setDesignTheme)} className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-3 md:max-lg:grid-cols-1">
+          {DESIGN_THEMES.map((d) => (
             <Label
-              key={d.value}
-              htmlFor={`${id}-${d.value}`}
+              key={d}
+              htmlFor={`${id}-${d}`}
               className={cx(
-                'flex cursor-pointer items-start gap-3 rounded-lg border bg-card p-4 leading-normal font-normal',
-                designStyle === d.value ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
+                'relative flex cursor-pointer flex-col items-stretch gap-2 rounded-lg border bg-card p-3 text-center leading-normal has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring',
+                designTheme === d ? 'border-foreground ring-1 ring-foreground' : 'border-border hover:border-muted-foreground',
               )}
             >
-              <RadioGroupItem value={d.value} id={`${id}-${d.value}`} className="mt-1" aria-describedby={`${id}-${d.value}-hint`} />
-              <span className="min-w-0">
-                <span className="block font-medium">{d.label}</span>
-                <span id={`${id}-${d.value}-hint`} className="mt-1 block text-sm text-muted-foreground">
-                  {d.hint}
-                </span>
+              <RadioGroupItem value={d} id={`${id}-${d}`} aria-label={d.toUpperCase()} className="sr-only" />
+              <span>{d.toUpperCase()}</span>
+              <span aria-hidden="true">
+                <ThemePreview designTheme={d} dark={theme === 'dark'} />
               </span>
             </Label>
           ))}
@@ -216,7 +215,7 @@ function Appearance() {
       </fieldset>
       <fieldset className="mt-6">
         <legend className="mb-2 text-sm font-medium">Light or dark</legend>
-        <RadioGroup value={theme} onValueChange={change(setTheme, 'theme')} className="flex flex-wrap gap-6">
+        <RadioGroup value={theme} onValueChange={change(setTheme)} className="flex flex-wrap gap-6">
           {[
             ['light', 'Light'],
             ['dark', 'Dark'],
@@ -362,7 +361,7 @@ export default function SettingsPage() {
         <ExtraSkills />
         <LearningOptions s={s.data} />
         <div className="grid gap-4 md:grid-cols-2">
-          <Appearance s={s.data} />
+          <Appearance />
           <AttendanceTarget key={num(s.data.attendance_target)} s={s.data} />
         </div>
         <Card title="Lyra" id="lyra">

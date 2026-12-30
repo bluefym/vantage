@@ -34,7 +34,7 @@ function Legend({ items }) {
 
 // Lines over time. Touching the chart shows the values at the nearest point.
 export function TrendChart({ data, xKey, series, height = 240, domain, unit = '', reference, labelFormat = String, ariaLabel, summary }) {
-  const { colors, type } = useTheme();
+  const { colors, type, font: fonts } = useTheme();
   const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState(null);
   const palette = [colors.chart1, colors.chart2, colors.chart3];
@@ -46,7 +46,7 @@ export function TrendChart({ data, xKey, series, height = 240, domain, unit = ''
   const [lo, hi] = domainOf(data, series.map((s) => s.key), domain, reference?.value);
   const x = (i) => (data.length === 1 ? (box.left + box.right) / 2 : box.left + 8 + (i / (data.length - 1)) * (box.right - box.left - 16));
   const y = (v) => box.bottom - ((Number(v) - lo) / (hi - lo)) * (box.bottom - box.top);
-  const text = { fill: colors.mutedForeground, fontSize: font, fontFamily: 'Inter_400Regular' };
+  const text = { fill: colors.mutedForeground, fontSize: font, fontFamily: fonts.body };
   const labels = visibleLabels(data.length, box.right - box.left, font * 5.5);
   const at = picked !== null && picked < data.length ? picked : null;
 

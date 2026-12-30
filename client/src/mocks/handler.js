@@ -236,7 +236,7 @@ function me() {
   const r = role();
   return {
     user: store.user,
-    student: { id: 1, target_role: r ? { id: r.id, name: r.name } : null, needs_career: !r, theme: store.prefs.theme, design_style: store.prefs.design_style, attendance_target: store.prefs.attendance_target, lyra_response_length: store.prefs.lyra_response_length, lyra_cards_expanded: store.prefs.lyra_cards_expanded },
+    student: { id: 1, target_role: r ? { id: r.id, name: r.name } : null, needs_career: !r, theme: store.prefs.theme, design_theme: store.prefs.design_theme, attendance_target: store.prefs.attendance_target, lyra_response_length: store.prefs.lyra_response_length, lyra_cards_expanded: store.prefs.lyra_cards_expanded },
     counts: { academic_records: store.records.length, completed_assessments: store.attempts.filter((a) => a.status === 'completed').length, projects: store.projects.length },
   };
 }
@@ -662,7 +662,7 @@ export async function mockRequest(method, fullPath, body = {}) {
   }
 
   // Settings
-  if (is('GET', '/settings')) return { account: { name: store.user.name, username: store.user.username, email: store.user.email }, theme: store.prefs.theme, design_style: store.prefs.design_style, attendance_target: store.prefs.attendance_target, lyra: { response_length: store.prefs.lyra_response_length, cards_expanded: store.prefs.lyra_cards_expanded }, recommendations_paid_first: store.prefs.recommendations_paid_first, target_role_id: store.roleId };
+  if (is('GET', '/settings')) return { account: { name: store.user.name, username: store.user.username, email: store.user.email }, theme: store.prefs.theme, design_theme: store.prefs.design_theme, attendance_target: store.prefs.attendance_target, lyra: { response_length: store.prefs.lyra_response_length, cards_expanded: store.prefs.lyra_cards_expanded }, recommendations_paid_first: store.prefs.recommendations_paid_first, target_role_id: store.roleId };
   if (is('PATCH', '/settings/account')) {
     if (body.username === 'admin') throw new MockError(409, 'That username is taken.', { fields: { username: 'That username is taken.' } });
     Object.assign(store.user, body);

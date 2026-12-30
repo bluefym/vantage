@@ -291,18 +291,18 @@ describe('settings and account', () => {
     expect((await c.patch('/settings/preferences', { attendance_target: 20 })).status).toBe(400);
   });
 
-  test('the visual style is saved on the user, starts as z and accepts only x, y or z', async () => {
+  test('the design theme is saved on the user, starts as z and accepts only x, y or z', async () => {
     const c = await student();
-    expect((await c.get('/settings')).body.design_style).toBe('z');
-    expect((await c.get('/me')).body.student.design_style).toBe('z');
-    const r = await c.patch('/settings/preferences', { design_style: 'x' });
+    expect((await c.get('/settings')).body.design_theme).toBe('z');
+    expect((await c.get('/me')).body.student.design_theme).toBe('z');
+    const r = await c.patch('/settings/preferences', { design_theme: 'x' });
     expect(r.status).toBe(200);
-    expect(r.body.design_style).toBe('x');
-    expect((await c.get('/me')).body.student.design_style).toBe('x');
-    for (const design_style of ['w', 'Classic', null]) expect((await c.patch('/settings/preferences', { design_style })).status).toBe(400);
+    expect(r.body.design_theme).toBe('x');
+    expect((await c.get('/me')).body.student.design_theme).toBe('x');
+    for (const design_theme of ['w', 'X', null]) expect((await c.patch('/settings/preferences', { design_theme })).status).toBe(400);
     // Light or dark is a separate choice.
     await c.patch('/settings/preferences', { theme: 'dark' });
-    expect((await c.get('/settings')).body).toMatchObject({ theme: 'dark', design_style: 'x' });
+    expect((await c.get('/settings')).body).toMatchObject({ theme: 'dark', design_theme: 'x' });
   });
 
   test('account update refuses a username in use', async () => {

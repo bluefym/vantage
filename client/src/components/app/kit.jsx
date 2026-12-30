@@ -25,7 +25,7 @@ import { StatusBadge, toStatus } from './StatusBadge';
 export const cx = cn;
 
 // ---- Buttons --------------------------------------------------------------------------------
-// primary: the style's primary colour. secondary: card colour with a border. ghost and quiet: plain.
+// primary: the theme's primary colour. secondary: card colour with a border. ghost and quiet: plain.
 // destructive: delete actions only.
 const VARIANT = { primary: 'default', secondary: 'solid', ghost: 'ghost', quiet: 'link', destructive: 'destructive' };
 const SIZE = { sm: 'sm', md: 'default', lg: 'lg', icon: 'icon' };
@@ -274,7 +274,7 @@ export function Select({ label, error, hint, className, children, value, onChang
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent className="glass-host">
-            <GlassBackdrop borderRadius={6} frost={0.82} />
+            <GlassBackdrop frost={0.82} />
             {opts.map((o) =>
               o.group ? (
                 <SelectGroup key={o.group}>
@@ -313,7 +313,7 @@ export function Modal({ open, title, description, onClose, children, footer, siz
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose?.()}>
       <DialogContent className={cn('glass-host max-h-[90dvh] overflow-y-auto overscroll-contain max-sm:p-4', size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
-        <GlassBackdrop borderRadius={8} frost={0.82} />
+        <GlassBackdrop frost={0.82} />
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className={description ? undefined : 'sr-only'}>{description || title}</DialogDescription>
@@ -334,7 +334,7 @@ function GlassToast({ id, message, tone, action }) {
   const Icon = TOAST_ICON[tone] || Info;
   return (
     <div className="glass-host glass-toast relative flex w-[356px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-md border border-[var(--glass-border)] p-4 text-sm text-popover-foreground">
-      <GlassBackdrop borderRadius={8} frost={0.82} />
+      <GlassBackdrop frost={0.82} />
       <Icon className={cn('size-4 shrink-0', tone === 'risk' && 'text-status-risk', tone === 'ok' && 'text-status-on-track')} aria-hidden="true" />
       <p className="min-w-0 flex-1">{message}</p>
       {action && (

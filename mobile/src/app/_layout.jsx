@@ -3,8 +3,14 @@ import { View } from 'react-native';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
+import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
+import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
+import { DMSans_600SemiBold } from '@expo-google-fonts/dm-sans/600SemiBold';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { SourceSans3_400Regular } from '@expo-google-fonts/source-sans-3/400Regular';
+import { SourceSans3_500Medium } from '@expo-google-fonts/source-sans-3/500Medium';
+import { SourceSerif4_600SemiBold } from '@expo-google-fonts/source-serif-4/600SemiBold';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/Toaster';
 import { Offline } from '@/features/Offline';
@@ -12,6 +18,9 @@ import { AuthProvider, useAuth } from '@/lib/auth';
 import { landing } from '@/lib/guards';
 import { queryClient } from '@/lib/queries';
 import { ThemeProvider, useTheme } from '@/lib/theme';
+
+// The font files each theme names in shared/tokens.js. Only these weights go into the app.
+const FONTS = { Inter_400Regular, Inter_500Medium, DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, SourceSans3_400Regular, SourceSans3_500Medium, SourceSerif4_600SemiBold };
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,7 +30,7 @@ const ROUTES = { '/sign-in': 'sign-in', '/onboarding/career': 'onboarding/career
 function Pages() {
   const { theme, colors } = useTheme();
   const { status, me } = useAuth();
-  const [fontsReady, fontError] = useFonts({ Inter_400Regular, Inter_500Medium });
+  const [fontsReady, fontError] = useFonts(FONTS);
   const ready = (fontsReady || fontError) && status !== 'loading';
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

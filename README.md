@@ -75,8 +75,8 @@ Migrations live in `db/migrations/` and are applied in filename order. Never edi
 
 - Add a shadcn component with `npx shadcn@latest add <name>` from `client/`. Generated files land in `client/src/components/ui`; do not edit them. Put wrappers in `client/src/components/app`.
 - `npm run dev:mock` runs the client against in-memory data shaped like the API (no backend needed); `npm run build:mock` builds it to `dist-mock/`.
-- Theme on first paint: the `vantage_theme` and `vantage_style` cookies let `index.html` apply dark mode and the visual style before React loads; the saved preferences come from `/settings/preferences`.
-- Visual styles: Minimal (`z`, the default), Modern (`y`) and Classic (`x`), chosen in Settings > Appearance and stored in `users.design_style`. Each is a block of CSS variables in `client/src/index.css`, with the Android copy in `shared/tokens.js`. After pulling this change, run `npm run db:migrate` in `server/` (the Docker API does it on start).
+- Theme on first paint: the `vantage_theme` and `vantage_design_theme` cookies let `index.html` apply dark mode and the theme before React loads; the saved preferences come from `/settings/preferences`.
+- Themes: X, Y and Z (the default), chosen in Settings > Appearance and stored in `users.design_theme`. Each is a block of CSS variables in `client/src/index.css`, with the Android copy in `shared/tokens.js`. X and Y use self-hosted fonts (DM Sans, Source Sans 3 and Source Serif 4, all under the SIL Open Font License), so run `npm install` in `client/` and `mobile/` after pulling. Then run `npm run db:migrate` in `server/` (the Docker API does it on start).
 - Screen names live in `shared/labels.js` and `server/src/config/labels.js`. A client test fails if an internal name reaches the screen.
 
 ### Speed on older devices

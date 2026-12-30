@@ -41,7 +41,7 @@ export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
             role="radio"
             aria-checked={selected === r.id}
             onClick={() => setSelected(r.id)}
-            className={cx('rounded-lg border bg-card p-4 text-left transition-colors', selected === r.id ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground')}
+            className={cx('rounded-lg border bg-card p-4 text-left transition-colors', selected === r.id ? 'border-foreground ring-1 ring-foreground' : 'border-border hover:border-muted-foreground')}
           >
             <p className="font-medium">{r.name}</p>
             {r.description && <p className="mt-1 text-sm text-muted-foreground">{r.description}</p>}

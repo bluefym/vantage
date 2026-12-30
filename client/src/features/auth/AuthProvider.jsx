@@ -9,16 +9,16 @@ const ME_KEY = ['session', 'me'];
 // The session is a query: refresh the access token from the httpOnly cookie, then load /me.
 export function AuthProvider({ children }) {
   const client = useQueryClient();
-  const { setTheme, setDesignStyle } = useTheme();
+  const { setTheme, setDesignTheme } = useTheme();
   // True after the student signs out on purpose, so sign-in doesn't offer to return to their last page.
   const [signedOutOnPurpose, setSignedOutOnPurpose] = useState(false);
 
   const loadMe = useCallback(async () => {
     const data = await api.get('/me');
     if (data?.student?.theme) setTheme(data.student.theme, { persist: false });
-    if (data?.student?.design_style) setDesignStyle(data.student.design_style, { persist: false });
+    if (data?.student?.design_theme) setDesignTheme(data.student.design_theme, { persist: false });
     return data;
-  }, [setTheme, setDesignStyle]);
+  }, [setTheme, setDesignTheme]);
 
   const session = useQuery({
     queryKey: ME_KEY,

@@ -10,14 +10,14 @@ const ME_KEY = ['session', 'me'];
 // status: loading, signed_in, signed_out, or offline (signed in on this phone, server not reachable).
 export function AuthProvider({ children }) {
   const client = useQueryClient();
-  const { setTheme, setDesignStyle } = useTheme();
+  const { setTheme, setDesignTheme } = useTheme();
 
   const loadMe = useCallback(async () => {
     const data = await api.get('/me');
     if (data?.student?.theme) setTheme(data.student.theme, { persist: false });
-    if (data?.student?.design_style) setDesignStyle(data.student.design_style, { persist: false });
+    if (data?.student?.design_theme) setDesignTheme(data.student.design_theme, { persist: false });
     return data;
-  }, [setTheme, setDesignStyle]);
+  }, [setTheme, setDesignTheme]);
 
   const session = useQuery({
     queryKey: ME_KEY,

@@ -45,7 +45,7 @@ export function RolePicker({ currentId, onDone, submitLabel = 'Continue' }) {
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               onPress={() => setSelected(r.id)}
-              style={[styles.role, { borderRadius: radius.box, backgroundColor: colors.card, borderColor: on ? colors.primary : colors.border }]}
+              style={[styles.role, { borderRadius: radius.box, backgroundColor: colors.card, borderColor: on ? colors.foreground : colors.border }]}
             >
               <Txt medium>{r.name}</Txt>
               {Boolean(r.description) && (

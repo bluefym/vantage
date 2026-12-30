@@ -19,10 +19,10 @@ export const MORE = [
   { name: 'settings', title: 'Settings', icon: Settings },
 ];
 
-export const headerOptions = ({ colors, type }) => ({
+export const headerOptions = ({ colors, type, font }) => ({
   headerStyle: { backgroundColor: colors.background },
   headerTintColor: colors.foreground,
-  headerTitleStyle: { fontFamily: 'Inter_500Medium', fontSize: type.sm },
+  headerTitleStyle: { fontFamily: font.heading, fontSize: type.sm },
   headerShadowVisible: false,
 });
 

@@ -1,5 +1,5 @@
-// The basic pieces every screen uses. Colours, text sizes and corners come from the theme, which
-// follows the student's visual style; weights are 400 and 500 only.
+// The basic pieces every screen uses. Colours, fonts, text sizes and corners come from the theme.
+// Anything marked as a header uses the theme's heading font.
 import { Children, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, ExternalLink as ExternalIcon, Eye, GitCompareArrows, Info } from 'lucide-react-native';
@@ -7,17 +7,18 @@ import { useTheme } from '@/lib/theme';
 import { toast } from '@/lib/toast';
 
 export function Txt({ size = 'base', medium = false, muted = false, color, num = false, style, ...props }) {
-  const { colors, type } = useTheme();
+  const { colors, type, font, leading } = useTheme();
   const fontSize = type[size];
+  const heading = props.accessibilityRole === 'header';
   return (
     <Text
       {...props}
       style={[
         {
           color: color || (muted ? colors.mutedForeground : colors.foreground),
-          fontFamily: medium ? 'Inter_500Medium' : 'Inter_400Regular',
+          fontFamily: heading ? font.heading : medium ? font.medium : font.body,
           fontSize,
-          lineHeight: Math.round(fontSize * (fontSize >= 24 ? 1.2 : 1.5)),
+          lineHeight: Math.round(fontSize * (heading || fontSize >= 24 ? 1.2 : leading)),
         },
         num && { fontVariant: ['tabular-nums'] },
         style,
@@ -42,17 +43,17 @@ export function PageIntro({ description, actions }) {
 }
 
 // ---- Buttons --------------------------------------------------------------------------------
-// primary: the style's one solid fill. secondary: solid with a border. ghost and link: text only.
+// primary: the theme's one solid fill. secondary: solid with a border. ghost and link: text only.
 export function Button({ children, onPress, variant = 'primary', icon: Icon, loading = false, disabled = false, style, ...props }) {
   const { colors, radius } = useTheme();
   const off = disabled || loading;
   const plain = { backgroundColor: 'transparent', borderColor: 'transparent' };
   const look =
     {
-      primary: { backgroundColor: colors.primary, borderColor: colors.primary },
+      primary: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
       secondary: { backgroundColor: colors.card, borderColor: colors.border },
     }[variant] || plain;
-  const text = variant === 'primary' ? colors.primaryForeground : variant === 'link' ? colors.mutedForeground : colors.foreground;
+  const text = variant === 'primary' ? colors.primaryForeground : variant === 'link' ? colors.link : colors.foreground;
   return (
     <Pressable
       accessibilityRole="button"
@@ -85,10 +86,10 @@ export function TextLink({ children, onPress, ...props }) {
   const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="link" onPress={onPress} {...props} style={({ pressed }) => [styles.textLink, { opacity: pressed ? 0.6 : 1 }]}>
-      <Txt size="sm" medium style={styles.shrink}>
+      <Txt size="sm" medium color={colors.link} style={styles.shrink}>
         {children}
       </Txt>
-      <ArrowRight size={14} color={colors.foreground} />
+      <ArrowRight size={14} color={colors.link} />
     </Pressable>
   );
 }
@@ -102,10 +103,10 @@ export function ExternalLink({ children, url, about, onOpen }) {
   };
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={`${children} for ${about}, opens in your browser`} onPress={open} style={({ pressed }) => [styles.textLink, { opacity: pressed ? 0.6 : 1 }]}>
-      <Txt size="sm" medium style={[styles.shrink, styles.underline]}>
+      <Txt size="sm" medium color={colors.link} style={[styles.shrink, styles.underline]}>
         {children}
       </Txt>
-      <ExternalIcon size={14} color={colors.foreground} />
+      <ExternalIcon size={14} color={colors.link} />
     </Pressable>
   );
 }
@@ -114,9 +115,9 @@ export function ExternalLink({ children, url, about, onOpen }) {
 
 // Solid card. A header action sits under the title, as it does on the web at phone width.
 export function Card({ title, subtitle, action, children, style, ...props }) {
-  const { colors, radius } = useTheme();
+  const { colors, radius, pad, shadow } = useTheme();
   return (
-    <View {...props} style={[styles.card, { borderRadius: radius.card, backgroundColor: colors.card, borderColor: colors.border }, style]}>
+    <View {...props} style={[styles.card, shadow, { padding: pad, borderRadius: radius.card, backgroundColor: colors.card, borderColor: colors.border }, style]}>
       {(title || subtitle || action) && (
         <View style={styles.cardHeader}>
           {title && (
@@ -319,7 +320,7 @@ export function Meter({ value, max = 100, tone = 'neutral', label }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, padding: 16, gap: 16 },
+  card: { borderWidth: 1, gap: 16 },
   cardHeader: { gap: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   button: { minHeight: 48, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },

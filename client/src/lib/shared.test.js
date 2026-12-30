@@ -2,39 +2,39 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHttp } from '@shared/api/http';
-import { COLORS, DEFAULT_STYLE, DESIGN_STYLES, toStyle } from '@shared/tokens';
+import { COLORS, DEFAULT_THEME, DESIGN_THEMES, toDesignTheme } from '@shared/tokens';
 import { changePassword, setToken } from './api/client';
 
 describe('shared colour tokens', () => {
   const css = fs.readFileSync(path.resolve(import.meta.dirname, '../index.css'), 'utf8').replace(/\r\n/g, '\n');
   const colours = (selector) => {
-    const block = css.slice(css.indexOf(`${selector} {`)).split('\n}')[0];
+    const block = css.slice(css.indexOf(selector)).split('\n}')[0];
     const found = [...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/g)].filter(([, k]) => !k.startsWith('sidebar'));
     return Object.fromEntries(found.map(([, k, v]) => [k.replace(/-(\w)/g, (_, c) => c.toUpperCase()), v]));
   };
 
-  const styles = DESIGN_STYLES.map((s) => s.value);
+  const styles = DESIGN_THEMES;
 
-  it('match the web theme in every style', () => {
-    const base = { light: colours(':root'), dark: colours('.dark') };
+  it('match the web theme in every theme', () => {
+    const base = { light: colours(':root,\n'), dark: colours('.dark,\n') };
     expect(Object.keys(base.light).length).toBeGreaterThan(20);
     expect(COLORS.z).toEqual(base);
     for (const s of ['x', 'y']) {
-      expect(COLORS[s].light).toEqual({ ...base.light, ...colours(`[data-style="${s}"]`) });
-      expect(COLORS[s].dark).toEqual({ ...base.dark, ...colours(`[data-style="${s}"].dark`) });
+      expect(COLORS[s].light).toEqual({ ...base.light, ...colours(`\n[data-theme="${s}"] {`) });
+      expect(COLORS[s].dark).toEqual({ ...base.dark, ...colours(`\n[data-theme="${s}"].dark {`) });
     }
   });
 
-  it('keep the same status colours in every style', () => {
+  it('keep the same status colours in every theme', () => {
     const keys = ['statusRisk', 'statusWatch', 'statusOnTrack', 'statusDivergence', 'destructive'];
     for (const s of styles) for (const mode of ['light', 'dark']) for (const k of keys) expect(COLORS[s][mode][k]).toBe(COLORS.z[mode][k]);
   });
 
-  it('fall back to the default style', () => {
-    expect(DEFAULT_STYLE).toBe('z');
-    expect(toStyle('y')).toBe('y');
-    expect(toStyle('w')).toBe('z');
-    expect(toStyle(undefined)).toBe('z');
+  it('fall back to the default theme', () => {
+    expect(DEFAULT_THEME).toBe('z');
+    expect(toDesignTheme('y')).toBe('y');
+    expect(toDesignTheme('w')).toBe('z');
+    expect(toDesignTheme(undefined)).toBe('z');
   });
 
   const lum = (hex) => {
@@ -46,12 +46,14 @@ describe('shared colour tokens', () => {
     return (hi + 0.05) / (lo + 0.05);
   };
 
-  it.each(styles.flatMap((s) => [[s, 'light'], [s, 'dark']]))('are readable in style %s, %s', (s, mode) => {
+  it.each(styles.flatMap((s) => [[s, 'light'], [s, 'dark']]))('are readable in theme %s, %s', (s, mode) => {
     const c = COLORS[s][mode];
     for (const surface of ['background', 'card', 'muted', 'popover']) {
       expect(contrast(c.foreground, c[surface])).toBeGreaterThanOrEqual(7);
       expect(contrast(c.mutedForeground, c[surface])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c.link, c[surface])).toBeGreaterThanOrEqual(4.5);
       expect(contrast(c.ring, c[surface])).toBeGreaterThanOrEqual(3);
+      expect(contrast(c.primaryBorder, c[surface])).toBeGreaterThanOrEqual(3);
     }
     for (const [text, fill] of [['primaryForeground', 'primary'], ['selectedForeground', 'selected'], ['accentForeground', 'accent'], ['mutedForeground', 'accent'], ['secondaryForeground', 'secondary'], ['background', 'foreground']]) {
       expect(contrast(c[text], c[fill])).toBeGreaterThanOrEqual(4.5);

@@ -31,7 +31,7 @@ export function Field({ label, hint, error, children }) {
 }
 
 export function Input({ label, hint, error, onFocus, onBlur, inputRef, multiline = false, ...props }) {
-  const { theme, colors, type, radius } = useTheme();
+  const { theme, colors, type, radius, font } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
     <Field label={label} hint={hint} error={error}>
@@ -55,7 +55,7 @@ export function Input({ label, hint, error, onFocus, onBlur, inputRef, multiline
           styles.control,
           styles.input,
           multiline && styles.multiline,
-          { color: colors.foreground, fontSize: type.sm, borderRadius: radius.control, backgroundColor: colors.background, borderColor: error ? colors.destructive : focused ? colors.ring : colors.input },
+          { color: colors.foreground, fontFamily: font.body, fontSize: type.sm, borderRadius: radius.control, backgroundColor: colors.background, borderColor: error ? colors.destructive : focused ? colors.ring : colors.input },
         ]}
       />
     </Field>
@@ -174,7 +174,7 @@ export function Checkbox({ label, checked = false, onChange, disabled = false })
   const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled} onPress={() => onChange?.(!checked)} style={[styles.choice, { opacity: disabled ? 0.5 : 1 }]}>
-      <View style={[styles.box, { borderColor: checked ? colors.primary : colors.mutedForeground, backgroundColor: checked ? colors.primary : colors.background }]}>{checked && <Check size={14} color={colors.primaryForeground} />}</View>
+      <View style={[styles.box, { borderColor: checked ? colors.foreground : colors.mutedForeground, backgroundColor: checked ? colors.foreground : colors.background }]}>{checked && <Check size={14} color={colors.background} />}</View>
       <Txt size="sm" style={styles.flex}>
         {label}
       </Txt>
@@ -182,16 +182,15 @@ export function Checkbox({ label, checked = false, onChange, disabled = false })
   );
 }
 
-// With `cards` each option is a bordered card, for choices that need a line of explanation.
-export function RadioGroup({ label, options, value, onChange, disabled = false, cards = false }) {
-  const { colors, radius } = useTheme();
+export function RadioGroup({ label, options, value, onChange, disabled = false }) {
+  const { colors } = useTheme();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={cards && styles.cards}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label}>
       {options.map((o) => {
         const on = o.value === value;
         return (
-          <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityLabel={o.label} accessibilityHint={o.hint} accessibilityState={{ checked: on, disabled }} disabled={disabled} onPress={() => onChange?.(o.value)} style={[styles.choice, cards && [styles.cardChoice, { borderRadius: radius.box, borderColor: on ? colors.primary : colors.border, backgroundColor: colors.card }], { opacity: disabled ? 0.5 : 1 }]}>
-            <View style={[styles.box, styles.round, { borderColor: on ? colors.primary : colors.mutedForeground, backgroundColor: colors.background }]}>{on && <View style={[styles.dot, { backgroundColor: colors.primary }]} />}</View>
+          <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityLabel={o.label} accessibilityHint={o.hint} accessibilityState={{ checked: on, disabled }} disabled={disabled} onPress={() => onChange?.(o.value)} style={[styles.choice, { opacity: disabled ? 0.5 : 1 }]}>
+            <View style={[styles.box, styles.round, { borderColor: on ? colors.foreground : colors.mutedForeground, backgroundColor: colors.background }]}>{on && <View style={[styles.dot, { backgroundColor: colors.foreground }]} />}</View>
             <View style={styles.flex}>
               <Txt size="sm">{o.label}</Txt>
               {o.hint && (
@@ -221,7 +220,7 @@ export function Switch({ label, hint, checked = false, onChange, disabled = fals
           </Txt>
         )}
       </View>
-      <NativeSwitch accessibilityLabel={label} accessibilityHint={hint} value={checked} onValueChange={onChange} disabled={disabled} trackColor={{ false: colors.chart3, true: colors.primary }} thumbColor={colors.background} />
+      <NativeSwitch accessibilityLabel={label} accessibilityHint={hint} value={checked} onValueChange={onChange} disabled={disabled} trackColor={{ false: colors.chart3, true: colors.foreground }} thumbColor={colors.background} />
     </View>
   );
 }
@@ -236,7 +235,7 @@ export function Tabs({ tabs, value, onChange, label, scroll = false }) {
         const on = t.value === value;
         return (
           <Pressable key={t.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(t.value)} style={[styles.tab, { borderRadius: radius.control }, on && { backgroundColor: colors.background, borderColor: colors.border }]}>
-            <Txt size="sm" medium color={on ? colors.selectedForeground : colors.mutedForeground}>
+            <Txt size="sm" medium color={on ? colors.foreground : colors.mutedForeground}>
               {t.label}
             </Txt>
           </Pressable>
@@ -283,7 +282,7 @@ const styles = StyleSheet.create({
   item: { gap: 6 },
   flex: { flex: 1 },
   control: { minHeight: 48, borderWidth: 1 },
-  input: { paddingHorizontal: 12, paddingVertical: 10, fontFamily: 'Inter_400Regular' },
+  input: { paddingHorizontal: 12, paddingVertical: 10 },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
   trigger: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   dateRow: { paddingHorizontal: 0, paddingVertical: 0 },
@@ -292,8 +291,6 @@ const styles = StyleSheet.create({
   option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 10 },
   group: { paddingHorizontal: 8, paddingTop: 12, paddingBottom: 4 },
   choice: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
-  cards: { gap: 8 },
-  cardChoice: { borderWidth: 1, padding: 12 },
   box: { width: 20, height: 20, borderWidth: 1, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   round: { borderRadius: 10 },
   dot: { width: 10, height: 10, borderRadius: 5 },

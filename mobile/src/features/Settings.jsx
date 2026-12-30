@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { humanise } from '@shared/format';
 import { DATASET_LABELS } from '@shared/labels';
-import { DESIGN_STYLES } from '@shared/tokens';
+import { COLORS, DESIGN_THEMES, SHAPE } from '@shared/tokens';
 import { useSaveState } from '@shared/useSaveState';
 import { accountSchema, attendanceTargetSchema, deleteAccountSchema, passwordChangeSchema } from '@shared/validation/schemas';
 import { PASSWORD_INPUT, RadioGroup, Switch, TextField, USERNAME_INPUT, applyServerErrors } from '@/components/form';
@@ -184,30 +184,77 @@ const THEMES = [
   { value: 'dark', label: 'Dark' },
 ];
 
-// The visual style and light or dark are two separate choices. Both apply at once and save on their own.
+// A strip drawn in one theme: its canvas, heading font, a card with a line, and a primary button.
+function ThemePreview({ designTheme }) {
+  const { theme } = useTheme();
+  const c = COLORS[designTheme][theme];
+  const { radius, font, shadow } = SHAPE[designTheme];
+  return (
+    <View style={[styles.preview, { backgroundColor: c.background, borderColor: c.border, borderRadius: radius.control }]}>
+      <Txt size="lg" color={c.foreground} style={{ fontFamily: font.heading }} maxFontSizeMultiplier={1}>
+        Aa
+      </Txt>
+      <View style={[styles.previewCard, shadow, { backgroundColor: c.card, borderColor: c.border, borderRadius: radius.card }]}>
+        <View style={[styles.previewLine, { backgroundColor: c.mutedForeground }]} />
+        <View style={[styles.previewButton, { backgroundColor: c.primary, borderColor: c.primaryBorder, borderRadius: radius.control }]} />
+      </View>
+    </View>
+  );
+}
+
+function ThemeCards({ value, onChange, disabled }) {
+  const { colors, radius } = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Theme" style={styles.themes}>
+      {DESIGN_THEMES.map((d) => {
+        const on = d === value;
+        return (
+          <Pressable
+            key={d}
+            accessibilityRole="radio"
+            accessibilityLabel={d.toUpperCase()}
+            accessibilityState={{ checked: on, disabled }}
+            disabled={disabled}
+            onPress={() => onChange(d)}
+            style={[styles.themeCard, { borderRadius: radius.box, borderWidth: on ? 2 : 1, padding: on ? 7 : 8, borderColor: on ? colors.foreground : colors.border, backgroundColor: colors.card, opacity: disabled ? 0.5 : 1 }]}
+          >
+            <Txt size="sm" medium style={styles.themeName}>
+              {d.toUpperCase()}
+            </Txt>
+            <View importantForAccessibility="no-hide-descendants">
+              <ThemePreview designTheme={d} />
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+// The theme and light or dark are two separate choices. Both apply at once and save on their own.
 function Appearance() {
   // The header button changes the theme too, so this shows the one in use.
-  const { theme, setTheme, designStyle, setDesignStyle } = useTheme();
+  const { theme, setTheme, designTheme, setDesignTheme } = useTheme();
   const { reloadMe } = useAuth();
   const save = useSaveState();
-  const change = (apply, what) => (v) =>
+  const change = (apply) => (v) =>
     save
       .run(async () => {
         const ok = await apply(v);
         await reloadMe();
-        if (!ok) throw new Error(`Could not save your ${what}. Try again.`);
+        if (!ok) throw new Error('Could not save your choice. Try again.');
       })
       .catch(() => {});
   return (
     <Card title="Appearance" subtitle="Choose how Vantage looks. Your choice is saved to your account.">
       <Txt size="sm" medium>
-        Style
+        Theme
       </Txt>
-      <RadioGroup cards label="Style" value={designStyle} onChange={change(setDesignStyle, 'style')} options={DESIGN_STYLES} disabled={save.saving} />
+      <ThemeCards value={designTheme} onChange={change(setDesignTheme)} disabled={save.saving} />
       <Txt size="sm" medium>
         Light or dark
       </Txt>
-      <RadioGroup label="Light or dark" value={theme} onChange={change(setTheme, 'theme')} options={THEMES} disabled={save.saving} />
+      <RadioGroup label="Light or dark" value={theme} onChange={change(setTheme)} options={THEMES} disabled={save.saving} />
       <SaveStatus state={save.state} error={save.error} />
     </Card>
   );
@@ -324,6 +371,13 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  themes: { flexDirection: 'row', gap: 8 },
+  themeCard: { flex: 1, minHeight: 48, gap: 8 },
+  themeName: { textAlign: 'center' },
+  preview: { height: 60, borderWidth: 1, paddingHorizontal: 5, flexDirection: 'row', alignItems: 'center', gap: 5, overflow: 'hidden' },
+  previewCard: { flex: 1, borderWidth: 1, padding: 6, gap: 6 },
+  previewLine: { height: 4, borderRadius: 2 },
+  previewButton: { height: 12, width: '70%', borderWidth: 1 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

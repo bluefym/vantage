@@ -1,16 +1,35 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Self-hosted fonts for themes X and Y. A browser downloads only the files the page's text needs. */
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/source-sans-3";
+@import "@fontsource-variable/source-serif-4";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
  * Vantage theme tokens, mapped onto shadcn's variable names. Flat fills only.
- * Three visual styles share every component. data-style on <html> picks the set of variables:
- * z Minimal (the default, in :root), y Modern, x Classic. "dark" on <html> picks light or dark.
+ * Three themes share every component. data-theme on <html> picks the set of variables: z (the default),
+ * y or x. "dark" on <html> picks light or dark. The same attribute on any other element draws that
+ * element in another theme, which is how Settings previews them.
  * Colours match shared/tokens.js. Status colours are set once, so they mean the same everywhere.
  */
-:root {
-  --radius: 0.5rem;
+:root,
+[data-theme="z"] {
+  /* Type. */
+  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 500;
+  --display-tracking: normal;
+  --leading-body: 1.5;
+
+  /* Corners, spacing and the primary button's edge. */
+  --corner-small: 4px;
+  --corner-control: 6px;
+  --corner-box: 6px;
+  --corner-card: 6px;
+  --radius: var(--corner-box);
+  --card-pad: 1.5rem;
 
   --background: #ffffff;
   --foreground: #111111;
@@ -20,6 +39,8 @@
   --popover-foreground: #111111;
   --primary: #111111;
   --primary-foreground: #ffffff;
+  --primary-border: #111111;
+  --link: #111111;
   --secondary: #f5f5f5;
   --secondary-foreground: #111111;
   --muted: #fafafa;
@@ -65,21 +86,21 @@
   --type-2xl: 1.625rem;
   --nav-width: 16rem;
 
-  /* Flat elevation. A style that uses borders instead sets these to an empty shadow. */
-  --elevation-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --elevation-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08);
+  /* Borders carry the structure. Only Y sets a shadow, one per card. */
+  --card-shadow: 0 0 #0000;
 
   /* Glass: popovers, dropdowns, toasts and modals only. */
   --glass-filter: blur(12px);
   --glass-fill: rgba(255, 255, 255, 0.6);
   --glass-solid: #ffffff;
   --glass-border: color-mix(in srgb, var(--foreground) 10%, transparent);
-  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --glass-shadow: 0 0 #0000;
 
   color-scheme: light;
 }
 
-.dark {
+.dark,
+[data-theme="z"].dark {
   --background: #0a0a0a;
   --foreground: #f2f2f2;
   --card: #141414;
@@ -88,6 +109,8 @@
   --popover-foreground: #f2f2f2;
   --primary: #f2f2f2;
   --primary-foreground: #0a0a0a;
+  --primary-border: #f2f2f2;
+  --link: #f2f2f2;
   --secondary: #1c1c1c;
   --secondary-foreground: #f2f2f2;
   --muted: #171717;
@@ -124,13 +147,25 @@
 
   --glass-fill: rgba(10, 10, 10, 0.5);
   --glass-solid: #141414;
-  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 
   color-scheme: dark;
 }
 
-/* Y, Modern: a warm neutral base, rounder cards and one teal accent for primary actions and selected states. */
-[data-style="y"] {
+/* Y: DM Sans on a warm neutral base, rounder cards with one soft shadow, and a teal accent for primary
+   buttons, the current page, focus rings and links. */
+[data-theme="y"] {
+  --font-body: "DM Sans Variable", system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --heading-weight: 600;
+  --display-tracking: -0.01em;
+  --leading-body: 1.55;
+  --corner-small: 6px;
+  --corner-control: 8px;
+  --corner-box: 10px;
+  --corner-card: 12px;
+  --card-pad: 1.75rem;
+  --card-shadow: 0 2px 8px rgb(90 70 50 / 0.08);
+
   --background: #f8f6f3;
   --foreground: #1c1917;
   --card: #ffffff;
@@ -139,6 +174,8 @@
   --popover-foreground: #1c1917;
   --primary: #0f5257;
   --primary-foreground: #ffffff;
+  --primary-border: #0f5257;
+  --link: #0f5257;
   --secondary: #f0ece6;
   --secondary-foreground: #1c1917;
   --muted: #f3f0eb;
@@ -149,7 +186,7 @@
   --selected-foreground: #0f5257;
   --border: #e4dfd8;
   --input: #8c857c;
-  --ring: #1c1917;
+  --ring: #0f5257;
   --chart-1: #1c1917;
   --chart-2: #6f6a63;
   --chart-3: #a8a199;
@@ -163,21 +200,24 @@
   --sidebar-accent: #efebe5;
   --sidebar-accent-foreground: #1c1917;
   --sidebar-border: #e4dfd8;
-  --sidebar-ring: #1c1917;
+  --sidebar-ring: #0f5257;
 
-  --radius: 0.625rem;
   --glass-fill: rgba(255, 255, 255, 0.6);
 }
 
-[data-style="y"].dark {
+[data-theme="y"].dark {
+  --card-shadow: 0 2px 8px rgb(8 6 4 / 0.35);
+
   --background: #161412;
   --foreground: #f3f0ec;
   --card: #201d1a;
   --card-foreground: #f3f0ec;
   --popover: #201d1a;
   --popover-foreground: #f3f0ec;
-  --primary: #8ccfd0;
-  --primary-foreground: #0c2a2c;
+  --primary: #2b7a80;
+  --primary-foreground: #ffffff;
+  --primary-border: #2b7a80;
+  --link: #8ccfd0;
   --secondary: #2a2622;
   --secondary-foreground: #f3f0ec;
   --muted: #1d1a18;
@@ -188,7 +228,7 @@
   --selected-foreground: #a9dfe0;
   --border: #3a3530;
   --input: #857d73;
-  --ring: #f3f0ec;
+  --ring: #8ccfd0;
   --chart-1: #f3f0ec;
   --chart-2: #9a938a;
   --chart-3: #6b645c;
@@ -197,18 +237,28 @@
 
   --sidebar: #1d1a18;
   --sidebar-foreground: #f3f0ec;
-  --sidebar-primary: #8ccfd0;
-  --sidebar-primary-foreground: #0c2a2c;
+  --sidebar-primary: #2b7a80;
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #2c2824;
   --sidebar-accent-foreground: #f3f0ec;
   --sidebar-border: #3a3530;
-  --sidebar-ring: #f3f0ec;
+  --sidebar-ring: #8ccfd0;
 
   --glass-fill: rgba(22, 20, 18, 0.5);
 }
 
-/* X, Classic: a warm off-white canvas, 18px body text, borders instead of shadows, one navy accent, no glass. */
-[data-style="x"] {
+/* X: Source Serif 4 headings over 18px Source Sans 3, a warm off-white canvas, borders instead of
+   shadows, no glass, and a navy accent for primary buttons, the current page and links. */
+[data-theme="x"] {
+  --font-body: "Source Sans 3 Variable", system-ui, sans-serif;
+  --font-heading: "Source Serif 4 Variable", Georgia, serif;
+  --heading-weight: 600;
+  --leading-body: 1.6;
+  --corner-small: 4px;
+  --corner-control: 4px;
+  --corner-box: 4px;
+  --corner-card: 4px;
+
   --background: #faf9f6;
   --foreground: #1a1d21;
   --card: #ffffff;
@@ -217,6 +267,8 @@
   --popover-foreground: #1a1d21;
   --primary: #1e40af;
   --primary-foreground: #ffffff;
+  --primary-border: #152d7a;
+  --link: #1e40af;
   --secondary: #f1f0eb;
   --secondary-foreground: #1a1d21;
   --muted: #f4f2ed;
@@ -243,7 +295,6 @@
   --sidebar-border: #d6d9df;
   --sidebar-ring: #1a1d21;
 
-  --radius: 0.25rem;
   --type-xs: 1rem;
   --type-sm: 1.125rem;
   --type-base: 1.25rem;
@@ -251,24 +302,23 @@
   --type-xl: 1.5rem;
   --type-2xl: 1.75rem;
   --nav-width: 18rem;
-  --elevation-xs: 0 0 #0000;
-  --elevation-sm: 0 0 #0000;
   --glass-fill: var(--glass-solid);
   --glass-override: var(--glass-solid);
   --glass-border: var(--border);
-  --glass-shadow: 0 0 #0000;
   --glass-filter: none;
 }
 
-[data-style="x"].dark {
+[data-theme="x"].dark {
   --background: #14161a;
   --foreground: #ecebe7;
   --card: #1c1f24;
   --card-foreground: #ecebe7;
   --popover: #1c1f24;
   --popover-foreground: #ecebe7;
-  --primary: #a9bcf5;
-  --primary-foreground: #10182e;
+  --primary: #3556c8;
+  --primary-foreground: #ffffff;
+  --primary-border: #8ea6ee;
+  --link: #a9bcf5;
   --secondary: #262a30;
   --secondary-foreground: #ecebe7;
   --muted: #1a1d21;
@@ -288,22 +338,21 @@
 
   --sidebar: #1a1d21;
   --sidebar-foreground: #ecebe7;
-  --sidebar-primary: #a9bcf5;
-  --sidebar-primary-foreground: #10182e;
+  --sidebar-primary: #3556c8;
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #282c33;
   --sidebar-accent-foreground: #ecebe7;
   --sidebar-border: #3a3f47;
   --sidebar-ring: #ecebe7;
 
   --glass-fill: var(--glass-solid);
-  --glass-shadow: 0 0 #0000;
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: var(--corner-small);
+  --radius-md: var(--corner-control);
+  --radius-lg: var(--corner-box);
+  --radius-xl: var(--corner-card);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -344,14 +393,14 @@
   --color-status-on-track: var(--status-on-track);
   --color-status-divergence: var(--status-divergence);
 
-  --font-sans: "Helvetica Neue", Helvetica, Arial, Inter, "Nimbus Sans", sans-serif;
+  --font-sans: var(--font-body);
 
   --text-xs: var(--type-xs);
   --text-xs--line-height: 1.45;
   --text-sm: var(--type-sm);
-  --text-sm--line-height: 1.5;
+  --text-sm--line-height: var(--leading-body);
   --text-base: var(--type-base);
-  --text-base--line-height: 1.5;
+  --text-base--line-height: var(--leading-body);
   --text-lg: var(--type-lg);
   --text-lg--line-height: 1.4;
   --text-xl: var(--type-xl);
@@ -359,10 +408,15 @@
   --text-2xl: var(--type-2xl);
   --text-2xl--line-height: 1.2;
 
-  --shadow-xs: var(--elevation-xs);
-  --shadow-sm: var(--elevation-sm);
+  /* Cards ask for shadow-sm. Nothing else has a shadow. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: var(--card-shadow);
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
 
-  /* Weights 400 and 500 only: generated components that ask for semibold or bold get 500. */
+  /* Weights 400 and 500: generated components that ask for semibold or bold get 500. Headings take
+     their own weight from the theme, below. */
   --font-weight-semibold: 500;
   --font-weight-bold: 500;
 }
@@ -376,9 +430,9 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
     font-size: var(--type-sm);
-    line-height: 1.5;
+    line-height: var(--leading-body);
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
@@ -399,23 +453,73 @@
   }
 }
 
+/* An element drawn in another theme needs that theme's own font. */
+[data-theme] {
+  font-family: var(--font-body);
+}
+
+/* Headings: the theme's family and weight, whatever size the page gives them. */
+:is(h1, h2, h3, h4),
+[data-slot="card-title"],
+[data-slot="dialog-title"],
+[data-slot="alert-dialog-title"],
+[data-slot="sheet-title"],
+.font-heading {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  line-height: 1.2;
+}
+h1 {
+  letter-spacing: var(--display-tracking);
+}
+
+/* Links carry the accent; so does the edge of a primary button. */
+main a[href]:not([data-slot]),
+a[data-slot="button"][data-variant="link"] {
+  color: var(--link);
+}
+[data-slot="button"][data-variant="default"] {
+  border: 1px solid var(--primary-border);
+}
+
+/* The accent stops there: a ticked box, a chosen option and a switch use the text colour. */
+[data-slot="checkbox"],
+[data-slot="radio-group-item"],
+[data-slot="switch"] {
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+}
+[data-slot="tabs-trigger"] {
+  --shadow-sm: 0 0 #0000;
+  box-shadow: none;
+}
+
+/* Cards: the theme decides how much room the content gets. */
+[data-slot="card"] {
+  padding-block: var(--card-pad);
+}
+[data-slot="card-header"],
+[data-slot="card-content"],
+[data-slot="card-footer"] {
+  padding-inline: var(--card-pad);
+}
+
 .num,
-.tabular-nums {
+.tabular-nums,
+[data-slot="table"] {
   font-variant-numeric: tabular-nums;
 }
 
-/* A visible focus ring in every style, over the lighter rings the generated components draw. */
-:focus-visible:not([tabindex="-1"]) {
+/* A visible focus ring in every theme, over the lighter rings the generated components draw. */
+:focus-visible:not([tabindex="-1"]),
+[role="tab"]:focus-visible {
   outline: 2px solid var(--ring) !important;
   outline-offset: 2px;
 }
 
-/* The current page and tab. */
+/* The current page. */
 [data-slot="sidebar-menu-button"][data-active="true"] {
   background: var(--selected);
-  color: var(--selected-foreground);
-}
-[data-slot="tabs-trigger"][data-state="active"] {
   color: var(--selected-foreground);
 }
 /* A long page name wraps instead of being cut off. */
@@ -464,6 +568,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  border-radius: inherit;
   pointer-events: none;
   background: var(--glass-solid);
 }
@@ -543,14 +648,24 @@ html.lite {
   animation-duration: 200ms !important;
 }
 
-/* Reduced motion: changes still happen, but at once. Spinners keep turning and hold
+/* Older browsers without svh. */
+@supports not (height: 100svh) {
+  .min-h-svh {
+    min-height: 100vh;
+  }
+  .h-svh {
+    height: 100vh;
+  }
+}
+
+/* Reduced motion: changes still show, but in half the time. Spinners keep turning and hold
    buttons keep filling, because those are the only sign of loading and of how long to hold. */
 @media (prefers-reduced-motion: reduce) {
   *:not(.animate-spin, .hold-button__fill),
   *:not(.animate-spin)::before,
   *:not(.animate-spin)::after {
-    transition-duration: 1ms !important;
-    animation-duration: 1ms !important;
+    transition-duration: 75ms !important;
+    animation-duration: 75ms !important;
     animation-iteration-count: 1 !important;
   }
 }
@@ -558,7 +673,7 @@ html.lite {
 /* At least 24px for a mouse, without changing how the controls look. */
 [data-slot="switch"],
 [data-slot="checkbox"],
-[data-slot="radio-group-item"] {
+[data-slot="radio-group-item"]:not(.sr-only) {
   position: relative;
 }
 [data-slot="switch"]::after,
@@ -589,6 +704,7 @@ html {
     min-height: 44px;
   }
   [data-slot="tabs-trigger"] {
+    min-width: 44px;
     min-height: 44px;
   }
   :is(button, a)[data-variant][data-size]:not([data-variant="link"]) {
@@ -635,7 +751,7 @@ html {
   --hb-glow: none;
   letter-spacing: normal;
 }
-/* Black and white in every style: the text colour, filling with grey while held. */
+/* Black and white in every theme: the text colour, filling with grey while held. */
 .hold-confirm--danger {
   --hold-bg: var(--foreground);
   --hold-fill: var(--muted-foreground);
@@ -676,11 +792,6 @@ html {
 /* Phones: slimmer card padding leaves more room for the content. */
 @media (max-width: 639px) {
   [data-slot="card"] {
-    padding-block: 1rem;
-  }
-  [data-slot="card-header"],
-  [data-slot="card-content"],
-  [data-slot="card-footer"] {
-    padding-inline: 1rem;
+    --card-pad: 1rem;
   }
 }

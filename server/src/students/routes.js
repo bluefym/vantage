@@ -28,7 +28,7 @@ router.get('/me', async (req, res) => {
       target_role: role,
       needs_career: !role,
       theme: s.theme,
-      design_style: s.design_style,
+      design_theme: s.design_theme,
       attendance_target: Number(s.attendance_target),
       lyra_response_length: s.lyra_response_length,
       lyra_cards_expanded: Boolean(s.lyra_cards_expanded),

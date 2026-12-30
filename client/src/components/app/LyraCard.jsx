@@ -26,8 +26,8 @@ export function LyraCardView({ state, card, error, restoreLabel, defaultExpanded
   const at = card?.generated_at ? new Date(card.generated_at) : null;
 
   return (
-    <Card className={cn('w-full gap-3 self-start py-4', className)} aria-label={title} data-lyra-state={state}>
-      <CardHeader className="px-4">
+    <Card className={cn('w-full gap-3 self-start [--card-pad:1rem]', className)} aria-label={title} data-lyra-state={state}>
+      <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
           <Sparkles className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           {title}
@@ -65,7 +65,7 @@ export function LyraCardView({ state, card, error, restoreLabel, defaultExpanded
         </CardAction>
       </CardHeader>
       {expanded && (
-        <CardContent className="px-4 text-sm">
+        <CardContent className="text-sm">
           {state === 'locked' ? (
             <p className="flex items-start gap-2 text-muted-foreground">
               <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
